@@ -1,6 +1,12 @@
 /* Guest page: full-screen player. The background follows the album cover's color (--tint). */
 * { box-sizing: border-box; }
-:root { --tint: #2a2f6b; --sheet: #1d2150; color-scheme: dark; }
+:root { --tint: #3c3c41; --sheet: #26262b; color-scheme: dark; }
+/* Before a song's color is known (or nothing is playing): Apple Music-style gray gradient.
+   The album color fades in over it. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+               background: linear-gradient(180deg, #5c5c62 0%, #3c3c41 45%, #1e1e22 100%);
+               opacity: 0; transition: opacity 1s ease; }
+body.nocolor::before { opacity: 1; }
 html, body { height: 100%; }
 body {
   margin: 0; background: var(--tint); color: #fff; transition: background-color 1s ease;
@@ -206,7 +212,7 @@ button { cursor: pointer; }
 .toast.bad { background: #ffe1e4; }
 @keyframes up { from { transform: translateY(40px); opacity: .3; } }
 @media (prefers-reduced-motion: reduce) {
-  body, .bar > div, .toast, .act .ring { transition: none; }
+  body, body::before, .bar > div, .toast, .act .ring { transition: none; }
   .sheet { animation: none; }
   .marq.scroll span { animation: none; }
   .lyrics p, .sheet.settle { transition: none; }

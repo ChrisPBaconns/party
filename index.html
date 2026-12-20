@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2a2f6b" id="themeColor">
+<meta name="theme-color" content="#3c3c41" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Party Queue">
@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="player.css?v=11">
+<link rel="stylesheet" href="player.css?v=12">
 </head>
-<body>
+<body class="nocolor">
 
 <!-- no party code in the link -->
 <main id="nocode" class="screen hidden">
@@ -633,7 +633,8 @@ function paintTime() {
 function render(s) {
   state = s;
   const np = s.now_playing;
-  const tint = (np && np.color) || "#2a2f6b";
+  const tint = (np && np.color) || "#3c3c41";
+  document.body.classList.toggle("nocolor", !(np && np.color));
   document.body.style.setProperty("--tint", tint);
   document.body.style.setProperty("--sheet", `color-mix(in srgb, ${tint} 55%, #0b0b16)`);
   $("themeColor").content = tint;
