@@ -28,6 +28,7 @@ const FRIENDLY = {
   not_votable: "That song already played.",
   bad_input: "Type something first.",
   wrong_password: "Wrong host password.",
+  volume_locked: "The host has turned off volume control.",
 };
 function friendly(err) {
   return FRIENDLY[err.code] || "Something went wrong. Check your connection and try again.";
@@ -45,7 +46,7 @@ function providerBadge(p) {
 }
 
 function cover(url) {
-  return url ? `<img class="cover" src="${esc(url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="cover blank">♪</div>';
+  return url ? `<img class="cover" src="${esc(url)}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src')">` : '<div class="cover blank">♪</div>';
 }
 
 let toastTimer;

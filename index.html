@@ -3,22 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07070c" media="(prefers-color-scheme: dark)">
 <title>Party Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>🎶 Party Queue</h1>
+  <div class="top">
+    <h1>Party <span>Queue</span></h1>
+    <span class="pill hidden" id="mePill"></span>
+  </div>
 
   <!-- shown when the link has no party code -->
   <section id="nocode" class="card hidden">
-    <p>Scan the party's QR code to join.</p>
+    <p style="margin:0">Scan the party's QR code to join.</p>
   </section>
 
   <!-- join: pick a name -->
   <section id="join" class="card hidden">
     <p style="margin-top:0">What should we call you? Everyone sees who added each song.</p>
     <div class="row">
+      <label for="name" class="sr">Your name</label>
       <input id="name" maxlength="24" placeholder="Your name" autocomplete="nickname">
       <button id="joinBtn">Join</button>
     </div>
@@ -26,28 +35,71 @@
 
   <!-- the party -->
   <section id="party" class="hidden">
-    <div id="closed" class="card hidden muted">The host has paused adding songs for now.</div>
+    <div id="closed" class="card hidden muted" style="margin-bottom:12px">The host has paused adding songs for now.</div>
 
-    <h2>Now playing</h2>
-    <div id="now" class="card"></div>
+    <div class="card np">
+      <div id="now"></div>
+      <div class="row vol hidden" id="volRow">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--dim);flex:none"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <label for="vol" class="sr">Volume</label>
+        <input id="vol" type="range" min="0" max="80" step="1" value="0">
+        <output id="volVal" for="vol">–</output>
+      </div>
+    </div>
 
-    <h2>Add music</h2>
+    <div class="head2">
+      <h2>Add music</h2>
+      <button class="round" id="infoBtn" aria-label="How to add songs and playlists" aria-haspopup="dialog">i</button>
+    </div>
     <div class="card">
       <form id="addForm" class="row">
-        <input id="q" placeholder="Search, or paste an Apple Music link" autocomplete="off">
+        <label for="q" class="sr">Search, or paste a link</label>
+        <input id="q" placeholder="Search, or paste a link" autocomplete="off" enterkeyhint="go">
         <button type="submit">Go</button>
       </form>
       <p class="muted" id="limits" style="margin:8px 0 0"></p>
       <div id="results" class="list" style="margin-top:10px"></div>
     </div>
 
-    <h2>Up next</h2>
+    <div class="head2"><h2>Up next</h2></div>
     <div id="upcoming" class="list"></div>
     <p class="muted">Everyone takes turns. Tap ▲ on other people's songs to play them sooner.</p>
     <p class="muted">You're <b id="me"></b> · <a href="#" id="leave" style="color:var(--dim)">not you?</a></p>
   </section>
 </main>
-<div id="toast" class="toast"></div>
+
+<!-- "i" help sheet -->
+<div class="sheet-back hidden" id="sheetBack">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="row" style="justify-content:space-between">
+      <h2 id="sheetTitle">Add a whole playlist</h2>
+      <button class="ghost round" id="sheetClose" aria-label="Close" style="color:var(--text)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p>Copy the link of a song, album or playlist, paste it in the box, and tap <b style="color:var(--text)">Go</b>. Or just type a song name to search.</p>
+    <div class="howto">
+      <div><span class="dot" style="background:#fa2d48"></span><b>Apple Music</b></div>
+      <ol>
+        <li>Open the playlist, album or song.</li>
+        <li>Tap <b>•••</b>, then <b>Share</b>.</li>
+        <li>Tap <b>Copy Link</b> (on iPhone, <b>Copy</b>).</li>
+      </ol>
+    </div>
+    <div class="howto">
+      <div><span class="dot" style="background:#1db954"></span><b>Spotify</b> <span class="muted" id="spotifySoon">· coming soon</span></div>
+      <ol>
+        <li>Open the playlist, album or song.</li>
+        <li>Tap <b>⋯</b>, then <b>Share</b>.</li>
+        <li>Tap <b>Copy link</b>.</li>
+      </ol>
+    </div>
+    <p style="font-size:13px">Big playlists join a few songs at a time, so everyone still gets turns.</p>
+    <button id="sheetOk">Got it</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="common.js"></script>
@@ -56,14 +108,14 @@ const code = (new URLSearchParams(location.search).get("code") || "").trim().toU
 const KEY = "party_guest_" + code;
 let guest = null;           // {id, name}
 let lastReqStatus = {};     // request id -> status, to announce results once
-let state = null;
+let volDragging = false;
 
 const $ = (id) => document.getElementById(id);
 function show(id) { for (const s of ["nocode", "join", "party"]) $(s).classList.toggle("hidden", s !== id); }
 
 function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function saveGuest(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
-function forgetGuest() { try { localStorage.removeItem(KEY); } catch {} guest = null; }
+function forgetGuest() { try { localStorage.removeItem(KEY); } catch {} guest = null; $("mePill").classList.add("hidden"); }
 
 async function join() {
   const name = $("name").value.trim();
@@ -83,17 +135,19 @@ async function join() {
 
 function looksLikeLink(s) { return /^(https?:\/\/|music\.apple\.com|open\.spotify\.com)/i.test(s) || /^[a-z_]+:\/\/(track|album|playlist)\//.test(s); }
 
-async function add(input) {
+function clearSearch() { $("q").value = ""; $("results").innerHTML = ""; $("q").blur(); }
+
+async function add(input, label) {
   try {
     await rpc("add_request", { p_code: code, p_guest: guest.id, p_input: input });
-    toast("Adding…");
+    toast(label ? `Adding “${label}”…` : "Adding…");
     setTimeout(refresh, 1500);
   } catch (e) { handleErr(e); }
 }
 
 async function search(text) {
   const box = $("results");
-  box.innerHTML = '<p class="muted">Searching…</p>';
+  box.innerHTML = '<p class="muted" style="margin:0">Searching…</p>';
   try {
     const id = await rpc("search_songs", { p_code: code, p_guest: guest.id, p_query: text });
     for (let i = 0; i < 30; i++) {            // wait up to ~18 s for the PC to answer
@@ -101,13 +155,13 @@ async function search(text) {
       const results = await rpc("get_search", { p_guest: guest.id, p_id: id });
       if (results !== null) return renderResults(results);
     }
-    box.innerHTML = '<p class="muted">No answer from the music player. Try again in a moment.</p>';
+    box.innerHTML = '<p class="muted" style="margin:0">No answer from the music player. Try again in a moment.</p>';
   } catch (e) { box.innerHTML = ""; handleErr(e); }
 }
 
 function renderResults(results) {
   const box = $("results");
-  if (!results.length) { box.innerHTML = '<p class="muted">Nothing found.</p>'; return; }
+  if (!results.length) { box.innerHTML = '<p class="muted" style="margin:0">Nothing found.</p>'; return; }
   box.innerHTML = results.map((r, i) => `
     <div class="item row">
       ${cover(r.image)}
@@ -119,8 +173,8 @@ function renderResults(results) {
     </div>`).join("");
   box.querySelectorAll("button").forEach((b) => b.onclick = () => {
     const r = results[+b.dataset.i];
-    b.disabled = true; b.textContent = "Added";
-    add(r.uri);
+    clearSearch();                            // results go away so "Up next" is right there
+    add(r.uri, r.title);
   });
 }
 
@@ -130,25 +184,31 @@ async function vote(itemId) {
 }
 
 function handleErr(e) {
-  if (e.code === "unknown_guest" || e.code === "party_closed_or_wrong_code") {
-    if (e.code === "unknown_guest") { forgetGuest(); show("join"); }
-  }
+  if (e.code === "unknown_guest") { forgetGuest(); show("join"); }
   toast(friendly(e), true);
 }
 
 function render(s) {
-  state = s;
   $("closed").classList.toggle("hidden", s.open);
   const np = s.now_playing;
   $("now").innerHTML = np ? `
-    <div class="row">${cover(np.image).replace('class="cover', 'class="cover big')}
+    <div class="label">Now playing</div>
+    <div class="row big" style="margin-top:6px">${cover(np.image).replace('class="cover', 'class="cover big')}
       <div class="grow">
         <div class="title">${esc(np.title)}</div>
         <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
-        <div class="sub">added by <b>${esc(np.added_by || "?")}</b></div>
+        <div class="sub">added by <b style="color:var(--text)">${esc(np.added_by || "?")}</b></div>
       </div></div>
     <div class="bar"><div style="width:${progress(np)}%"></div></div>`
-    : '<p class="muted" style="margin:0">Nothing playing yet. Add a song!</p>';
+    : '<div class="label">Now playing</div><p class="muted" style="margin:6px 0 0">Nothing playing yet. Add a song!</p>';
+
+  // volume
+  $("volRow").classList.toggle("hidden", !s.guest_volume);
+  if (s.guest_volume && !volDragging) {
+    $("vol").max = s.max_volume;
+    $("vol").value = Math.min(s.volume ?? 0, s.max_volume);
+    $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`;
+  }
 
   $("upcoming").innerHTML = s.upcoming.length ? s.upcoming.map((u, i) => `
     <div class="item row">
@@ -156,17 +216,17 @@ function render(s) {
       ${cover(u.image)}
       <div class="grow">
         <div class="title">${esc(u.title)}</div>
-        <div class="sub">${esc(u.artist || "")} · <b>${u.mine ? "you" : esc(u.added_by)}</b></div>
+        <div class="sub">${esc(u.artist || "")} · <b style="color:var(--text)">${u.mine ? "you" : esc(u.added_by)}</b></div>
       </div>
-      <button class="ghost vote ${u.voted ? "on" : ""}" data-id="${u.id}" ${u.mine ? "disabled" : ""}>▲<small>${u.votes}</small></button>
+      <button class="vote ${u.voted ? "on" : ""}" data-id="${u.id}" ${u.mine ? "disabled" : ""}
+        aria-label="${u.mine ? "Your song" : (u.voted ? "Remove upvote" : "Upvote")}, ${u.votes} votes" aria-pressed="${u.voted}">▲<span>${u.votes}</span></button>
     </div>`).join("") : '<p class="muted">The line is empty.</p>';
   $("upcoming").querySelectorAll(".vote").forEach((b) => b.onclick = () => vote(+b.dataset.id));
 
   $("limits").textContent = `You have ${s.my_waiting} of ${s.max_waiting} songs in line` +
     (s.my_parked ? `, ${s.my_parked} more join as yours play.` : ".");
 
-  // announce finished adds once
-  for (const r of s.my_requests) {
+  for (const r of s.my_requests) {           // announce finished adds once
     if (lastReqStatus[r.id] === "pending" && r.status !== "pending") toast(r.message || r.status, r.status === "failed");
     lastReqStatus[r.id] = r.status;
   }
@@ -181,8 +241,30 @@ async function refresh() {
 function start() {
   show("party");
   $("me").textContent = guest.name;
+  $("mePill").textContent = guest.name;
+  $("mePill").classList.remove("hidden");
   refresh();
 }
+
+// volume: show the number while dragging, send it when the finger lifts
+$("vol").addEventListener("input", () => { volDragging = true; $("volVal").textContent = `${$("vol").value}%`; });
+$("vol").addEventListener("change", async () => {
+  try {
+    const v = await rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: +$("vol").value });
+    $("volVal").textContent = `${v}%`;
+  } catch (e) { handleErr(e); }
+  finally { setTimeout(() => (volDragging = false), 800); }
+});
+
+// help sheet
+let lastFocus = null;
+function openSheet() { lastFocus = document.activeElement; $("sheetBack").classList.remove("hidden"); $("sheetClose").focus(); }
+function closeSheet() { $("sheetBack").classList.add("hidden"); if (lastFocus) lastFocus.focus(); }
+$("infoBtn").onclick = openSheet;
+$("sheetClose").onclick = closeSheet;
+$("sheetOk").onclick = closeSheet;
+$("sheetBack").addEventListener("click", (e) => { if (e.target === $("sheetBack")) closeSheet(); });
+$("sheet").addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
 $("joinBtn").onclick = join;
 $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
@@ -190,7 +272,7 @@ $("addForm").onsubmit = (e) => {
   e.preventDefault();
   const text = $("q").value.trim();
   if (!text) return;
-  if (looksLikeLink(text)) { add(text); $("q").value = ""; $("results").innerHTML = ""; }
+  if (looksLikeLink(text)) { clearSearch(); add(text); }
   else search(text);
 };
 $("leave").onclick = (e) => { e.preventDefault(); forgetGuest(); show("join"); };
