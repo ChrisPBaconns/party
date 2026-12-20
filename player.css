@@ -5,6 +5,7 @@ html, body { height: 100%; }
 body {
   margin: 0; background: var(--tint); color: #fff; transition: background-color 1s ease;
   font: 16px/1.4 Inter, system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;   /* no double-tap zoom (pinch zoom still works) */
 }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }

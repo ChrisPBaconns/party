@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a2f6b" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="player.css?v=7">
+<link rel="stylesheet" href="player.css?v=8">
 </head>
 <body>
 
@@ -158,7 +158,6 @@
     <a class="opt" id="gApple" target="_blank" rel="noopener"><img class="appic" src="icons/apple-music.png" alt="" data-color="#fa2d48"><span style="flex:1">Open in Apple Music<span class="s">Save it to your library</span></span>↗</a>
     <a class="opt" id="gSpotify" target="_blank" rel="noopener"><img class="appic" src="icons/spotify.png" alt="" data-color="#1db954"><span style="flex:1">Open in Spotify<span class="s">Save it to your library</span></span>↗</a>
     <button class="outline" id="gShare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share this song</button>
-    <button class="link" id="gCopy" style="color:#2a2f6b">Copy link</button>
   </div>
 </div>
 
@@ -193,7 +192,7 @@
 
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="common.js?v=7"></script>
+<script src="common.js?v=8"></script>
 <script>
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
 const KEY = "party_guest_" + code;
@@ -519,10 +518,6 @@ $("getBtn").onclick = () => {
   $("gSong").textContent = `${np.title || ""}${np.artist ? " · " + np.artist : ""}`;
   setImg($("gArt"), np.image);
   $("gApple").href = l.apple; $("gSpotify").href = l.spotify;
-  $("gCopy").onclick = async () => {
-    const url = songLink(np);
-    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { prompt("Copy this link:", url); }
-  };
   open("getBack");
 };
 
