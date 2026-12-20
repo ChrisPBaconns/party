@@ -192,12 +192,12 @@ function render(s) {
   $("closed").classList.toggle("hidden", s.open);
   const np = s.now_playing;
   $("now").innerHTML = np ? `
-    <div class="label">Now playing</div>
+    <div class="label">${np.autoplay ? "Autoplay · add a song to take over" : "Now playing"}</div>
     <div class="row big" style="margin-top:6px">${cover(np.image).replace('class="cover', 'class="cover big')}
       <div class="grow">
         <div class="title">${esc(np.title)}</div>
         <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
-        <div class="sub">added by <b style="color:var(--text)">${esc(np.added_by || "?")}</b></div>
+        <div class="sub">${np.autoplay ? `Autoplay · like <b style="color:var(--text)">${esc(np.like || "the last songs")}</b>` : `added by <b style="color:var(--text)">${esc(np.added_by || "?")}</b>`}</div>
       </div></div>
     <div class="bar"><div style="width:${progress(np)}%"></div></div>`
     : '<div class="label">Now playing</div><p class="muted" style="margin:6px 0 0">Nothing playing yet. Add a song!</p>';

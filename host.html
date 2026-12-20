@@ -65,6 +65,7 @@
       <div class="row" style="margin:6px 0 12px"><input id="maxW" type="number" min="1" max="100"><button class="small" id="saveMax">Save</button></div>
       <label class="muted" for="votesR">Upvotes needed to jump one round</label>
       <div class="row" style="margin:6px 0 12px"><input id="votesR" type="number" min="1" max="50"><button class="small" id="saveVotes">Save</button></div>
+      <label class="check"><input type="checkbox" id="autoplay"> Autoplay similar songs when the line is empty</label>
       <label class="check"><input type="checkbox" id="guestVol"> Guests can change the volume</label>
       <label class="muted" for="maxVol">Highest volume guests can set (%)</label>
       <div class="row" style="margin-top:6px"><input id="maxVol" type="number" min="0" max="100"><button class="small" id="saveMaxVol">Save</button></div>
@@ -119,7 +120,7 @@ function render(s) {
     <div class="row big">${cover(np.image).replace('class="cover', 'class="cover big')}
       <div class="grow"><div class="title">${esc(np.title)}</div>
         <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
-        <div class="sub">added by <b style="color:var(--text)">${esc(np.added_by || "?")}</b></div></div></div>
+        <div class="sub">${np.autoplay ? `Autoplay · like <b style="color:var(--text)">${esc(np.like || "the last songs")}</b>` : `added by <b style="color:var(--text)">${esc(np.added_by || "?")}</b>`}</div></div></div>
     <div class="bar"><div style="width:${progress(np)}%"></div></div>` : '<p class="muted" style="margin:0">Nothing playing.</p>';
 
   if (!volDragging) { $("vol").value = s.volume ?? 0; $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`; }
@@ -150,6 +151,7 @@ function render(s) {
   if (!busy($("votesR"))) $("votesR").value = s.votes_per_round;
   if (!busy($("maxVol"))) $("maxVol").value = s.max_volume;
   $("guestVol").checked = !!s.guest_volume;
+  $("autoplay").checked = !!s.autoplay;
 }
 
 async function refresh() {
@@ -179,6 +181,7 @@ $("vol").addEventListener("change", async () => {
   setTimeout(() => (volDragging = false), 800);
 });
 $("guestVol").onchange = () => act($("guestVol").checked ? "guest_volume_on" : "guest_volume_off");
+$("autoplay").onchange = () => act($("autoplay").checked ? "autoplay_on" : "autoplay_off");
 $("loginBtn").onclick = login;
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
