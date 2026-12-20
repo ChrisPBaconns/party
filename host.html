@@ -4,17 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
 <title>Party Queue · Host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="qrcode.js"></script>
 </head>
 <body>
 <main>
-  <h1>🎛️ Party host</h1>
+  <div class="top"><h1>Party <span>Host</span></h1></div>
 
   <section id="login" class="card">
     <p style="margin-top:0">Host password (the one you set in Supabase).</p>
     <div class="row">
+      <label for="pw" class="sr">Host password</label>
       <input id="pw" type="password" autocomplete="current-password">
       <button id="loginBtn">Open</button>
     </div>
@@ -32,35 +36,46 @@
       </div>
     </div>
 
-    <h2>Now playing</h2>
-    <div id="now" class="card"></div>
-    <div class="grid2" style="margin-top:8px; grid-template-columns: 1fr 1fr 1fr">
+    <div class="head2"><h2>Now playing</h2></div>
+    <div class="card np">
+      <div id="now"></div>
+      <div class="row vol">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--dim);flex:none"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <label for="vol" class="sr">Volume</label>
+        <input id="vol" type="range" min="0" max="100" step="1" value="0">
+        <output id="volVal" for="vol">–</output>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:8px">
       <button class="ghost" data-cmd="pause">⏸ Pause</button>
       <button class="ghost" data-cmd="resume">▶ Resume</button>
       <button data-cmd="skip">⏭ Skip</button>
     </div>
 
-    <h2>Up next</h2>
+    <div class="head2"><h2>Up next</h2></div>
     <div id="upcoming" class="list"></div>
 
-    <h2>Guests</h2>
+    <div class="head2"><h2>Guests</h2></div>
     <div class="card"><table id="guests"></table>
       <p class="muted" style="margin:8px 0 0">Guests who close the page for 30 min with nothing left in line are removed automatically.</p></div>
 
-    <h2>Settings</h2>
+    <div class="head2"><h2>Settings</h2></div>
     <div class="card">
-      <label class="muted">Songs each person can have in line</label>
+      <label class="muted" for="maxW">Songs each person can have in line</label>
       <div class="row" style="margin:6px 0 12px"><input id="maxW" type="number" min="1" max="100"><button class="small" id="saveMax">Save</button></div>
-      <label class="muted">Upvotes needed to jump one round</label>
-      <div class="row" style="margin-top:6px"><input id="votesR" type="number" min="1" max="50"><button class="small" id="saveVotes">Save</button></div>
+      <label class="muted" for="votesR">Upvotes needed to jump one round</label>
+      <div class="row" style="margin:6px 0 12px"><input id="votesR" type="number" min="1" max="50"><button class="small" id="saveVotes">Save</button></div>
+      <label class="check"><input type="checkbox" id="guestVol"> Guests can change the volume</label>
+      <label class="muted" for="maxVol">Highest volume guests can set (%)</label>
+      <div class="row" style="margin-top:6px"><input id="maxVol" type="number" min="0" max="100"><button class="small" id="saveMaxVol">Save</button></div>
     </div>
 
-    <h2>End</h2>
+    <div class="head2"><h2>End</h2></div>
     <button class="danger" id="endParty" style="width:100%">End party (clears everyone and every song)</button>
     <p class="muted"><a href="#" id="logout" style="color:var(--dim)">Log out of host page</a></p>
   </section>
 </main>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="common.js"></script>
@@ -68,6 +83,7 @@
 const $ = (id) => document.getElementById(id);
 let pw = sessionStorage.getItem("party_host_pw") || "";
 let lastCode = null;
+let volDragging = false;
 
 function guestLink(code) {
   const base = location.href.replace(/host\.html.*$/, "").replace(/[?#].*$/, "");
@@ -100,21 +116,23 @@ function render(s) {
   $("openClose").onclick = () => act(s.open ? "close" : "open");
   const np = s.now_playing;
   $("now").innerHTML = np ? `
-    <div class="row">${cover(np.image).replace('class="cover', 'class="cover big')}
+    <div class="row big">${cover(np.image).replace('class="cover', 'class="cover big')}
       <div class="grow"><div class="title">${esc(np.title)}</div>
         <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
-        <div class="sub">added by <b>${esc(np.added_by || "?")}</b></div></div></div>
+        <div class="sub">added by <b style="color:var(--text)">${esc(np.added_by || "?")}</b></div></div></div>
     <div class="bar"><div style="width:${progress(np)}%"></div></div>` : '<p class="muted" style="margin:0">Nothing playing.</p>';
+
+  if (!volDragging) { $("vol").value = s.volume ?? 0; $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`; }
 
   $("upcoming").innerHTML = s.upcoming.length ? s.upcoming.map((u, i) => `
     <div class="item row">
       <div class="pos">${i + 1}</div>
       <div class="grow">
         <div class="title">${esc(u.title)}${u.bumped ? '<span class="badge kind">top</span>' : ""}</div>
-        <div class="sub">${esc(u.artist || "")} · <b>${esc(u.added_by)}</b> · ▲${u.votes}</div>
+        <div class="sub">${esc(u.artist || "")} · <b style="color:var(--text)">${esc(u.added_by)}</b> · ▲${u.votes}</div>
       </div>
-      <button class="ghost small" data-act="${u.bumped ? "unbump" : "bump"}" data-id="${u.id}" title="Move to top">${u.bumped ? "↺" : "⬆"}</button>
-      <button class="ghost small" data-act="remove" data-id="${u.id}" title="Remove">✕</button>
+      <button class="ghost small" data-act="${u.bumped ? "unbump" : "bump"}" data-id="${u.id}" aria-label="${u.bumped ? "Undo move to top" : "Move to top"}">${u.bumped ? "↺" : "⬆"}</button>
+      <button class="ghost small" data-act="remove" data-id="${u.id}" aria-label="Remove song">✕</button>
     </div>`).join("") : '<p class="muted">The line is empty.</p>';
   $("upcoming").querySelectorAll("button").forEach((b) => b.onclick = () => act(b.dataset.act, +b.dataset.id));
 
@@ -122,13 +140,16 @@ function render(s) {
   $("guests").innerHTML = "<tr><th>Name</th><th>In line</th><th>Waiting</th><th>Played</th><th>Seen</th><th></th></tr>" +
     s.guests.map((g) => `<tr><td>${esc(g.name)}</td><td>${g.waiting}</td><td>${g.parked}</td><td>${g.played}</td>
       <td>${seen(g.idle_min ?? 0)}</td>
-      <td><button class="ghost small" data-kick="${esc(g.id)}" data-name="${esc(g.name)}" title="Remove guest">✕</button></td></tr>`).join("");
+      <td><button class="ghost small" data-kick="${esc(g.id)}" data-name="${esc(g.name)}" aria-label="Remove ${esc(g.name)}">✕</button></td></tr>`).join("");
   $("guests").querySelectorAll("[data-kick]").forEach((b) => b.onclick = () => {
     if (confirm(`Remove ${b.dataset.name} and their songs in line?`)) act("kick", null, b.dataset.kick);
   });
 
-  if (document.activeElement !== $("maxW")) $("maxW").value = s.max_waiting;
-  if (document.activeElement !== $("votesR")) $("votesR").value = s.votes_per_round;
+  const busy = (el) => document.activeElement === el;
+  if (!busy($("maxW"))) $("maxW").value = s.max_waiting;
+  if (!busy($("votesR"))) $("votesR").value = s.votes_per_round;
+  if (!busy($("maxVol"))) $("maxVol").value = s.max_volume;
+  $("guestVol").checked = !!s.guest_volume;
 }
 
 async function refresh() {
@@ -152,6 +173,12 @@ function logout() {
   $("host").classList.add("hidden"); $("login").classList.remove("hidden");
 }
 
+$("vol").addEventListener("input", () => { volDragging = true; $("volVal").textContent = `${$("vol").value}%`; });
+$("vol").addEventListener("change", async () => {
+  await act("volume", null, $("vol").value);
+  setTimeout(() => (volDragging = false), 800);
+});
+$("guestVol").onchange = () => act($("guestVol").checked ? "guest_volume_on" : "guest_volume_off");
 $("loginBtn").onclick = login;
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
@@ -162,6 +189,7 @@ $("newCode").onclick = async () => {
 };
 $("saveMax").onclick = () => act("set_max", null, $("maxW").value).then((ok) => ok && toast("Saved"));
 $("saveVotes").onclick = () => act("set_votes", null, $("votesR").value).then((ok) => ok && toast("Saved"));
+$("saveMaxVol").onclick = () => act("set_max_volume", null, $("maxVol").value).then((ok) => ok && toast("Saved"));
 $("endParty").onclick = () => {
   if (confirm("End the party? This forgets every guest and every song, stops the music and makes a new code.")) act("end_party");
 };
