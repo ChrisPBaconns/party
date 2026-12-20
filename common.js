@@ -29,6 +29,8 @@ const FRIENDLY = {
   bad_input: "Type something first.",
   wrong_password: "Wrong host password.",
   volume_locked: "The host has turned off volume control.",
+  nothing_playing: "Nothing is playing right now.",
+  skip_off: "The host has turned off vote to skip.",
 };
 function friendly(err) {
   return FRIENDLY[err.code] || "Something went wrong. Check your connection and try again.";
