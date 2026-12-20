@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Party Queue · Host</title>
+<link rel="stylesheet" href="style.css">
+<script src="qrcode.js"></script>
+</head>
+<body>
+<main>
+  <h1>🎛️ Party host</h1>
+
+  <section id="login" class="card">
+    <p style="margin-top:0">Host password (the one you set in Supabase).</p>
+    <div class="row">
+      <input id="pw" type="password" autocomplete="current-password">
+      <button id="loginBtn">Open</button>
+    </div>
+  </section>
+
+  <section id="host" class="hidden">
+    <div class="card center">
+      <div class="qr" id="qr"></div>
+      <p class="muted" style="margin:10px 0 4px">Scan to add songs · code</p>
+      <div class="code" id="code"></div>
+      <p class="muted" id="link" style="word-break:break-all"></p>
+      <div class="grid2">
+        <button class="ghost" id="newCode">New code</button>
+        <button class="ghost" id="openClose"></button>
+      </div>
+    </div>
+
+    <h2>Now playing</h2>
+    <div id="now" class="card"></div>
+    <div class="grid2" style="margin-top:8px; grid-template-columns: 1fr 1fr 1fr">
+      <button class="ghost" data-cmd="pause">⏸ Pause</button>
+      <button class="ghost" data-cmd="resume">▶ Resume</button>
+      <button data-cmd="skip">⏭ Skip</button>
+    </div>
+
+    <h2>Up next</h2>
+    <div id="upcoming" class="list"></div>
+
+    <h2>Guests</h2>
+    <div class="card"><table id="guests"></table></div>
+
+    <h2>Settings</h2>
+    <div class="card">
+      <label class="muted">Songs each person can have in line</label>
+      <div class="row" style="margin:6px 0 12px"><input id="maxW" type="number" min="1" max="100"><button class="small" id="saveMax">Save</button></div>
+      <label class="muted">Upvotes needed to jump one round</label>
+      <div class="row" style="margin-top:6px"><input id="votesR" type="number" min="1" max="50"><button class="small" id="saveVotes">Save</button></div>
+    </div>
+
+    <h2>End</h2>
+    <button class="danger" id="endParty" style="width:100%">End party (clears everyone and every song)</button>
+    <p class="muted"><a href="#" id="logout" style="color:var(--dim)">Log out of host page</a></p>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let pw = sessionStorage.getItem("party_host_pw") || "";
+let lastCode = null;
+
+function guestLink(code) {
+  const base = location.href.replace(/host\.html.*$/, "").replace(/[?#].*$/, "");
+  return `${base}?code=${encodeURIComponent(code)}`;
+}
+
+function drawQR(code) {
+  if (code === lastCode) return;
+  lastCode = code;
+  const link = guestLink(code);
+  $("code").textContent = code;
+  $("link").textContent = link;
+  const qr = qrcode(0, "M");
+  qr.addData(link);
+  qr.make();
+  $("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 });
+}
+
+async function act(action, item = null, value = null) {
+  try {
+    await rpc("host_action", { p_pin: pw, p_action: action, p_item: item, p_value: value });
+    refresh();
+    return true;
+  } catch (e) { toast(friendly(e), true); if (e.code === "wrong_password") logout(); return false; }
+}
+
+function render(s) {
+  drawQR(s.code);
+  $("openClose").textContent = s.open ? "Close adding" : "Open adding";
+  $("openClose").onclick = () => act(s.open ? "close" : "open");
+  const np = s.now_playing;
+  $("now").innerHTML = np ? `
+    <div class="row">${cover(np.image).replace('class="cover', 'class="cover big')}
+      <div class="grow"><div class="title">${esc(np.title)}</div>
+        <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
+        <div class="sub">added by <b>${esc(np.added_by || "?")}</b></div></div></div>
+    <div class="bar"><div style="width:${progress(np)}%"></div></div>` : '<p class="muted" style="margin:0">Nothing playing.</p>';
+
+  $("upcoming").innerHTML = s.upcoming.length ? s.upcoming.map((u, i) => `
+    <div class="item row">
+      <div class="pos">${i + 1}</div>
+      <div class="grow">
+        <div class="title">${esc(u.title)}${u.bumped ? '<span class="badge kind">top</span>' : ""}</div>
+        <div class="sub">${esc(u.artist || "")} · <b>${esc(u.added_by)}</b> · ▲${u.votes}</div>
+      </div>
+      <button class="ghost small" data-act="${u.bumped ? "unbump" : "bump"}" data-id="${u.id}" title="Move to top">${u.bumped ? "↺" : "⬆"}</button>
+      <button class="ghost small" data-act="remove" data-id="${u.id}" title="Remove">✕</button>
+    </div>`).join("") : '<p class="muted">The line is empty.</p>';
+  $("upcoming").querySelectorAll("button").forEach((b) => b.onclick = () => act(b.dataset.act, +b.dataset.id));
+
+  $("guests").innerHTML = "<tr><th>Name</th><th>In line</th><th>Waiting</th><th>Played</th></tr>" +
+    s.guests.map((g) => `<tr><td>${esc(g.name)}</td><td>${g.waiting}</td><td>${g.parked}</td><td>${g.played}</td></tr>`).join("");
+
+  if (document.activeElement !== $("maxW")) $("maxW").value = s.max_waiting;
+  if (document.activeElement !== $("votesR")) $("votesR").value = s.votes_per_round;
+}
+
+async function refresh() {
+  if (!pw) return;
+  try { render(await rpc("host_state", { p_pin: pw })); }
+  catch (e) { if (e.code === "wrong_password") logout(); }
+}
+
+async function login() {
+  pw = $("pw").value;
+  if (await act("check")) {
+    sessionStorage.setItem("party_host_pw", pw);
+    $("login").classList.add("hidden");
+    $("host").classList.remove("hidden");
+    refresh();
+  }
+}
+
+function logout() {
+  pw = ""; sessionStorage.removeItem("party_host_pw");
+  $("host").classList.add("hidden"); $("login").classList.remove("hidden");
+}
+
+$("loginBtn").onclick = login;
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
+  if (await act(b.dataset.cmd)) toast({ skip: "Skipping…", pause: "Pausing…", resume: "Resuming…" }[b.dataset.cmd]);
+});
+$("newCode").onclick = async () => {
+  if (confirm("Make a new code? The old QR code stops working, and everyone will need to scan the new one.")) act("new_code");
+};
+$("saveMax").onclick = () => act("set_max", null, $("maxW").value).then((ok) => ok && toast("Saved"));
+$("saveVotes").onclick = () => act("set_votes", null, $("votesR").value).then((ok) => ok && toast("Saved"));
+$("endParty").onclick = () => {
+  if (confirm("End the party? This forgets every guest and every song, stops the music and makes a new code.")) act("end_party");
+};
+$("logout").onclick = (e) => { e.preventDefault(); logout(); };
+
+if (pw) { $("login").classList.add("hidden"); $("host").classList.remove("hidden"); refresh(); }
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

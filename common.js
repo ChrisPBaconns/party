@@ -1,0 +1,63 @@
+// Shared by the guest page and the host page.
+const CFG = window.PARTY_CONFIG || {};
+
+// Call one of the party functions in Supabase.
+async function rpc(name, args) {
+  const res = await fetch(`${CFG.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: { apikey: CFG.SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(args || {}),
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    const err = new Error((data && data.message) || `HTTP ${res.status}`);
+    err.code = (data && data.message) || "";
+    throw err;
+  }
+  return data;
+}
+
+const FRIENDLY = {
+  party_closed_or_wrong_code: "This party is closed or the code changed. Scan the new QR code.",
+  unknown_guest: "Please join again.",
+  name_required: "Type your name first.",
+  too_many_pending: "Wait a moment, your last adds are still being processed.",
+  slow_down: "Searching too fast. Wait a second.",
+  own_song: "You can't vote for your own song.",
+  not_votable: "That song already played.",
+  bad_input: "Type something first.",
+  wrong_password: "Wrong host password.",
+};
+function friendly(err) {
+  return FRIENDLY[err.code] || "Something went wrong. Check your connection and try again.";
+}
+
+// Escape text from other people (names, titles) before putting it in the page.
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function providerBadge(p) {
+  if (p === "spotify") return '<span class="badge spotify">Spotify</span>';
+  if (p === "apple_music") return '<span class="badge apple">Apple Music</span>';
+  return "";
+}
+
+function cover(url) {
+  return url ? `<img class="cover" src="${esc(url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="cover blank">♪</div>';
+}
+
+let toastTimer;
+function toast(msg, bad) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.className = "toast"), 4000);
+}
+
+function progress(np) {
+  if (!np || !np.duration || !np.started_at) return 0;
+  return Math.max(0, Math.min(100, ((Date.now() / 1000 - np.started_at) / np.duration) * 100));
+}

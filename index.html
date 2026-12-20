@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party Queue</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>🎶 Party Queue</h1>
+
+  <!-- shown when the link has no party code -->
+  <section id="nocode" class="card hidden">
+    <p>Scan the party's QR code to join.</p>
+  </section>
+
+  <!-- join: pick a name -->
+  <section id="join" class="card hidden">
+    <p style="margin-top:0">What should we call you? Everyone sees who added each song.</p>
+    <div class="row">
+      <input id="name" maxlength="24" placeholder="Your name" autocomplete="nickname">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <!-- the party -->
+  <section id="party" class="hidden">
+    <div id="closed" class="card hidden muted">The host has paused adding songs for now.</div>
+
+    <h2>Now playing</h2>
+    <div id="now" class="card"></div>
+
+    <h2>Add music</h2>
+    <div class="card">
+      <form id="addForm" class="row">
+        <input id="q" placeholder="Search, or paste an Apple Music link" autocomplete="off">
+        <button type="submit">Go</button>
+      </form>
+      <p class="muted" id="limits" style="margin:8px 0 0"></p>
+      <div id="results" class="list" style="margin-top:10px"></div>
+    </div>
+
+    <h2>Up next</h2>
+    <div id="upcoming" class="list"></div>
+    <p class="muted">Everyone takes turns. Tap ▲ on other people's songs to play them sooner.</p>
+    <p class="muted">You're <b id="me"></b> · <a href="#" id="leave" style="color:var(--dim)">not you?</a></p>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
+const KEY = "party_guest_" + code;
+let guest = null;           // {id, name}
+let lastReqStatus = {};     // request id -> status, to announce results once
+let state = null;
+
+const $ = (id) => document.getElementById(id);
+function show(id) { for (const s of ["nocode", "join", "party"]) $(s).classList.toggle("hidden", s !== id); }
+
+function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function saveGuest(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
+function forgetGuest() { try { localStorage.removeItem(KEY); } catch {} guest = null; }
+
+async function join() {
+  const name = $("name").value.trim();
+  if (!name) return toast("Type your name first.", true);
+  $("joinBtn").disabled = true;
+  try {
+    const id = await rpc("join_party", { p_code: code, p_name: name });
+    guest = { id, name };
+    saveGuest(guest);
+    start();
+  } catch (e) {
+    toast(friendly(e), true);
+  } finally {
+    $("joinBtn").disabled = false;
+  }
+}
+
+function looksLikeLink(s) { return /^(https?:\/\/|music\.apple\.com|open\.spotify\.com)/i.test(s) || /^[a-z_]+:\/\/(track|album|playlist)\//.test(s); }
+
+async function add(input) {
+  try {
+    await rpc("add_request", { p_code: code, p_guest: guest.id, p_input: input });
+    toast("Adding…");
+    setTimeout(refresh, 1500);
+  } catch (e) { handleErr(e); }
+}
+
+async function search(text) {
+  const box = $("results");
+  box.innerHTML = '<p class="muted">Searching…</p>';
+  try {
+    const id = await rpc("search_songs", { p_code: code, p_guest: guest.id, p_query: text });
+    for (let i = 0; i < 30; i++) {            // wait up to ~18 s for the PC to answer
+      await new Promise((r) => setTimeout(r, 600));
+      const results = await rpc("get_search", { p_guest: guest.id, p_id: id });
+      if (results !== null) return renderResults(results);
+    }
+    box.innerHTML = '<p class="muted">No answer from the music player. Try again in a moment.</p>';
+  } catch (e) { box.innerHTML = ""; handleErr(e); }
+}
+
+function renderResults(results) {
+  const box = $("results");
+  if (!results.length) { box.innerHTML = '<p class="muted">Nothing found.</p>'; return; }
+  box.innerHTML = results.map((r, i) => `
+    <div class="item row">
+      ${cover(r.image)}
+      <div class="grow">
+        <div class="title">${esc(r.title)}${r.kind !== "track" ? `<span class="badge kind">${esc(r.kind)}</span>` : ""}</div>
+        <div class="sub">${esc(r.artist || "")}${providerBadge(r.provider)}</div>
+      </div>
+      <button class="small" data-i="${i}">Add</button>
+    </div>`).join("");
+  box.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    const r = results[+b.dataset.i];
+    b.disabled = true; b.textContent = "Added";
+    add(r.uri);
+  });
+}
+
+async function vote(itemId) {
+  try { await rpc("vote", { p_code: code, p_guest: guest.id, p_item: itemId }); refresh(); }
+  catch (e) { handleErr(e); }
+}
+
+function handleErr(e) {
+  if (e.code === "unknown_guest" || e.code === "party_closed_or_wrong_code") {
+    if (e.code === "unknown_guest") { forgetGuest(); show("join"); }
+  }
+  toast(friendly(e), true);
+}
+
+function render(s) {
+  state = s;
+  $("closed").classList.toggle("hidden", s.open);
+  const np = s.now_playing;
+  $("now").innerHTML = np ? `
+    <div class="row">${cover(np.image).replace('class="cover', 'class="cover big')}
+      <div class="grow">
+        <div class="title">${esc(np.title)}</div>
+        <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
+        <div class="sub">added by <b>${esc(np.added_by || "?")}</b></div>
+      </div></div>
+    <div class="bar"><div style="width:${progress(np)}%"></div></div>`
+    : '<p class="muted" style="margin:0">Nothing playing yet. Add a song!</p>';
+
+  $("upcoming").innerHTML = s.upcoming.length ? s.upcoming.map((u, i) => `
+    <div class="item row">
+      <div class="pos">${i + 1}</div>
+      ${cover(u.image)}
+      <div class="grow">
+        <div class="title">${esc(u.title)}</div>
+        <div class="sub">${esc(u.artist || "")} · <b>${u.mine ? "you" : esc(u.added_by)}</b></div>
+      </div>
+      <button class="ghost vote ${u.voted ? "on" : ""}" data-id="${u.id}" ${u.mine ? "disabled" : ""}>▲<small>${u.votes}</small></button>
+    </div>`).join("") : '<p class="muted">The line is empty.</p>';
+  $("upcoming").querySelectorAll(".vote").forEach((b) => b.onclick = () => vote(+b.dataset.id));
+
+  $("limits").textContent = `You have ${s.my_waiting} of ${s.max_waiting} songs in line` +
+    (s.my_parked ? `, ${s.my_parked} more join as yours play.` : ".");
+
+  // announce finished adds once
+  for (const r of s.my_requests) {
+    if (lastReqStatus[r.id] === "pending" && r.status !== "pending") toast(r.message || r.status, r.status === "failed");
+    lastReqStatus[r.id] = r.status;
+  }
+}
+
+async function refresh() {
+  if (!guest) return;
+  try { render(await rpc("get_state", { p_guest: guest.id })); }
+  catch (e) { if (e.code === "unknown_guest") { forgetGuest(); show("join"); } }
+}
+
+function start() {
+  show("party");
+  $("me").textContent = guest.name;
+  refresh();
+}
+
+$("joinBtn").onclick = join;
+$("name").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
+$("addForm").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("q").value.trim();
+  if (!text) return;
+  if (looksLikeLink(text)) { add(text); $("q").value = ""; $("results").innerHTML = ""; }
+  else search(text);
+};
+$("leave").onclick = (e) => { e.preventDefault(); forgetGuest(); show("join"); };
+
+if (!code) show("nocode");
+else if ((guest = loadGuest())) start();
+else show("join");
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
