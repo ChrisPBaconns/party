@@ -113,12 +113,11 @@
       <p class="dim" style="font-size:13px" id="limits">Type a song, or paste an Apple Music or Spotify link to add a whole playlist.</p>
       <div class="list" id="results"></div>
     </div>
-    <div id="artistView" class="hidden" style="display:flex;flex-direction:column;gap:12px">
-      <button type="button" class="backbtn" id="artistBack"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></span>Back to results</button>
-      <div class="ahead"><img id="aImg" alt=""><div style="min-width:0"><h3 id="aName"></h3><div class="dim" style="font-size:14px" id="aSub">Top songs</div></div></div>
-      <button type="button" class="btn wide" id="aTop5">Add top 5 songs</button>
-      <div class="list" id="aList"></div>
+    <div id="browseView" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <button type="button" class="backbtn" id="browseBack"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></span><b id="backLabel" style="font-weight:500">Back to results</b></button>
+      <div id="browseBody" style="display:flex;flex-direction:column;gap:12px"></div>
     </div>
+</div>
   </div>
 </div>
 
@@ -354,8 +353,8 @@ function addBtn(r) {
   return `<button class="add ${done ? "done" : ""}" data-uri="${esc(r.uri)}" ${done ? 'disabled aria-label="Added"' : ""}>${done ? CHECK + "Added" : "Add"}</button>`;
 }
 function rowHtml(r) {
-  if (r.kind === "artist") return `<button class="item artist" data-artist="${esc(r.uri)}">${img(r.image, "art")}
-      <div class="t"><div class="a">${esc(r.title)}</div><div class="b">Artist · tap for their top songs</div></div>
+  if (r.kind !== "track") return `<button class="item artist ${r.kind === "artist" ? "round" : ""}" data-open="${esc(r.uri)}" aria-label="Open ${esc(r.title)}">${img(r.image, "art")}
+      <div class="t"><div class="a">${esc(r.title)}</div><div class="b">${esc(r.kind === "artist" ? "Artist · tap for their songs" : [r.artist, KIND_LABEL[r.kind], r.year].filter(Boolean).join(" · "))}</div></div>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffffbf" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
   const sub = [r.artist, KIND_LABEL[r.kind] !== "song" ? KIND_LABEL[r.kind] : "song", r.year].filter(Boolean).join(" · ");
   return `<div class="item">${img(r.image, "art")}<div class="t"><div class="a">${esc(r.title)}</div><div class="b">${esc(sub)}</div></div>${addBtn(r)}</div>`;
@@ -373,7 +372,8 @@ function renderResults() {
     }
   } else {
     const list = of(filter);
-    html = list.length ? list.map(rowHtml).join("") : '<p class="dim">Nothing in this group. Try another one.</p>';
+    html = (filter === "album" || filter === "playlist" ? '<p class="dim" style="font-size:13px">Tap one to see its songs and pick the ones you want.</p>' : "") +
+      (list.length ? list.map(rowHtml).join("") : '<p class="dim">Nothing in this group. Try another one.</p>');
   }
   box.innerHTML = html;
   wireRows(box, results);
@@ -388,40 +388,78 @@ function wireRows(box, list) {
       b.classList.add("done"); b.innerHTML = CHECK + "Added"; b.setAttribute("aria-label", "Added");
     } else b.disabled = false;
   });
-  box.querySelectorAll("[data-artist]").forEach((b) => b.onclick = () => openArtist(list.find((x) => x.uri === b.dataset.artist)));
+  box.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openPage(list.find((x) => x.uri === b.dataset.open)));
 }
-function showResultsView() { $("artistView").classList.add("hidden"); $("resultsView").classList.remove("hidden"); }
-async function openArtist(a) {
-  if (!a) return;
-  $("resultsView").classList.add("hidden"); $("artistView").classList.remove("hidden");
-  $("aName").textContent = a.title || ""; setImg($("aImg"), a.image); $("aSub").textContent = "Top songs";
-  $("aList").innerHTML = '<p class="dim">Loading their top songs…</p>'; $("aTop5").disabled = true;
-  $("aTop5").textContent = "Add top 5 songs";
+// ---- album / playlist / artist pages inside the search sheet (a stack, so Back goes one step back)
+let stack = [];                 // pages opened from the results: [{uri, kind, title, data}]
+function showResultsView() { stack = []; $("browseView").classList.add("hidden"); $("resultsView").classList.remove("hidden"); }
+function fmtDur(sec) { return sec ? fmt(sec) : ""; }
+async function openPage(r) {
+  if (!r) return;
+  stack.push({ uri: r.uri, kind: r.kind, title: r.title, image: r.image, data: null });
+  await showTop();
+}
+async function showTop() {
+  const pg = stack[stack.length - 1];
+  if (!pg) return showResultsView();
+  $("resultsView").classList.add("hidden"); $("browseView").classList.remove("hidden");
+  const prev = stack[stack.length - 2];
+  $("backLabel").textContent = prev ? `Back to ${prev.title || "previous"}` : "Back to results";
   $("searchBack").querySelector(".sheet").scrollTop = 0;
-  try {
-    const res = await pollSearch(await rpc("artist_songs", { p_code: code, p_guest: guest.id, p_uri: a.uri }));
-    const items = (res && res.items) || [];
-    artistData = { artist: a, items };
-    if (res && res.artist && res.artist.image) setImg($("aImg"), res.artist.image);
-    const prov = a.provider === "spotify" ? "Spotify" : "Apple Music";
-    $("aSub").textContent = items.length ? `Top songs on ${prov}` : "No songs found";
-    $("aList").innerHTML = items.length ? items.map(rowHtml).join("") : '<p class="dim">Couldn\'t load their songs. Try again.</p>';
-    wireRows($("aList"), items);
-    $("aTop5").disabled = !items.length || addedUris.has(a.uri);
-    if (addedUris.has(a.uri)) $("aTop5").innerHTML = CHECK + " Top 5 added";
-  } catch (e) { $("aList").innerHTML = ""; handleErr(e); }
+  if (!pg.data) {
+    $("browseBody").innerHTML = `<div class="ahead">${pg.kind === "artist" ? `<img alt="" src="${esc(pg.image || BLANK)}" onerror="this.src=BLANK">` : `<img class="sq" alt="" src="${esc(pg.image || BLANK)}" onerror="this.src=BLANK">`}<div style="min-width:0"><h3>${esc(pg.title)}</h3><div class="dim" style="font-size:14px">Loading…</div></div></div>`;
+    try {
+      const res = await pollSearch(await rpc("browse", { p_code: code, p_guest: guest.id, p_uri: pg.uri }));
+      if (stack[stack.length - 1] !== pg) return;          // they went back while it loaded
+      pg.data = res || { head: null, items: [] };
+    } catch (e) { handleErr(e); return; }
+  }
+  (pg.kind === "artist" ? renderArtist : renderCollection)(pg);
 }
-$("artistBack").onclick = () => { showResultsView(); $("results").querySelector("[data-artist]")?.focus(); };
-$("aTop5").onclick = async () => {
-  if (!artistData) return;
-  $("aTop5").disabled = true;
-  if (await add(artistData.artist.uri, `${artistData.artist.title}: top 5`)) {
-    addedUris.add(artistData.artist.uri);
-    artistData.items.slice(0, 5).forEach((t) => addedUris.add(t.uri));
-    $("aTop5").innerHTML = CHECK + " Top 5 added";
-    $("aList").innerHTML = artistData.items.map(rowHtml).join(""); wireRows($("aList"), artistData.items);
-  } else $("aTop5").disabled = false;
-};
+function renderArtist(pg) {
+  const d = pg.data, items = d.items || [], albums = d.albums || [];
+  const n = Math.min(5, items.length), showAll = !!pg.showAll;
+  const prov = (d.head && d.head.provider) === "spotify" ? "Spotify" : "Apple Music";
+  const sub = items.length ? `${items.length} top song${items.length > 1 ? "s" : ""}${albums.length ? ` · ${albums.length} album${albums.length > 1 ? "s" : ""}` : ""} on ${prov}` : "No songs found";
+  const topDone = addedUris.has(pg.uri);
+  $("browseBody").innerHTML = `<div class="ahead"><img alt="" src="${esc((d.head && d.head.image) || pg.image || BLANK)}" onerror="this.src=BLANK">
+      <div style="min-width:0"><h3>${esc(pg.title)}</h3><div class="dim" style="font-size:14px">${esc(sub)}</div></div></div>
+    ${n ? `<button type="button" class="btn wide" id="addTop" ${topDone ? "disabled" : ""}>${topDone ? CHECK + ` Top ${n} added` : `Add top ${n} song${n > 1 ? "s" : ""}`}</button>` : ""}
+    ${items.length ? `<div class="sec">Top songs</div><div class="list" id="bSongs">${(showAll ? items : items.slice(0, 3)).map(rowHtml).join("")}</div>` : '<p class="dim">Couldn\'t load their songs. Try again.</p>'}
+    ${items.length > 3 && !showAll ? `<button type="button" class="ghost" id="showAll">Show all ${items.length} songs</button>` : ""}
+    ${albums.length ? `<div class="sec row" style="justify-content:space-between"><span>Albums</span><span style="text-transform:none;letter-spacing:0;font-weight:500">Tap one to see its songs</span></div>
+      <div class="tiles">${albums.map((a, i) => `<button type="button" class="tile" data-alb="${i}"><img alt="" src="${esc(a.image || BLANK)}" loading="lazy" onerror="this.src=BLANK"><span class="tt">${esc(a.title)}</span><span class="ty">${esc(a.year || "album")}</span></button>`).join("")}</div>` : ""}`;
+  if ($("bSongs")) wireRows($("bSongs"), items);
+  $("showAll") && ($("showAll").onclick = () => { pg.showAll = true; renderArtist(pg); $("bSongs").children[3]?.querySelector("button")?.focus(); });
+  $("browseBody").querySelectorAll("[data-alb]").forEach((b) => b.onclick = () => openPage(albums[+b.dataset.alb]));
+  $("addTop") && ($("addTop").onclick = async () => {
+    $("addTop").disabled = true;
+    if (await add(pg.uri, `${pg.title}: top ${n}`)) { addedUris.add(pg.uri); items.slice(0, n).forEach((t) => addedUris.add(t.uri)); renderArtist(pg); }
+    else $("addTop").disabled = false;
+  });
+}
+function renderCollection(pg) {
+  const d = pg.data, h = d.head || {}, items = d.items || [];
+  const what = pg.kind === "playlist" ? "playlist" : "album";
+  const sub = [h.artist, h.year, items.length ? `${items.length} song${items.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+  const done = addedUris.has(pg.uri);
+  $("browseBody").innerHTML = `<div class="ahead"><img class="sq" alt="" src="${esc(h.image || pg.image || BLANK)}" onerror="this.src=BLANK">
+      <div style="min-width:0"><h3 style="font-size:22px">${esc(h.title || pg.title)}</h3><div class="dim" style="font-size:14px">${esc(sub)}</div></div></div>
+    ${items.length ? `<button type="button" class="btn wide" id="addAll" ${done ? "disabled" : ""}>${done ? CHECK + ` Whole ${what} added` : `Add whole ${what}`}</button>
+      <div class="dim" style="font-size:13px">Or add just the songs you want:</div>
+      <div class="list" id="bSongs">${items.map((t, i) => numRow(t, i + 1)).join("")}</div>` : '<p class="dim">Couldn\'t load the songs. Try again.</p>'}`;
+  if ($("bSongs")) wireRows($("bSongs"), items);
+  $("addAll") && ($("addAll").onclick = async () => {
+    $("addAll").disabled = true;
+    if (await add(pg.uri, h.title || pg.title)) { addedUris.add(pg.uri); items.forEach((t) => addedUris.add(t.uri)); renderCollection(pg); }
+    else $("addAll").disabled = false;
+  });
+}
+function numRow(t, n) {
+  const sub = [t.artist, fmtDur(t.duration)].filter(Boolean).join(" · ");
+  return `<div class="item num"><span class="pos">${n}</span><div class="t"><div class="a">${esc(t.title)}</div><div class="b">${esc(sub)}</div></div>${addBtn(t)}</div>`;
+}
+$("browseBack").onclick = () => { stack.pop(); stack.length ? showTop() : (showResultsView(), $("results").querySelector("[data-open]")?.focus()); };
 $("searchBtn").onclick = () => { renderLimits(); open("searchBack", $("q")); };
 $("infoBtn").onclick = () => open("infoBack");
 $("addForm").onsubmit = async (e) => {
