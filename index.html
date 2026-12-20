@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="player.css?v=7">
 </head>
 <body>
 
@@ -193,7 +193,7 @@
 
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=7"></script>
 <script>
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
 const KEY = "party_guest_" + code;
@@ -607,7 +607,8 @@ function renderQueue() {
 }
 
 // ---------------- volume
-$("vol").addEventListener("input", () => { volDragging = true; $("volVal").textContent = `${$("vol").value}%`; });
+function volFill() { const v = $("vol"); v.style.setProperty("--p", `${(v.value - v.min) / ((v.max - v.min) || 1) * 100}%`); }
+$("vol").addEventListener("input", () => { volDragging = true; $("volVal").textContent = `${$("vol").value}%`; volFill(); });
 $("vol").addEventListener("change", async () => {
   try { $("volVal").textContent = `${await rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: +$("vol").value })}%`; }
   catch (e) { handleErr(e); } finally { setTimeout(() => (volDragging = false), 800); }
@@ -651,7 +652,7 @@ function render(s) {
 
   $("volRow").classList.toggle("hidden", !s.guest_volume);
   if (s.guest_volume && !volDragging) {
-    $("vol").max = s.max_volume; $("vol").value = Math.min(s.volume ?? 0, s.max_volume);
+    $("vol").max = s.max_volume; $("vol").value = Math.min(s.volume ?? 0, s.max_volume); volFill();
     $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`;
   }
 

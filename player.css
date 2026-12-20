@@ -81,7 +81,15 @@ button { cursor: pointer; }
 .bar > div { height: 100%; width: 0; background: #fff; border-radius: 6px; transition: width 1s linear; }
 .times { display: flex; justify-content: space-between; font-size: 12px; color: #ffffffbf; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .vol { display: flex; align-items: center; gap: 12px; color: #ffffffbf; }
-.vol input { flex: 1; accent-color: #fff; height: 28px; }
+.vol input { flex: 1; height: 28px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; --p: 0%; cursor: pointer; }
+/* same look as the song timeline: white filled part, see-through white for the rest */
+.vol input::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #fff var(--p), #ffffff33 var(--p)); }
+.vol input::-moz-range-track { height: 6px; border-radius: 6px; background: #ffffff33; }
+.vol input::-moz-range-progress { height: 6px; border-radius: 6px; background: #fff; }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 999px; background: #fff; border: none; box-shadow: 0 2px 6px #00000059; }
+.vol input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 999px; background: #fff; border: none; box-shadow: 0 2px 6px #00000059; }
+.vol input:focus-visible { outline: none; }
+.vol input:focus-visible::-webkit-slider-thumb { outline: 2px solid #fff; outline-offset: 3px; }
 .vol output { width: 38px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
 .dock { display: flex; align-items: center; gap: 10px; }
 .next { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; border: none; border-radius: 16px; background: #ffffff1f;
