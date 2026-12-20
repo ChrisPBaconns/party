@@ -69,6 +69,7 @@
       <label class="muted" for="votesR">Upvotes needed to jump one round</label>
       <div class="row" style="margin:6px 0 12px"><input id="votesR" type="number" min="1" max="50"><button class="small" id="saveVotes">Save</button></div>
       <label class="check"><input type="checkbox" id="autoplay"> Autoplay similar songs when the line is empty</label>
+      <label class="check"><input type="checkbox" id="lyricsOn"> Show live lyrics on guests' phones (when a song has them)</label>
       <label class="check"><input type="checkbox" id="guestVol"> Guests can change the volume</label>
       <label class="check"><input type="checkbox" id="skipVotes"> Guests can vote to skip</label>
       <label class="muted" for="skipPct">Share of people here needed to skip (%)</label>
@@ -166,6 +167,7 @@ function render(s) {
     ? `🔥 ${s.hype} hype · ⏭ ${s.skips} of ${s.skip_needed} skip votes${s.skip_votes ? "" : " (off)"} · ${s.here} here now`
     : `${s.here} here now`;
   $("autoplay").checked = !!s.autoplay;
+  $("lyricsOn").checked = s.lyrics_on !== false;
 }
 
 async function refresh() {
@@ -199,6 +201,7 @@ $("saveSkipPct").onclick = () => act("set_skip_pct", null, $("skipPct").value).t
 $("saveSkipMin").onclick = () => act("set_skip_min", null, $("skipMin").value).then((ok) => ok && toast("Saved"));
 $("guestVol").onchange = () => act($("guestVol").checked ? "guest_volume_on" : "guest_volume_off");
 $("autoplay").onchange = () => act($("autoplay").checked ? "autoplay_on" : "autoplay_off");
+$("lyricsOn").onchange = () => act($("lyricsOn").checked ? "lyrics_on" : "lyrics_off");
 $("loginBtn").onclick = login;
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
