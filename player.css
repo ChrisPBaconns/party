@@ -236,3 +236,39 @@ button { cursor: pointer; }
 .pop .langsw { background: #efeeea; }
 .pop .langsw button[aria-pressed="true"] { background: var(--tint); color: #fff; }
 @media (prefers-color-scheme: dark) { .pop .langsw { background: #33333c; } }
+
+/* Landscape (phone sideways, tablets, computers): cover on the left, everything else in a column on the right */
+@media (orientation: landscape) and (min-width: 600px) {
+  #party.screen {
+    max-width: 1100px; height: 100dvh; min-height: 0;
+    display: grid; grid-template-columns: auto minmax(300px, 1fr); grid-template-rows: auto auto 1fr auto;
+    column-gap: 28px; row-gap: 10px;
+    padding: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  }
+  #party .stage { grid-column: 1; grid-row: 1 / -1; align-self: center;
+                  width: min(calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))), 48vw); }
+  #party .top { grid-column: 2; grid-row: 1; }
+  #party .info { grid-column: 2; grid-row: 2; }
+  #party .actions { grid-column: 2; grid-row: 3; margin: 0; align-self: center; }
+  #party .bottom { grid-column: 2; grid-row: 4; margin-top: 0; gap: 10px; }
+}
+/* short screens (a phone on its side): make things a little smaller so it all fits without scrolling */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 520px) {
+  #party .top { min-height: 40px; }
+  #party .title { font-size: 22px; }
+  #party .artist { font-size: 15px; }
+  #party .act .ring { width: 48px; height: 48px; }
+  #party .act { gap: 4px; }
+  #party .times { margin-top: 4px; }
+  #party .vol input { height: 24px; }
+  #party .next { min-height: 52px; padding: 6px 10px; }
+  #party .fab { width: 52px; height: 52px; }
+  #party .lybtn { width: 40px; height: 40px; right: 10px; bottom: 10px; }
+}
+/* tall landscape (tablets, computers): keep the right column together in the middle instead of spread out */
+@media (orientation: landscape) and (min-width: 600px) and (min-height: 600px) {
+  #party.screen { grid-template-rows: auto 1fr auto auto auto 1fr; row-gap: 16px; }
+  #party .info { grid-row: 3; }
+  #party .actions { grid-row: 4; margin: 12px 0; }
+  #party .bottom { grid-row: 5; gap: 16px; }
+}
