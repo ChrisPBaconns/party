@@ -33,6 +33,7 @@ const FRIENDLY = {
   skip_off: "The host has turned off vote to skip.",
 };
 function friendly(err) {
+  if (typeof t === "function") return hasT("err." + err.code) ? t("err." + err.code) : t("err.other");   // English / Español
   return FRIENDLY[err.code] || "Something went wrong. Check your connection and try again.";
 }
 

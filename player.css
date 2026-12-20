@@ -132,8 +132,11 @@ button { cursor: pointer; }
 .item .b { font-size: 13px; color: #ffffffbf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item.mine { box-shadow: inset 0 0 0 1px #ffffff59; }
 .pos { width: 18px; text-align: center; color: #ffffff80; font-weight: 700; font-size: 14px; flex: none; }
-.add { min-width: 64px; height: 40px; border-radius: 999px; border: none; background: #fff; color: var(--sheet); font-weight: 700; flex: none; }
-.add.done { background: transparent; color: #fff; border: 2px solid #fff; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; }
+.add { width: 40px; height: 40px; border-radius: 999px; border: none; background: #fff; color: var(--sheet); flex: none;
+       display: inline-flex; align-items: center; justify-content: center; padding: 0; position: relative; }
+.add::after { content: ""; position: absolute; inset: -4px; }            /* 48px tap area */
+.add.done { background: transparent; color: #fff; border: 2px solid #fff; }
+.add:active { transform: scale(.92); }
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 0 18px; flex: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chips button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: none; background: #ffffff1f; font-size: 14px; font-weight: 600; }
@@ -224,3 +227,12 @@ button { cursor: pointer; }
   #shareBack .card .qr { background: #fff; }          /* QR stays black on white so it scans */
   #shareBack .solid { box-shadow: inset 0 0 0 1px #ffffff40; }
 }
+
+/* English / Español switch (join screen + name card) */
+.langsw { display: inline-flex; padding: 3px; border-radius: 999px; background: #ffffff26; flex: none; }
+.langsw button { min-height: 32px; padding: 0 12px; border: none; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 700; color: inherit; }
+.langsw button[aria-pressed="true"] { background: #fff; color: var(--tint); }
+.joinlang { display: flex; align-items: center; justify-content: center; gap: 8px; color: #ffffffcc; }
+.pop .langsw { background: #efeeea; }
+.pop .langsw button[aria-pressed="true"] { background: var(--tint); color: #fff; }
+@media (prefers-color-scheme: dark) { .pop .langsw { background: #33333c; } }
