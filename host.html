@@ -132,23 +132,39 @@
         <div class="row" style="margin-top:8px">
           <label class="muted" for="djVoiceEs" style="flex:none" data-i18n="h.dj.vEs">Spanish voice</label>
           <select id="djVoiceEs" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px">
-            <option value="claude">Claude · México</option>
-            <option value="ald">Ald · México</option>
-            <option value="davefx">Davefx · España</option>
-            <option value="sharvard">Sharvard · España</option>
+            <optgroup label="Kokoro" data-i18n-label="h.dj.natural">
+              <option value="k_alex">Alex · hombre</option>
+              <option value="k_dora">Dora · mujer</option>
+              <option value="k_santa">Santa · hombre</option>
+            </optgroup>
+            <optgroup label="Piper" data-i18n-label="h.dj.basic">
+              <option value="claude">Claude · México</option>
+              <option value="ald">Ald · México</option>
+              <option value="davefx">Davefx · España</option>
+              <option value="sharvard">Sharvard · España</option>
+            </optgroup>
           </select>
         </div>
         <div class="row" style="margin-top:8px">
           <label class="muted" for="djVoiceEn" style="flex:none" data-i18n="h.dj.vEn">English voice</label>
           <select id="djVoiceEn" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px">
-            <option value="ryan">Ryan · US</option>
-            <option value="lessac">Lessac · US</option>
-            <option value="lessac_m">Lessac (lighter) · US</option>
-            <option value="amy">Amy · US</option>
-            <option value="joe">Joe · US</option>
+            <optgroup label="Kokoro" data-i18n-label="h.dj.natural">
+              <option value="k_michael">Michael · man · US</option>
+              <option value="k_heart">Heart · woman · US</option>
+              <option value="k_puck">Puck · man · US</option>
+              <option value="k_bella">Bella · woman · US</option>
+              <option value="k_george">George · man · UK</option>
+            </optgroup>
+            <optgroup label="Piper" data-i18n-label="h.dj.basic">
+              <option value="ryan">Ryan · US</option>
+              <option value="lessac">Lessac · US</option>
+              <option value="lessac_m">Lessac (lighter) · US</option>
+              <option value="amy">Amy · US</option>
+              <option value="joe">Joe · US</option>
+            </optgroup>
           </select>
         </div>
-        <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.dj.vNote">A new voice downloads on the PC the first time it talks (about a minute).</p>
+        <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.dj.vNote">A new voice downloads on the PC the first time it talks (up to a few minutes for Kokoro).</p>
         <button class="ghost" id="djTest" style="width:100%;margin-top:10px" data-i18n="h.dj.test">▶ Try it on the speakers</button>
         <p class="warn hidden" id="voiceNote"></p>
       </div>
@@ -391,7 +407,11 @@ function renderCast(s) {
 
 // Speakers & mixing: the worker on the PC groups the speakers and sets the fades in Music Assistant.
 let spDirty = false;
+function labelGroups() {   // optgroup labels follow the page language
+  document.querySelectorAll("optgroup[data-i18n-label]").forEach((g) => (g.label = t(g.dataset.i18nLabel)));
+}
 function renderSpeakers(s) {
+  labelGroups();
   const list = s.speaker_list || [];
   const lead = (s.speakers && s.speakers[0]) || (list.find((x) => x.main) || {}).id;
   const chosen = new Set(s.speakers && s.speakers.length ? s.speakers : lead ? [lead] : []);
@@ -434,8 +454,8 @@ function renderSpeakers(s) {
   $("djVoice").checked = !!s.dj_voice;
   if (document.activeElement !== $("djEvery")) $("djEvery").value = String([1, 2, 4, 8].includes(s.dj_every) ? s.dj_every : 4);
   if (document.activeElement !== $("djLang")) $("djLang").value = s.dj_lang || "page";
-  if (document.activeElement !== $("djVoiceEs")) $("djVoiceEs").value = s.dj_voice_es || "claude";
-  if (document.activeElement !== $("djVoiceEn")) $("djVoiceEn").value = s.dj_voice_en || "ryan";
+  if (document.activeElement !== $("djVoiceEs")) $("djVoiceEs").value = s.dj_voice_es || "k_alex";
+  if (document.activeElement !== $("djVoiceEn")) $("djVoiceEn").value = s.dj_voice_en || "k_michael";
   const vNotes = { downloading: "h.dj.n.downloading", no_voice: "h.dj.n.novoice", error: "h.dj.n.error" };
   $("voiceNote").textContent = vNotes[s.voice_note] ? t(vNotes[s.voice_note]) : "";
   $("voiceNote").classList.toggle("hidden", !$("voiceNote").textContent);
