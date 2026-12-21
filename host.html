@@ -12,6 +12,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <script src="qrcode.js"></script>
+<style>
+  .seg { display: flex; width: 100%; box-sizing: border-box; padding: 3px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
+  .seg button { flex: 1; min-height: 36px; height: auto; padding: 0 8px; border: none; border-radius: 999px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .sub2 { border-top: 1px solid var(--line); margin: 14px 0 0; padding-top: 12px; }
+  .status { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  .status .dot { width: 10px; height: 10px; border-radius: 99px; background: var(--dim); flex: none; }
+  .warn { color: #b45309; font-size: 13px; margin: 6px 0 0; }
+  @media (prefers-color-scheme: dark) { .warn { color: #fbbf24; } }
+</style>
 </head>
 <body>
 <main>
@@ -53,6 +63,75 @@
       <button class="ghost" data-cmd="pause" data-i18n="h.pause">⏸ Pause</button>
       <button class="ghost" data-cmd="resume" data-i18n="h.resume">▶ Resume</button>
       <button data-cmd="skip" data-i18n="h.skip">⏭ Skip</button>
+    </div>
+
+    <div class="head2"><h2 data-i18n="h.sp">Speakers &amp; mixing</h2></div>
+    <div class="card">
+      <div class="status" style="margin-bottom:12px"><span class="dot" id="spDot"></span><span id="spStatus"></span></div>
+      <div class="muted" style="margin-bottom:4px" data-i18n="h.sp.on">Play on</div>
+      <div id="spList"></div>
+      <p class="muted" style="margin:2px 0 10px;font-size:13px" data-i18n="h.sp.hint">Pick more than one to play in sync. They need to be the same kind (all AirPlay, all Chromecast…).</p>
+      <div class="grid2"><button id="spGo" data-i18n="h.sp.go">Play here</button><button class="ghost" id="spScan" data-i18n="h.sp.scan">↻ Look again</button></div>
+
+      <div class="sub2">
+        <div class="muted" style="margin-bottom:8px" data-i18n="h.mix">Between songs</div>
+        <div class="seg" role="group" data-i18n-aria="h.mix" aria-label="Between songs">
+          <button type="button" data-mix="off" data-i18n="h.mix.off">Off</button>
+          <button type="button" data-mix="crossfade" data-i18n="h.mix.cross">Crossfade</button>
+          <button type="button" data-mix="dj" data-i18n="h.mix.dj">DJ mix</button>
+        </div>
+        <div id="mixLenBox">
+          <label class="muted" for="mixSec" id="mixLen" style="display:block;margin:12px 0 0"></label>
+          <input type="range" id="mixSec" min="2" max="12" step="1" value="8" style="width:100%">
+        </div>
+        <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.mix.text">DJ mix blends songs on the beat. A song's first play gets a normal crossfade while Music Assistant learns it.</p>
+        <p class="warn hidden" id="mixNote"></p>
+      </div>
+
+      <div class="sub2">
+        <div class="muted" style="margin-bottom:8px" data-i18n="h.ap">Autoplay order</div>
+        <div class="seg" role="group" data-i18n-aria="h.ap" aria-label="Autoplay order">
+          <button type="button" data-ap="normal" data-i18n="h.ap.normal">Normal</button>
+          <button type="button" data-ap="rules" data-i18n="h.ap.rules">DJ rules</button>
+          <button type="button" data-ap="ai" data-i18n="h.ap.ai">AI set</button>
+        </div>
+        <p class="muted" style="margin:8px 0 10px;font-size:13px" data-i18n="h.ap.text">DJ rules: songs with close tempos (BPM). AI set: an AI also plans the energy of the night. Guest songs always play in their order.</p>
+        <div id="aiBox">
+          <label class="muted" for="energy" data-i18n="h.ap.energy">Energy plan</label>
+          <select id="energy" style="width:100%;min-height:44px;border-radius:12px;padding:0 10px;margin:6px 0 4px">
+            <option value="arc" data-i18n="h.ap.e.arc">Build up, peak, then cool down</option>
+            <option value="build" data-i18n="h.ap.e.build">Slowly build up all night</option>
+            <option value="high" data-i18n="h.ap.e.high">Keep it high (dance floor)</option>
+            <option value="chill" data-i18n="h.ap.e.chill">Chill and easy</option>
+          </select>
+          <div class="status" style="margin-top:8px;font-size:13px"><span>🎛️</span><span id="aiNext"></span></div>
+        </div>
+        <p class="warn hidden" id="aiNote"></p>
+      </div>
+
+      <div class="sub2">
+        <label class="check" style="justify-content:space-between"><span style="font-weight:700" data-i18n="h.dj">AI DJ voice</span><input type="checkbox" id="djVoice"></label>
+        <p class="muted" style="margin:0 0 8px;font-size:13px" data-i18n="h.dj.text">Says a short line over some song changes, like “That was Drew's pick… here's one for the dance floor.”</p>
+        <div class="row" style="margin-bottom:8px">
+          <label class="muted" for="djEvery" style="flex:none" data-i18n="h.dj.every">How often</label>
+          <select id="djEvery" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px">
+            <option value="1" data-i18n="h.dj.e1">Every song</option>
+            <option value="2" data-i18n="h.dj.e2">Every 2 songs</option>
+            <option value="4" data-i18n="h.dj.e4">About every 4 songs</option>
+            <option value="8" data-i18n="h.dj.e8">About every 8 songs</option>
+          </select>
+        </div>
+        <div class="row">
+          <label class="muted" for="djLang" style="flex:none" data-i18n="h.dj.voice">Voice</label>
+          <select id="djLang" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px">
+            <option value="page" data-i18n="h.dj.page">Follows page language</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+        <button class="ghost" id="djTest" style="width:100%;margin-top:10px" data-i18n="h.dj.test">▶ Try it on the speakers</button>
+        <p class="warn hidden" id="voiceNote"></p>
+      </div>
     </div>
 
     <div class="head2"><h2 data-i18n="h.upnext">Up next</h2></div>
@@ -147,7 +226,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=13"></script>
+<script src="i18n.js?v=14"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -251,6 +330,7 @@ function render(s) {
   $("tvQr").checked = s.tv_qr !== false;
   $("tvWifi").checked = !!s.tv_wifi;
   renderCast(s);
+  renderSpeakers(s);
   if (!wifiDirty) {      // don't overwrite what the host is typing
     $("wifiSsid").value = s.wifi_ssid || "";
     $("wifiSec").value = s.wifi_security || "WPA";
@@ -287,6 +367,56 @@ function renderCast(s) {
   $("castDot").style.background = { on: "#22c55e", starting: "#f59e0b", stopping: "#f59e0b", error: "#ef4444" }[st] || "var(--dim)";
   $("castStop").disabled = !s.cast_target && st !== "error";
   $("castAuto").checked = s.cast_auto !== false;
+}
+
+// Speakers & mixing: the worker on the PC groups the speakers and sets the fades in Music Assistant.
+let spDirty = false;
+function renderSpeakers(s) {
+  const list = s.speaker_list || [];
+  const lead = (s.speakers && s.speakers[0]) || (list.find((x) => x.main) || {}).id;
+  const chosen = new Set(s.speakers && s.speakers.length ? s.speakers : lead ? [lead] : []);
+  if (!spDirty) {
+    $("spList").innerHTML = list.length ? list.map((x) => `
+      <label class="check" style="justify-content:space-between"><span><input type="checkbox" value="${esc(x.id)}" ${chosen.has(x.id) ? "checked" : ""} style="vertical-align:middle">
+        ${esc(x.name)}${x.main ? ` <span class="muted">${esc(t("h.sp.thispc"))}</span>` : ""}</span><span class="muted">${esc(x.kind || "")}</span></label>`).join("")
+      : `<p class="muted">${esc(t("h.sp.none"))}</p>`;
+    $("spList").querySelectorAll("input").forEach((i) => i.onchange = () => (spDirty = true));
+  }
+  $("spGo").disabled = !list.length;
+  const names = (s.speakers_on || []).map((n) => `<b>${esc(n)}</b>`).join(" + ");
+  const st = s.speakers_state || "ok";
+  const errs = { cant_group: "h.sp.err.group", gone: "h.sp.err.gone" };
+  $("spStatus").innerHTML = st === "applying" ? esc(t("h.sp.applying"))
+    : (names ? t("h.sp.playing", { x: names }) : esc(t("h.sp.default"))) + (st === "error" && errs[s.speakers_msg] ? `<br><span class="muted" style="font-size:13px">${esc(t(errs[s.speakers_msg]))}</span>` : "");
+  $("spDot").style.background = st === "applying" ? "#f59e0b" : st === "error" ? "#ef4444" : names ? "#22c55e" : "var(--dim)";
+
+  const mode = s.mix_mode || "off";
+  document.querySelectorAll("[data-mix]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mix === mode));
+  $("mixLenBox").classList.toggle("hidden", mode === "off");
+  if (document.activeElement !== $("mixSec")) $("mixSec").value = s.mix_seconds ?? 8;
+  $("mixLen").textContent = t("h.mix.len", { n: $("mixSec").value });
+  const mixNotes = { no_smart: "h.mix.n.nosmart", no_fade: "h.mix.n.nofade" };
+  $("mixNote").textContent = mode !== "off" && mixNotes[s.mix_note] ? t(mixNotes[s.mix_note]) : "";
+  $("mixNote").classList.toggle("hidden", !$("mixNote").textContent);
+
+  const ap = s.ap_order || "normal";
+  document.querySelectorAll("[data-ap]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.ap === ap));
+  $("aiBox").classList.toggle("hidden", ap !== "ai");
+  if (document.activeElement !== $("energy")) $("energy").value = s.energy_plan || "arc";
+  const nx = s.ai_next || [];
+  $("aiNext").innerHTML = nx.length
+    ? t("h.ap.next", { x: nx.map((x) => `<b>${esc(x.title)}</b>${x.bpm ? ` (${Math.round(x.bpm)} BPM)` : ""}`).join(" → ") })
+    : esc(t("h.ap.nonext"));
+  const aiNotes = { no_key: "h.ap.n.nokey", error: "h.ap.n.error" };
+  $("aiNote").textContent = ap === "ai" && aiNotes[s.ai_note] ? t(aiNotes[s.ai_note]) : "";
+  $("aiNote").classList.toggle("hidden", !$("aiNote").textContent);
+
+  $("djVoice").checked = !!s.dj_voice;
+  if (document.activeElement !== $("djEvery")) $("djEvery").value = String([1, 2, 4, 8].includes(s.dj_every) ? s.dj_every : 4);
+  if (document.activeElement !== $("djLang")) $("djLang").value = s.dj_lang || "page";
+  const vNotes = { downloading: "h.dj.n.downloading", no_voice: "h.dj.n.novoice", error: "h.dj.n.error" };
+  $("voiceNote").textContent = vNotes[s.voice_note] ? t(vNotes[s.voice_note]) : "";
+  $("voiceNote").classList.toggle("hidden", !$("voiceNote").textContent);
 }
 
 // The TV shows its words in the same language as this page.
@@ -346,6 +476,23 @@ $("wifiSave").onclick = async () => {
   $("wifiPw").value = "";            // never keep it in the page
   if (ok) { wifiDirty = false; toast(t("h.wifi.saved")); refresh(); }
 };
+$("spGo").onclick = async () => {
+  const ids = [...$("spList").querySelectorAll("input:checked")].map((i) => i.value);
+  if (!ids.length) { toast(t("h.sp.pickone"), true); return; }
+  const lead = lastState && lastState.speakers && lastState.speakers[0];
+  if (lead && ids.includes(lead)) ids.unshift(...ids.splice(ids.indexOf(lead), 1));   // keep the same lead speaker
+  if (await act("set_speakers", null, JSON.stringify(ids))) { spDirty = false; toast(t("h.sp.moving")); }
+};
+$("spScan").onclick = () => { spDirty = false; act("speakers_scan").then((ok) => ok && toast(t("h.sp.scanning"))); };
+document.querySelectorAll("[data-mix]").forEach((b) => b.onclick = () => act("set_mix_mode", null, b.dataset.mix));
+$("mixSec").oninput = () => ($("mixLen").textContent = t("h.mix.len", { n: $("mixSec").value }));
+$("mixSec").onchange = () => act("set_mix_seconds", null, $("mixSec").value);
+document.querySelectorAll("[data-ap]").forEach((b) => b.onclick = () => act("set_ap_order", null, b.dataset.ap));
+$("energy").onchange = () => act("set_energy_plan", null, $("energy").value);
+$("djVoice").onchange = () => act($("djVoice").checked ? "dj_voice_on" : "dj_voice_off");
+$("djEvery").onchange = () => act("set_dj_every", null, $("djEvery").value);
+$("djLang").onchange = () => act("set_dj_lang", null, $("djLang").value);
+$("djTest").onclick = () => act("dj_test").then((ok) => ok && toast(t("h.dj.testing")));
 $("castDev").onchange = () => (castPicked = $("castDev").value);
 $("castGo").onclick = () => {
   const uuid = $("castDev").value;
