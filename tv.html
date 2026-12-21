@@ -35,6 +35,12 @@ body.idle-mouse { cursor: none; }
 /* ---- main layout (no lyrics) ---- */
 #main { display: flex; gap: 64px; height: 100%; }
 #main .cover { width: 560px; height: 560px; }
+#main .right { height: 560px; }
+#main .body, #main .col { min-height: 0; }
+/* QR column on the far right, exactly as tall as the cover (two equal cards) */
+#main.withqr { gap: 48px; }
+#mQrs { height: 560px; width: 150px; }
+#mQrs .qrcard { flex: 1; justify-content: center; }
 #main .right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 #main .top { display: flex; gap: 20px; align-items: flex-start; }
 #main .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -44,9 +50,14 @@ body.idle-mouse { cursor: none; }
 #mAlbum { font-size: 18px; color: #ffffffa6; margin-top: 4px; }
 .picked { display: flex; align-items: center; gap: 12px; font-size: 18px; color: #ffffffd9; min-width: 0; }
 .picked b { color: #fff; }
-#mQr { flex: none; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 10px; background: #ffffff1f;
+#main .body { flex: 1; min-height: 0; display: flex; gap: 20px; }
+#main .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+#main .col .info { flex: none; }
+#mQrs { flex: none; display: flex; flex-direction: column; gap: 14px; }
+.qrcard { display: flex; flex-direction: column; align-items: center; gap: 10px; background: #ffffff1f;
   border-radius: 18px; padding: 14px 12px; box-sizing: border-box; text-align: center; }
-#mQr .qrbox { width: 100px; height: 100px; }
+.qrcard .qrbox { width: 100px; height: 100px; }
+.net { font-size: 13px; color: #ffffffb3; margin-top: -4px; max-width: 116px; }
 .scan { font-size: 15px; font-weight: 700; line-height: 1.2; }
 .code { font-size: 13px; color: #ffffffb3; }
 .code b { color: #fff; letter-spacing: .08em; }
@@ -70,8 +81,11 @@ body.idle-mouse { cursor: none; }
 #lSub { font-size: 20px; color: #ffffffd9; margin-top: 6px; }
 #lPicked { font-size: 16px; color: #ffffffa6; margin-top: 6px; }
 #lPicked b { color: #fff; }
-#lQr { margin-top: auto; display: flex; align-items: center; gap: 14px; background: #ffffff1f; border-radius: 16px; padding: 10px 12px; }
+#lQr { margin-top: auto; display: flex; gap: 10px; }
+#lQr .one { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: #ffffff1f; border-radius: 16px; padding: 10px; }
+#lQr .code { font-size: 12px; }
 #lQr .qrbox { width: 56px; height: 56px; flex: none; }
+#lQr .scan { font-size: 14px; }
 #lyr .right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #lines { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
 #lines p { margin: 0; font-size: 32px; font-weight: 800; color: #ffffff80; letter-spacing: -.01em; line-height: 1.2;
@@ -83,7 +97,11 @@ body.idle-mouse { cursor: none; }
 
 /* ---- nothing playing / wrong link ---- */
 #idle, #bad { height: 100%; display: flex; align-items: center; justify-content: center; gap: 64px; text-align: left; }
-#idle .qrbox { width: 260px; height: 260px; padding: 12px; border-radius: 18px; }
+#idle .qrs { display: flex; gap: 28px; flex: none; }
+#idle .qrs > div { text-align: center; }
+#idle .qrbox { width: 220px; height: 220px; padding: 12px; border-radius: 18px; }
+#idle .cap { font-size: 18px; font-weight: 700; margin-top: 12px; }
+#idle .cap span { display: block; font-size: 15px; font-weight: 400; color: #ffffffb3; margin-top: 2px; }
 .bigmsg { font-size: 52px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; max-width: 640px; }
 .submsg { font-size: 22px; color: #ffffffb3; margin-top: 14px; max-width: 640px; line-height: 1.35; }
 .submsg b { color: #fff; letter-spacing: .08em; }
@@ -95,16 +113,21 @@ body.idle-mouse { cursor: none; }
     <div class="cover" id="mCover"></div>
     <div class="right">
       <div class="brand" data-i18n="tv.brand">Party Queue · Now playing</div>
-      <div class="top">
-        <div class="info">
-          <div><div class="title" id="mTitle"></div><div class="ell" id="mArtist"></div><div class="ell" id="mAlbum"></div></div>
-          <div class="picked" id="mPicked"></div>
+      <div class="body">
+        <div class="col">
+          <div class="info">
+            <div><div class="title" id="mTitle"></div><div class="ell" id="mArtist"></div><div class="ell" id="mAlbum"></div></div>
+            <div class="picked" id="mPicked"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="label" data-i18n="upnext">Up next</div>
+          <div id="mNext"></div>
         </div>
-        <div id="mQr" class="hidden"><div class="qrbox" id="mQrSvg"></div><div class="scan" data-i18n="tv.scan">Scan to add songs</div><div class="code" id="mCode"></div></div>
       </div>
-      <div class="divider"></div>
-      <div class="label" data-i18n="upnext">Up next</div>
-      <div id="mNext"></div>
+    </div>
+    <div id="mQrs">
+      <div class="qrcard" id="mQr"><div class="qrbox" id="mQrSvg"></div><div><div class="scan" data-i18n="tv.scan">Scan to add songs</div></div></div>
+      <div class="qrcard" id="mWifi"><div class="qrbox" id="mWifiSvg"></div><div style="min-width:0"><div class="scan" data-i18n="tv.wifi">Join the Wi-Fi</div><div class="net ell" id="mNet"></div></div></div>
     </div>
   </section>
 
@@ -115,7 +138,10 @@ body.idle-mouse { cursor: none; }
       <div class="title" id="lTitle"></div>
       <div class="ell" id="lSub"></div>
       <div class="ell" id="lPicked"></div>
-      <div id="lQr" class="hidden"><div class="qrbox" id="lQrSvg"></div><div><div class="scan" data-i18n="tv.scan">Scan to add songs</div><div class="code" id="lCode"></div></div></div>
+      <div id="lQr">
+        <div class="one" id="lQrOne"><div class="qrbox" id="lQrSvg"></div><div class="scan" data-i18n="tv.scan.short">Add songs</div></div>
+        <div class="one" id="lWifiOne"><div class="qrbox" id="lWifiSvg"></div><div style="min-width:0"><div class="scan" data-i18n="tv.wifi.short">Wi-Fi</div><div class="code ell" id="lNet"></div></div></div>
+      </div>
     </div>
     <div class="right">
       <div id="lines"></div>
@@ -124,7 +150,10 @@ body.idle-mouse { cursor: none; }
   </section>
 
   <section id="idle" class="hidden">
-    <div class="qrbox hidden" id="iQrSvg"></div>
+    <div class="qrs">
+      <div id="iQr"><div class="qrbox" id="iQrSvg"></div><div class="cap" data-i18n="tv.scan">Scan to add songs</div></div>
+      <div id="iWifi"><div class="qrbox" id="iWifiSvg"></div><div class="cap"><b data-i18n="tv.wifi">Join the Wi-Fi</b><span id="iNet"></span></div></div>
+    </div>
     <div><div class="brand" data-i18n="tv.brand.short">Party Queue</div>
       <div class="bigmsg" id="iMsg"></div><div class="submsg" id="iSub"></div></div>
   </section>
@@ -159,14 +188,30 @@ function guestLink(code) {
   const base = location.href.replace(/tv\.html.*$/, "").replace(/[?#].*$/, "");
   return `${base}?code=${encodeURIComponent(code)}`;
 }
-function drawQrs(code) {
-  if (code === qrFor) return;
-  qrFor = code;
-  let svg = "";
-  if (code && window.qrcode) { const q = qrcode(0, "M"); q.addData(guestLink(code)); q.make(); svg = q.createSvgTag({ cellSize: 4, margin: 0 }); }
-  for (const id of ["mQrSvg", "lQrSvg", "iQrSvg"]) $(id).innerHTML = svg;
-  const c = code ? t("tv.code", { c: esc(code) }) : "";
-  $("mCode").innerHTML = c; $("lCode").innerHTML = c;
+function qrSvg(text) {
+  if (!text || !window.qrcode) return "";
+  const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0 });
+}
+let wifiFor = null;
+function drawQrs(code, wifi) {
+  if (code !== qrFor) {
+    qrFor = code;
+    const svg = qrSvg(code ? guestLink(code) : "");
+    for (const id of ["mQrSvg", "lQrSvg", "iQrSvg"]) $(id).innerHTML = svg;
+  }
+  const w = wifi ? wifi.qr : null;      // the standard Wi-Fi QR text: phones join the network when they scan it
+  if (w !== wifiFor) {
+    wifiFor = w;
+    const svg = qrSvg(w);
+    for (const id of ["mWifiSvg", "lWifiSvg", "iWifiSvg"]) $(id).innerHTML = svg;
+    for (const id of ["mNet", "lNet", "iNet"]) $(id).textContent = wifi ? wifi.ssid : "";
+  }
+  const hasQ = !!code, hasW = !!w;
+  $("mQr").classList.toggle("hidden", !hasQ); $("mWifi").classList.toggle("hidden", !hasW);
+  $("mQrs").classList.toggle("hidden", !hasQ && !hasW); $("main").classList.toggle("withqr", hasQ || hasW);
+  $("lQrOne").classList.toggle("hidden", !hasQ); $("lWifiOne").classList.toggle("hidden", !hasW);
+  $("lQr").classList.toggle("hidden", !hasQ && !hasW);
+  $("iQr").classList.toggle("hidden", !hasQ); $("iWifi").classList.toggle("hidden", !hasW);
 }
 function show(id) { for (const s of ["main", "lyr", "idle", "bad"]) $(s).classList.toggle("hidden", s !== id); }
 function pickedBy(np) {
@@ -178,15 +223,14 @@ function render() {
   const s = state;
   if (!s) return;
   if (s.lang && s.lang !== LANG) setLang(s.lang);
-  drawQrs(s.qr_code);
+  drawQrs(s.qr_code, s.wifi);
   const np = s.now_playing;
   $("stage").style.setProperty("--tint", np && np.color ? np.color : "#2a2f6b");
 
   if (!np) {
     show("idle");
-    $("iQrSvg").classList.toggle("hidden", !s.qr_code);
     $("iMsg").textContent = t("nothing.yet");
-    $("iSub").innerHTML = s.qr_code ? t("tv.idle.scan", { c: esc(s.qr_code) }) : "";
+    $("iSub").textContent = s.qr_code ? t("tv.idle.scan") : "";
     return;
   }
 
@@ -197,7 +241,6 @@ function render() {
     $("lTitle").textContent = np.title || t("unknown.song");
     $("lSub").textContent = [np.artist, np.album].filter(Boolean).join(" · ");
     $("lPicked").innerHTML = pickedBy(np) + (s.hype ? ` · ${FLAME.replace('width="16" height="16"', 'width="13" height="13"')} ${s.hype}` : "");
-    $("lQr").classList.toggle("hidden", !s.qr_code);
     const u = s.upcoming[0];
     $("lNext").innerHTML = u ? `<b>${t("upnext")}:</b> ${esc(u.title)} · ${esc(u.added_by || "")}` : "";
     tickLyrics(true);
@@ -213,13 +256,14 @@ function render() {
   const who = np.autoplay ? "♪" : (np.added_by || "?").trim().charAt(0).toUpperCase();
   $("mPicked").innerHTML = `<span class="avatar">${esc(who)}</span><span class="ell">${pickedBy(np)}</span>` +
     (s.hype ? `<span class="pill">${FLAME} ${s.hype}</span>` : "");
-  $("mQr").classList.toggle("hidden", !s.qr_code);
   $("mNext").innerHTML = s.upcoming.length ? s.upcoming.slice(0, 5).map((u, i) => `
     <div class="nx"><span class="n">${i + 1}</span>
       <div class="art">${u.image ? `<img src="${esc(u.image)}" alt="">` : "♪"}</div>
       <div style="flex:1;min-width:0"><div class="t ell">${esc(u.title)}</div>
         <div class="s ell">${esc(u.artist || "")}${u.added_by ? " · " + t("tv.pickedby.low", { x: esc(u.added_by) }) : ""}</div></div></div>`).join("")
     : `<div class="empty">${t(s.qr_code ? "tv.empty.scan" : "tv.empty")}</div>`;
+  const box = $("mNext"), bottom = box.getBoundingClientRect().bottom + 1;   // only whole rows
+  for (const row of [...box.querySelectorAll(".nx")].reverse()) { if (row.getBoundingClientRect().bottom > bottom) row.remove(); }
 }
 
 // Five lines: two before, the one being sung, two after.

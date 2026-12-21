@@ -74,6 +74,22 @@
       <p class="muted" style="margin:0 0 8px" data-i18n="h.tv.codenote">Separate from the party code, so “New code” doesn't turn your TV off.</p>
       <label class="check"><input type="checkbox" id="tvLyrics"> <span data-i18n="h.tv.lyrics">Show lyrics on the display (when a song has them)</span></label>
       <label class="check"><input type="checkbox" id="tvQr"> <span data-i18n="h.tv.qr">Show “Scan to add songs” QR code on the display</span></label>
+      <label class="check"><input type="checkbox" id="tvWifi"> <span data-i18n="h.tv.wifiqr">Show Wi-Fi QR code on the display</span></label>
+      <div style="border-top:1px solid var(--line);margin:10px 0 0;padding-top:12px">
+        <div style="font-weight:700;margin-bottom:4px" data-i18n="h.wifi">Guest Wi-Fi</div>
+        <p class="muted" style="margin:0 0 10px" data-i18n="h.wifi.text">Guests scan the QR to join. The password is never written on the TV, and this page doesn't show it again after you save it.</p>
+        <label class="muted" for="wifiSsid" data-i18n="h.wifi.ssid">Network name (SSID)</label>
+        <input id="wifiSsid" maxlength="32" autocomplete="off" style="width:100%;margin:6px 0 10px;box-sizing:border-box">
+        <label class="muted" for="wifiPw" data-i18n="h.wifi.pw">Password</label>
+        <input id="wifiPw" type="password" maxlength="63" spellcheck="false" autocomplete="new-password" style="width:100%;margin:6px 0 4px;box-sizing:border-box" >
+        <p class="muted hidden" id="wifiSaved" style="margin:0 0 10px;font-size:13px" data-i18n="h.wifi.pw.saved">Saved</p>
+        <div class="row" style="margin:0 0 10px">
+          <label class="muted" for="wifiSec" style="flex:none" data-i18n="h.wifi.sec">Security</label>
+          <select id="wifiSec" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px"><option value="WPA" data-i18n="h.wifi.wpa">WPA</option><option value="nopass" data-i18n="h.wifi.open">None</option></select>
+        </div>
+        <label class="check"><input type="checkbox" id="wifiHidden"> <span data-i18n="h.wifi.hidden">Hidden network</span></label>
+        <button id="wifiSave" style="width:100%;margin-top:6px" data-i18n="h.wifi.save">Save Wi-Fi</button>
+      </div>
     </div>
 
     <div class="head2"><h2 data-i18n="h.guests">Guests</h2></div>
@@ -206,7 +222,15 @@ function render(s) {
     $("tvLink").textContent = tvLink(s.display_code);
   }
   $("tvLyrics").checked = s.tv_lyrics !== false;
-  $("tvQr").checked = s.tv_qr !== false;
+  $("tvQr").checked = s.tv_qr !== false; $("tvWifi").checked = !!s.tv_wifi;
+  if (!wifiDirty) {      // don't overwrite what the host is typing
+    $("wifiSsid").value = s.wifi_ssid || "";
+    $("wifiSec").value = s.wifi_security || "WPA";
+    $("wifiHidden").checked = !!s.wifi_hidden;
+  }
+  $("wifiPw").placeholder = s.wifi_has_password ? t("h.wifi.pw.ph") : "";
+  $("wifiSaved").classList.toggle("hidden", !s.wifi_has_password);
+  $("wifiPw").disabled = $("wifiSec").value === "nopass";
 }
 
 // The TV shows its words in the same language as this page.
@@ -253,6 +277,19 @@ $("autoplay").onchange = () => act($("autoplay").checked ? "autoplay_on" : "auto
 $("lyricsOn").onchange = () => act($("lyricsOn").checked ? "lyrics_on" : "lyrics_off");
 $("tvLyrics").onchange = () => act($("tvLyrics").checked ? "tv_lyrics_on" : "tv_lyrics_off");
 $("tvQr").onchange = () => act($("tvQr").checked ? "tv_qr_on" : "tv_qr_off");
+let wifiDirty = false;
+["wifiSsid", "wifiPw", "wifiSec", "wifiHidden"].forEach((id) => $(id).addEventListener("input", () => (wifiDirty = true)));
+$("tvWifi").onchange = () => act($("tvWifi").checked ? "tv_wifi_on" : "tv_wifi_off");
+$("wifiSec").onchange = () => ($("wifiPw").disabled = $("wifiSec").value === "nopass");
+$("wifiSave").onclick = async () => {
+  const pwNew = $("wifiPw").value;
+  if (pwNew && (pwNew.length < 8 || pwNew.length > 63)) { toast(t("h.wifi.len"), true); return; }
+  const ok = await act("set_wifi", null, JSON.stringify({
+    ssid: $("wifiSsid").value.trim(), password: $("wifiSec").value === "nopass" ? "" : pwNew,
+    security: $("wifiSec").value, hidden: $("wifiHidden").checked }));
+  $("wifiPw").value = "";            // never keep it in the page
+  if (ok) { wifiDirty = false; toast(t("h.wifi.saved")); refresh(); }
+};
 $("tvNewCode").onclick = () => { if (confirm(t("h.tv.newcode.confirm"))) act("new_display_code"); };
 $("tvOpen").onclick = () => { const l = $("tvLink").textContent; if (l) window.open(l, "_blank", "noopener"); };
 $("tvCopy").onclick = async () => {
