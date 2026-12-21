@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Party Queue · TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<script src="qrcode.js"></script>
+<style>
+/* Everything is laid out on a fixed 1280x720 screen and scaled to fit, so it looks the same on any TV. */
+html, body { margin: 0; height: 100%; background: #12142e; overflow: hidden; }
+body { font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+body.idle-mouse { cursor: none; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0;
+  box-sizing: border-box; padding: 56px 64px; overflow: hidden;
+  background: linear-gradient(180deg, var(--tint, #2a2f6b) 0%, #12142e 100%); transition: background 1.2s; }
+.hidden { display: none !important; }
+.brand { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffffffb3; }
+.cover { background: #1b1f4b; border-radius: 35px; overflow: hidden; box-shadow: 0 30px 80px #00000066; flex: none;
+  display: flex; align-items: center; justify-content: center; font-size: 160px; color: #ffffff40; }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.title { font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-flex; align-items: center; gap: 6px; background: #ffffff26; border-radius: 999px;
+  padding: 6px 14px; font-size: 15px; font-weight: 700; flex: none; }
+.avatar { width: 37px; height: 37px; border-radius: 999px; background: #fff; color: #2a2f6b; font-size: 17px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; flex: none; }
+.qrbox { background: #fff; border-radius: 10px; padding: 6px; line-height: 0; }
+.qrbox svg { display: block; width: 100%; height: 100%; }
+
+/* ---- main layout (no lyrics) ---- */
+#main { display: flex; gap: 64px; height: 100%; }
+#main .cover { width: 560px; height: 560px; }
+#main .right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+#main .top { display: flex; gap: 20px; align-items: flex-start; }
+#main .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+#mTitle { font-size: 47px; }
+#mTitle.long { font-size: 38px; }
+#mArtist { font-size: 25px; font-weight: 600; color: #ffffffd9; margin-top: 8px; }
+#mAlbum { font-size: 18px; color: #ffffffa6; margin-top: 4px; }
+.picked { display: flex; align-items: center; gap: 12px; font-size: 18px; color: #ffffffd9; min-width: 0; }
+.picked b { color: #fff; }
+#mQr { flex: none; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 10px; background: #ffffff1f;
+  border-radius: 18px; padding: 14px 12px; box-sizing: border-box; text-align: center; }
+#mQr .qrbox { width: 100px; height: 100px; }
+.scan { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.code { font-size: 13px; color: #ffffffb3; }
+.code b { color: #fff; letter-spacing: .08em; }
+.divider { height: 1px; background: #ffffff26; flex: none; }
+.label { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffffffb3; }
+#mNext { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
+.nx { display: flex; align-items: center; gap: 16px; flex: none; }
+.nx .n { width: 22px; font-size: 14px; font-weight: 700; color: #ffffff80; text-align: right; flex: none; }
+.nx .art { width: 46px; height: 46px; border-radius: 7px; background: #ffffff1f; flex: none; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; color: #ffffff60; font-size: 20px; }
+.nx .art img { width: 100%; height: 100%; object-fit: cover; }
+.nx .t { font-size: 18px; font-weight: 700; }
+.nx .s { font-size: 14px; color: #ffffffb3; }
+.empty { font-size: 16px; color: #ffffff80; }
+
+/* ---- lyrics layout ---- */
+#lyr { display: flex; gap: 64px; height: 100%; }
+#lyr .left { width: 350px; flex: none; display: flex; flex-direction: column; }
+#lyr .cover { width: 350px; height: 350px; border-radius: 22px; margin-top: 18px; font-size: 100px; }
+#lTitle { font-size: 32px; margin-top: 22px; -webkit-line-clamp: 1; }
+#lSub { font-size: 20px; color: #ffffffd9; margin-top: 6px; }
+#lPicked { font-size: 16px; color: #ffffffa6; margin-top: 6px; }
+#lPicked b { color: #fff; }
+#lQr { margin-top: auto; display: flex; align-items: center; gap: 14px; background: #ffffff1f; border-radius: 16px; padding: 10px 12px; }
+#lQr .qrbox { width: 56px; height: 56px; flex: none; }
+#lyr .right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#lines { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+#lines p { margin: 0; font-size: 32px; font-weight: 800; color: #ffffff80; letter-spacing: -.01em; line-height: 1.2;
+  transition: color .3s, font-size .3s; }
+#lines p.now { font-size: 44px; color: #fff; }
+#lines p.far { color: #ffffff4d; }
+#lNext { font-size: 16px; color: #ffffffcc; }
+#lNext b { color: #fff; }
+
+/* ---- nothing playing / wrong link ---- */
+#idle, #bad { height: 100%; display: flex; align-items: center; justify-content: center; gap: 64px; text-align: left; }
+#idle .qrbox { width: 260px; height: 260px; padding: 12px; border-radius: 18px; }
+.bigmsg { font-size: 52px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; max-width: 640px; }
+.submsg { font-size: 22px; color: #ffffffb3; margin-top: 14px; max-width: 640px; line-height: 1.35; }
+.submsg b { color: #fff; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section id="main" class="hidden">
+    <div class="cover" id="mCover"></div>
+    <div class="right">
+      <div class="brand" data-i18n="tv.brand">Party Queue · Now playing</div>
+      <div class="top">
+        <div class="info">
+          <div><div class="title" id="mTitle"></div><div class="ell" id="mArtist"></div><div class="ell" id="mAlbum"></div></div>
+          <div class="picked" id="mPicked"></div>
+        </div>
+        <div id="mQr" class="hidden"><div class="qrbox" id="mQrSvg"></div><div class="scan" data-i18n="tv.scan">Scan to add songs</div><div class="code" id="mCode"></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="label" data-i18n="upnext">Up next</div>
+      <div id="mNext"></div>
+    </div>
+  </section>
+
+  <section id="lyr" class="hidden">
+    <div class="left">
+      <div class="brand" data-i18n="tv.brand">Party Queue · Now playing</div>
+      <div class="cover" id="lCover"></div>
+      <div class="title" id="lTitle"></div>
+      <div class="ell" id="lSub"></div>
+      <div class="ell" id="lPicked"></div>
+      <div id="lQr" class="hidden"><div class="qrbox" id="lQrSvg"></div><div><div class="scan" data-i18n="tv.scan">Scan to add songs</div><div class="code" id="lCode"></div></div></div>
+    </div>
+    <div class="right">
+      <div id="lines"></div>
+      <div class="ell" id="lNext"></div>
+    </div>
+  </section>
+
+  <section id="idle" class="hidden">
+    <div class="qrbox hidden" id="iQrSvg"></div>
+    <div><div class="brand" data-i18n="tv.brand.short">Party Queue</div>
+      <div class="bigmsg" id="iMsg"></div><div class="submsg" id="iSub"></div></div>
+  </section>
+
+  <section id="bad" class="hidden">
+    <div><div class="brand" data-i18n="tv.brand.short">Party Queue</div>
+      <div class="bigmsg" data-i18n="tv.bad">This display link doesn't work anymore</div>
+      <div class="submsg" data-i18n="tv.bad.sub">Open the TV display link again from the host page.</div></div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script src="i18n.js?v=11"></script>
+<script src="common.js?v=9"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const display = (new URLSearchParams(location.search).get("d") || "").trim().toUpperCase();
+const FLAME = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2c.5 3.6-1.6 5.3-3.2 7.1C8 10.7 7 12.3 7 14.6A5 5 0 0 0 12 19.6a5 5 0 0 0 5-5c0-1.9-.7-3.3-1.9-4.5.2 1.8-.8 3-2.1 3-1.2 0-2-1-1.7-2.5.4-2.7 3.5-4.6 1.3-8.6z"/></svg>';
+let state = null, lyKey = null, lyData = null, lyTried = 0, qrFor = null, failures = 0;
+
+// Scale the 1280x720 screen to fill the window (black bars if the shape differs).
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720);
+  $("stage").style.transform = `scale(${s}) translate(-50%, -50%)`;
+}
+addEventListener("resize", fit); fit();
+
+// Bigger cover for the TV when the service allows it (Apple Music links carry their size).
+function big(url) { return url ? url.replace(/\/\d+x\d+bb\./, "/640x640bb.") : url; }
+function coverHtml(url) { return url ? `<img src="${esc(big(url))}" alt="">` : "♪"; }
+function guestLink(code) {
+  const base = location.href.replace(/tv\.html.*$/, "").replace(/[?#].*$/, "");
+  return `${base}?code=${encodeURIComponent(code)}`;
+}
+function drawQrs(code) {
+  if (code === qrFor) return;
+  qrFor = code;
+  let svg = "";
+  if (code && window.qrcode) { const q = qrcode(0, "M"); q.addData(guestLink(code)); q.make(); svg = q.createSvgTag({ cellSize: 4, margin: 0 }); }
+  for (const id of ["mQrSvg", "lQrSvg", "iQrSvg"]) $(id).innerHTML = svg;
+  const c = code ? t("tv.code", { c: esc(code) }) : "";
+  $("mCode").innerHTML = c; $("lCode").innerHTML = c;
+}
+function show(id) { for (const s of ["main", "lyr", "idle", "bad"]) $(s).classList.toggle("hidden", s !== id); }
+function pickedBy(np) {
+  if (np.autoplay) return np.like ? t("tv.auto.like", { x: esc(np.like) }) : t("tv.auto");
+  return t("tv.picked", { x: esc(np.added_by || "?") });
+}
+
+function render() {
+  const s = state;
+  if (!s) return;
+  if (s.lang && s.lang !== LANG) setLang(s.lang);
+  drawQrs(s.qr_code);
+  const np = s.now_playing;
+  $("stage").style.setProperty("--tint", np && np.color ? np.color : "#2a2f6b");
+
+  if (!np) {
+    show("idle");
+    $("iQrSvg").classList.toggle("hidden", !s.qr_code);
+    $("iMsg").textContent = t("nothing.yet");
+    $("iSub").innerHTML = s.qr_code ? t("tv.idle.scan", { c: esc(s.qr_code) }) : "";
+    return;
+  }
+
+  const useLyrics = s.tv_lyrics && np.lyrics && lyKey === np.key && lyData && lyData.synced && lyData.synced.length;
+  if (useLyrics) {
+    show("lyr");
+    $("lCover").innerHTML = coverHtml(np.image);
+    $("lTitle").textContent = np.title || t("unknown.song");
+    $("lSub").textContent = [np.artist, np.album].filter(Boolean).join(" · ");
+    $("lPicked").innerHTML = pickedBy(np) + (s.hype ? ` · ${FLAME.replace('width="16" height="16"', 'width="13" height="13"')} ${s.hype}` : "");
+    $("lQr").classList.toggle("hidden", !s.qr_code);
+    const u = s.upcoming[0];
+    $("lNext").innerHTML = u ? `<b>${t("upnext")}:</b> ${esc(u.title)} · ${esc(u.added_by || "")}` : "";
+    tickLyrics(true);
+    return;
+  }
+
+  show("main");
+  $("mCover").innerHTML = coverHtml(np.image);
+  $("mTitle").textContent = np.title || t("unknown.song");
+  $("mTitle").classList.toggle("long", (np.title || "").length > 26);
+  $("mArtist").textContent = np.artist || "";
+  $("mAlbum").textContent = np.album || "";
+  const who = np.autoplay ? "♪" : (np.added_by || "?").trim().charAt(0).toUpperCase();
+  $("mPicked").innerHTML = `<span class="avatar">${esc(who)}</span><span class="ell">${pickedBy(np)}</span>` +
+    (s.hype ? `<span class="pill">${FLAME} ${s.hype}</span>` : "");
+  $("mQr").classList.toggle("hidden", !s.qr_code);
+  $("mNext").innerHTML = s.upcoming.length ? s.upcoming.slice(0, 5).map((u, i) => `
+    <div class="nx"><span class="n">${i + 1}</span>
+      <div class="art">${u.image ? `<img src="${esc(u.image)}" alt="">` : "♪"}</div>
+      <div style="flex:1;min-width:0"><div class="t ell">${esc(u.title)}</div>
+        <div class="s ell">${esc(u.artist || "")}${u.added_by ? " · " + t("tv.pickedby.low", { x: esc(u.added_by) }) : ""}</div></div></div>`).join("")
+    : `<div class="empty">${t(s.qr_code ? "tv.empty.scan" : "tv.empty")}</div>`;
+}
+
+// Five lines: two before, the one being sung, two after.
+let lastLine = -2;
+function tickLyrics(force) {
+  const np = state && state.now_playing;
+  if ($("lyr").classList.contains("hidden") || !np || !lyData || !lyData.synced || !np.started_at) return;
+  const now = Date.now() / 1000 - np.started_at;
+  let i = -1;
+  for (let k = 0; k < lyData.synced.length && lyData.synced[k][0] <= now; k++) i = k;
+  if (i === lastLine && !force) return;
+  lastLine = i;
+  let html = "";
+  for (let k = i - 2; k <= i + 2; k++) {
+    const line = k >= 0 && k < lyData.synced.length ? lyData.synced[k][1] : null;
+    if (k < 0 && i < 0 && k === i) { html += `<p class="now">♪</p>`; continue; }
+    if (line === null) { html += "<p>&nbsp;</p>"; continue; }
+    const cls = k === i ? "now" : Math.abs(k - i) === 2 ? "far" : "";
+    html += `<p class="${cls}">${line ? esc(line) : "♪"}</p>`;
+  }
+  $("lines").innerHTML = html;
+}
+setInterval(() => tickLyrics(false), 250);
+
+async function loadLyrics(np) {
+  if (!np || !np.lyrics || !state.tv_lyrics) return;
+  if (lyKey === np.key && (lyData || Date.now() - lyTried < 15000)) return;
+  if (lyKey !== np.key) { lyData = null; lastLine = -2; }
+  lyKey = np.key; lyTried = Date.now();
+  try { lyData = await rpc("display_lyrics", { p_display: display }); } catch { lyData = null; }
+  render();
+}
+
+async function refresh() {
+  if (!display) { show("bad"); return; }
+  try {
+    state = await rpc("display_state", { p_display: display });
+    failures = 0;
+    const np = state.now_playing;
+    if (!np || np.key !== lyKey) { lyData = null; lyKey = null; lastLine = -2; }
+    render();
+    loadLyrics(state.now_playing);
+  } catch (e) {
+    if (e.code === "bad_display") { state = null; show("bad"); }
+    else if (++failures > 5 && !state) show("bad");   // keep showing the last song through short network hiccups
+  }
+}
+
+// Keep the screen on, and hide the mouse when it isn't moving.
+async function stayAwake() { try { if (navigator.wakeLock && document.visibilityState === "visible") await navigator.wakeLock.request("screen"); } catch {} }
+document.addEventListener("visibilitychange", stayAwake); stayAwake();
+let mouseTimer;
+addEventListener("mousemove", () => { document.body.classList.remove("idle-mouse"); clearTimeout(mouseTimer); mouseTimer = setTimeout(() => document.body.classList.add("idle-mouse"), 2500); });
+document.body.classList.add("idle-mouse");
+
+applyI18n();
+document.addEventListener("langchange", () => { qrFor = null; render(); });
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
