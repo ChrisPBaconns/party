@@ -76,6 +76,11 @@
       <div class="row" style="margin:6px 0 12px"><input id="skipPct" type="number" min="10" max="100"><button class="small" id="saveSkipPct" data-i18n="save">Save</button></div>
       <label class="muted" for="skipMin" data-i18n="h.skipmin">But never fewer than this many votes</label>
       <div class="row" style="margin:6px 0 12px"><input id="skipMin" type="number" min="1" max="50"><button class="small" id="saveSkipMin" data-i18n="save">Save</button></div>
+      <label class="muted" for="favPct" data-i18n="h.favpct">Autoplay crowd favorite: share of people here who hyped it (%)</label>
+      <div class="row" style="margin:6px 0 12px"><input id="favPct" type="number" min="1" max="100"><button class="small" id="saveFavPct" data-i18n="save">Save</button></div>
+      <label class="muted" for="favMin" data-i18n="h.favmin">But never fewer than this many Hypes</label>
+      <div class="row" style="margin:6px 0 12px"><input id="favMin" type="number" min="1" max="50"><button class="small" id="saveFavMin" data-i18n="save">Save</button></div>
+      <p class="muted" id="favCount" style="margin:-4px 0 12px"></p>
       <label class="muted" for="maxVol" data-i18n="h.maxvol">Highest volume guests can set (%)</label>
       <div class="row" style="margin-top:6px"><input id="maxVol" type="number" min="0" max="100"><button class="small" id="saveMaxVol" data-i18n="save">Save</button></div>
     </div>
@@ -88,7 +93,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=9"></script>
+<script src="i18n.js?v=10"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -165,6 +170,9 @@ function render(s) {
   $("skipVotes").checked = !!s.skip_votes;
   if (!busy($("skipPct"))) $("skipPct").value = s.skip_pct;
   if (!busy($("skipMin"))) $("skipMin").value = s.skip_min;
+  if (!busy($("favPct"))) $("favPct").value = s.fav_pct ?? 40;
+  if (!busy($("favMin"))) $("favMin").value = s.fav_min ?? 2;
+  $("favCount").textContent = t("h.favcount", { n: s.favorites ?? 0 });
   $("liveStats").textContent = s.now_playing
     ? t("h.stats", { hype: s.hype, skips: s.skips, need: s.skip_needed, on: s.skip_votes, here: s.here })
     : t("h.here", { n: s.here });
@@ -201,6 +209,8 @@ $("vol").addEventListener("change", async () => {
 $("skipVotes").onchange = () => act($("skipVotes").checked ? "skip_votes_on" : "skip_votes_off");
 $("saveSkipPct").onclick = () => act("set_skip_pct", null, $("skipPct").value).then((ok) => ok && toast(t("h.saved")));
 $("saveSkipMin").onclick = () => act("set_skip_min", null, $("skipMin").value).then((ok) => ok && toast(t("h.saved")));
+$("saveFavPct").onclick = () => act("set_fav_pct", null, $("favPct").value).then((ok) => ok && toast(t("h.saved")));
+$("saveFavMin").onclick = () => act("set_fav_min", null, $("favMin").value).then((ok) => ok && toast(t("h.saved")));
 $("guestVol").onchange = () => act($("guestVol").checked ? "guest_volume_on" : "guest_volume_off");
 $("autoplay").onchange = () => act($("autoplay").checked ? "autoplay_on" : "autoplay_off");
 $("lyricsOn").onchange = () => act($("lyricsOn").checked ? "lyrics_on" : "lyrics_off");
