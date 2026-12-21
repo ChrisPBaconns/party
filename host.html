@@ -76,6 +76,26 @@
       <label class="check"><input type="checkbox" id="tvQr"> <span data-i18n="h.tv.qr">Show “Scan to add songs” QR code on the display</span></label>
       <label class="check"><input type="checkbox" id="tvWifi"> <span data-i18n="h.tv.wifiqr">Show Wi-Fi QR code on the display</span></label>
       <div style="border-top:1px solid var(--line);margin:10px 0 0;padding-top:12px">
+        <div style="font-weight:700;margin-bottom:4px" data-i18n="h.cast">Cast to a TV</div>
+        <p class="muted" style="margin:0 0 10px" data-i18n="h.cast.text">Shows this TV display on a Chromecast or Google TV on your network. No laptop needed.</p>
+        <div style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px">
+          <span id="castDot" style="width:10px;height:10px;border-radius:99px;background:var(--dim);flex:none"></span>
+          <span id="castStatus" style="font-size:14px"></span>
+        </div>
+        <label class="muted" for="castDev" data-i18n="h.cast.tv">TV</label>
+        <div class="row" style="margin:6px 0 10px">
+          <select id="castDev" class="grow" style="min-height:44px;border-radius:12px;padding:0 10px"></select>
+          <button class="ghost small" type="button" id="castScan" data-i18n-aria="h.cast.scan" aria-label="Look for TVs again">↻</button>
+        </div>
+        <div class="grid2">
+          <button id="castGo" data-i18n="h.cast.go">Cast</button>
+          <button class="ghost" id="castStop" data-i18n="h.cast.stop">Stop casting</button>
+        </div>
+        <label class="check"><input type="checkbox" id="castAuto"> <span data-i18n="h.cast.auto">Cast again by itself if the TV drops it</span></label>
+        <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.cast.apple">Apple TV: open the display link on an iPhone, iPad or Mac and use Screen Mirroring.</p>
+      </div>
+
+      <div style="border-top:1px solid var(--line);margin:10px 0 0;padding-top:12px">
         <div style="font-weight:700;margin-bottom:4px" data-i18n="h.wifi">Guest Wi-Fi</div>
         <p class="muted" style="margin:0 0 10px" data-i18n="h.wifi.text">Guests scan the QR to join. The password is never written on the TV, and this page doesn't show it again after you save it.</p>
         <label class="muted" for="wifiSsid" data-i18n="h.wifi.ssid">Network name (SSID)</label>
@@ -127,7 +147,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=13"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -228,7 +248,9 @@ function render(s) {
     $("tvLink").textContent = tvLink(s.display_code);
   }
   $("tvLyrics").checked = s.tv_lyrics !== false;
-  $("tvQr").checked = s.tv_qr !== false; $("tvWifi").checked = !!s.tv_wifi;
+  $("tvQr").checked = s.tv_qr !== false;
+  $("tvWifi").checked = !!s.tv_wifi;
+  renderCast(s);
   if (!wifiDirty) {      // don't overwrite what the host is typing
     $("wifiSsid").value = s.wifi_ssid || "";
     $("wifiSec").value = s.wifi_security || "WPA";
@@ -237,6 +259,34 @@ function render(s) {
   $("wifiPw").placeholder = s.wifi_has_password ? t("h.wifi.pw.ph") : "";
   $("wifiSaved").classList.toggle("hidden", !s.wifi_has_password);
   $("wifiPw").disabled = $("wifiSec").value === "nopass";
+}
+
+// Cast to a TV: the worker on the PC finds the TVs and opens the display on the one picked here.
+let castPicked = null;
+function renderCast(s) {
+  const devs = s.cast_devices || [];
+  const sel = $("castDev");
+  if (document.activeElement !== sel) {
+    const keep = castPicked || s.cast_target || sel.value;
+    sel.innerHTML = devs.length
+      ? devs.map((d) => `<option value="${esc(d.uuid)}">${esc(d.name)}${d.model ? " · " + esc(d.model) : ""}</option>`).join("")
+      : `<option value="">${esc(t("h.cast.none"))}</option>`;
+    if (devs.some((d) => d.uuid === keep)) sel.value = keep;
+  }
+  sel.disabled = !devs.length;
+  $("castGo").disabled = !devs.length;
+  const target = devs.find((d) => d.uuid === s.cast_target);
+  const name = esc((s.cast_state === "on" && s.cast_msg) || (target && target.name) || "TV");
+  const st = s.cast_target ? (s.cast_state || "starting") : (s.cast_state === "stopping" ? "stopping" : "off");
+  const known = { "That TV isn't on the network right now.": "h.cast.err.gone", "The TV didn't answer. Is it on?": "h.cast.err.noanswer" };
+  $("castStatus").innerHTML = st === "on" ? t("h.cast.on", { x: name })
+    : st === "starting" ? t("h.cast.starting", { x: name })
+    : st === "stopping" ? t("h.cast.stopping")
+    : st === "error" ? esc(known[s.cast_msg] ? t(known[s.cast_msg]) : (s.cast_msg || t("h.cast.err.noanswer")))
+    : t("h.cast.off");
+  $("castDot").style.background = { on: "#22c55e", starting: "#f59e0b", stopping: "#f59e0b", error: "#ef4444" }[st] || "var(--dim)";
+  $("castStop").disabled = !s.cast_target && st !== "error";
+  $("castAuto").checked = s.cast_auto !== false;
 }
 
 // The TV shows its words in the same language as this page.
@@ -296,6 +346,14 @@ $("wifiSave").onclick = async () => {
   $("wifiPw").value = "";            // never keep it in the page
   if (ok) { wifiDirty = false; toast(t("h.wifi.saved")); refresh(); }
 };
+$("castDev").onchange = () => (castPicked = $("castDev").value);
+$("castGo").onclick = () => {
+  const uuid = $("castDev").value;
+  if (uuid) act("cast_start", null, JSON.stringify({ uuid, url: $("tvLink").textContent }));
+};
+$("castStop").onclick = () => act("cast_stop");
+$("castScan").onclick = () => act("cast_scan").then((ok) => ok && toast(t("h.cast.scanning")));
+$("castAuto").onchange = () => act($("castAuto").checked ? "cast_auto_on" : "cast_auto_off");
 $("tvNewCode").onclick = () => { if (confirm(t("h.tv.newcode.confirm"))) act("new_display_code"); };
 $("tvOpen").onclick = () => { const l = $("tvLink").textContent; if (l) window.open(l, "_blank", "noopener"); };
 $("tvCopy").onclick = async () => {
