@@ -129,6 +129,26 @@
             <option value="es">Español</option>
           </select>
         </div>
+        <div class="row" style="margin-top:8px">
+          <label class="muted" for="djVoiceEs" style="flex:none" data-i18n="h.dj.vEs">Spanish voice</label>
+          <select id="djVoiceEs" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px">
+            <option value="claude">Claude · México</option>
+            <option value="ald">Ald · México</option>
+            <option value="davefx">Davefx · España</option>
+            <option value="sharvard">Sharvard · España</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="muted" for="djVoiceEn" style="flex:none" data-i18n="h.dj.vEn">English voice</label>
+          <select id="djVoiceEn" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px">
+            <option value="ryan">Ryan · US</option>
+            <option value="lessac">Lessac · US</option>
+            <option value="lessac_m">Lessac (lighter) · US</option>
+            <option value="amy">Amy · US</option>
+            <option value="joe">Joe · US</option>
+          </select>
+        </div>
+        <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.dj.vNote">A new voice downloads on the PC the first time it talks (about a minute).</p>
         <button class="ghost" id="djTest" style="width:100%;margin-top:10px" data-i18n="h.dj.test">▶ Try it on the speakers</button>
         <p class="warn hidden" id="voiceNote"></p>
       </div>
@@ -226,7 +246,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=14"></script>
+<script src="i18n.js?v=15"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -414,6 +434,8 @@ function renderSpeakers(s) {
   $("djVoice").checked = !!s.dj_voice;
   if (document.activeElement !== $("djEvery")) $("djEvery").value = String([1, 2, 4, 8].includes(s.dj_every) ? s.dj_every : 4);
   if (document.activeElement !== $("djLang")) $("djLang").value = s.dj_lang || "page";
+  if (document.activeElement !== $("djVoiceEs")) $("djVoiceEs").value = s.dj_voice_es || "claude";
+  if (document.activeElement !== $("djVoiceEn")) $("djVoiceEn").value = s.dj_voice_en || "ryan";
   const vNotes = { downloading: "h.dj.n.downloading", no_voice: "h.dj.n.novoice", error: "h.dj.n.error" };
   $("voiceNote").textContent = vNotes[s.voice_note] ? t(vNotes[s.voice_note]) : "";
   $("voiceNote").classList.toggle("hidden", !$("voiceNote").textContent);
@@ -492,6 +514,12 @@ $("energy").onchange = () => act("set_energy_plan", null, $("energy").value);
 $("djVoice").onchange = () => act($("djVoice").checked ? "dj_voice_on" : "dj_voice_off");
 $("djEvery").onchange = () => act("set_dj_every", null, $("djEvery").value);
 $("djLang").onchange = () => act("set_dj_lang", null, $("djLang").value);
+async function setVoice(lang, voice) {
+  try { await rpc("host_voice", { p_pin: pw, p_lang: lang, p_voice: voice }); toast(t("h.saved")); refresh(); }
+  catch (e) { toast(friendly(e), true); }
+}
+$("djVoiceEs").onchange = () => setVoice("es", $("djVoiceEs").value);
+$("djVoiceEn").onchange = () => setVoice("en", $("djVoiceEn").value);
 $("djTest").onclick = () => act("dj_test").then((ok) => ok && toast(t("h.dj.testing")));
 $("castDev").onchange = () => (castPicked = $("castDev").value);
 $("castGo").onclick = () => {
