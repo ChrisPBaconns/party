@@ -127,10 +127,16 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
+// If the browser still has an older translations file, show the page's built-in English
+// instead of a label's internal name (like "tv.scan.short").
+const FB = {};
+document.querySelectorAll("[data-i18n]").forEach((e) => { if (e.textContent.trim()) FB[e.dataset.i18n] = e.textContent; });
+const tBase = t;
+t = (key, vars) => { const r = tBase(key, vars); return r === key && FB[key] ? FB[key] : r; };
 let pw = sessionStorage.getItem("party_host_pw") || "";
 let lastCode = null;
 let volDragging = false;
