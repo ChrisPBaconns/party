@@ -20,6 +20,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 .join h2 { margin: 0; font-size: 22px; }
+.join .retry { height: 48px; padding: 0 22px; border-radius: 14px; border: 2px solid #ffffff80; background: transparent; color: #fff; font-weight: 700; }
 .card.inv { align-items: center; }
 .invl { flex: none; width: 116px; text-align: center; }
 .cbar { height: 4px; background: #e2ddd5; border-radius: 4px; margin: 8px 4px 3px; overflow: hidden; }
@@ -66,7 +67,8 @@
 <main id="nope" class="screen hidden">
   <div class="join"><div style="font-size:56px" aria-hidden="true">🚪</div>
     <h1 style="font-size:24px" data-i18n="nope.title">You can't join this party</h1>
-    <p class="dim" data-i18n="nope.msg">The host didn't let you in. If you think this is a mistake, talk to the host.</p></div>
+    <p class="dim" data-i18n="nope.msg">The host didn't let you in. If you think this is a mistake, talk to the host.</p>
+    <button type="button" id="retryBtn" class="retry" data-i18n="nope.retry">Ask again</button></div>
 </main>
 
 <!-- the player -->
@@ -776,6 +778,7 @@ document.addEventListener("langchange", () => {
 });
 
 $("joinBtn").onclick = join;
+$("retryBtn").onclick = () => { if (code) show("join"); else show("nocode"); };
 $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
 if ((guest = loadGuest())) start();     // a guest pass works even when the link's code is old
 else if (!code) show("nocode");
