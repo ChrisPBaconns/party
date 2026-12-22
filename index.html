@@ -184,12 +184,15 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 #bye .li img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex: none; }
 #bye .go { width: 100%; max-width: 380px; border: 0; border-radius: 999px; background: #fff; color: #111; font-family: inherit; font-weight: 800; font-size: 19px; line-height: 1; padding: 17px 0; margin-top: 8px; cursor: pointer; }
 #bye .again { border: 0; background: none; color: #ffffffb3; font-family: inherit; font-weight: 700; font-size: 15px; padding: 10px 18px; margin-top: 2px; cursor: pointer; }
+#bye span.fc.me { width: 130px; height: 130px; font-size: 54px; opacity: 1; border: 3px solid #fff; box-shadow: 0 14px 60px #0008; position: relative; z-index: 2; }
+#bye .flow { position: absolute; inset: 0; }
+#bye .flow:not(.hidden) ~ .lt { opacity: .35 !important; }
 #bye .ic.hero { width: 150px; height: 150px; border-radius: 42px; font-size: 84px; position: relative; z-index: 2; }
 #bye .fls { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 #bye .fl { position: absolute; animation: byeFloat 7s ease-in-out infinite alternate; }
-#bye .fc { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #10122e; border: 2px solid #ffffff55; box-shadow: 0 6px 20px #0006; overflow: hidden; opacity: .9; font-size: 16px; }
-#bye .fc img { width: 100%; height: 100%; object-fit: cover; }
-#bye .fc.lg { width: 58px; height: 58px; flex: none; font-size: 22px; opacity: 1; }
+#bye span.fc { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #10122e; border: 2px solid #ffffff55; box-shadow: 0 6px 20px #0006; overflow: hidden; opacity: .9; font-size: 16px; }
+#bye span.fc img { width: 100%; height: 100%; object-fit: cover; }
+#bye span.fc.lg { width: 58px; height: 58px; flex: none; font-size: 22px; opacity: 1; }
 @keyframes byeFloat { 0% { transform: translate(0, 0); } 50% { transform: translate(10px, -14px); } 100% { transform: translate(-8px, 10px); } }
 #bye .sc.first > :not(.fls) { position: relative; z-index: 1; }
 #bye .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 380px; }
@@ -1426,10 +1429,11 @@ function playBye(d) {   // update 28: the new film
   const people = Array.isArray(d.people) ? d.people.slice(0, 14) : [];
   // where the faces float: around the icon, never over the middle where the name is
   const spots = [[8, 22], [78, 18], [84, 42], [6, 46], [12, 74], [82, 74], [46, 12], [48, 84], [26, 10], [68, 88], [92, 60], [2, 62], [30, 90], [64, 8]];
-  const floats = people.map((p, k) => {
+  const floatsAt = (ys) => people.map((p, k) => {
     const [x, y] = spots[k % spots.length], s = 38 + ((k * 7) % 22);
-    return `<span class="fl" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${-k * 1.3}s;animation-duration:${6 + (k % 4)}s">${face(p)}</span>`;
+    return `<span class="fl" style="left:${x}%;top:${Math.round(y * ys)}%;width:${s}px;height:${s}px;animation-delay:${-k * 1.3}s;animation-duration:${6 + (k % 4)}s">${face(p)}</span>`;
   }).join("");
+  const floats = floatsAt(1);
 
   const scenes = [];
   // 1. the big icon, everyone floating around it
@@ -1467,14 +1471,20 @@ function playBye(d) {   // update 28: the new film
   // 5. the finale: flashing stage lights until they tap the button
   const sub = host ? t("bye.forhost", { p: name }) : (typeof d.host === "string" && d.host ? t("bye.from", { p: name, x: d.host }) : t("bye.fromnone", { p: name }));
   const canShare = APP || !!navigator.share;
-  scenes.push(`${icon("sm")}<div style="font-size:30px;font-weight:900">${esc(t(host ? "bye.over" : "bye.night"))}</div><div class="pn" style="margin-top:-8px">${esc(sub)}</div>
+  const me = d.me || null;
+  scenes.push(`<div class="fls" aria-hidden="true">${floatsAt(0.55)}</div>${me ? face(me, "me") : icon("sm")}<div style="font-size:30px;font-weight:900">${esc(t(host ? "bye.over" : "bye.night"))}</div><div class="pn" style="margin-top:-8px">${esc(sub)}</div>
     ${d.replay ? `<div class="pn" style="font-size:14px">${esc(t("bye.relive"))}</div>` : host && d.reopen ? `<div class="pn" style="font-size:14px">${esc(t("bye.reopen"))}</div>` : !host && APP ? `<div class="pn" style="font-size:14px">${esc(t("bye.saved"))}</div>` : ""}
     <button type="button" class="go" id="byeGo">${esc(t("bye.btn"))}</button>
     <div class="row2">${canShare ? `<button type="button" class="again" id="byeShare">${esc(t(APP ? "bye.sharevid" : "bye.share"))}</button>` : ""}
     <button type="button" class="again" id="byeAgain">${esc(t("bye.again"))}</button></div>`);
 
+  const cs = (top && Array.isArray(top.colors) && top.colors.length >= 3) ? top.colors
+           : (d.party_top && Array.isArray(d.party_top.colors) && d.party_top.colors.length >= 3) ? d.party_top.colors : null;
+  const bg = $("byeFlow");
+  bg.classList.toggle("hidden", !cs);
+  if (cs) { bg.style.setProperty("--c1", cs[0]); bg.style.setProperty("--c2", cs[1]); bg.style.setProperty("--c3", cs[2]); }
   const box = $("bye"), wrap = $("byeScenes"), dots = box.querySelector(".dots"), lights = box.querySelector(".lt"), flash = $("byeFlash");
-  wrap.innerHTML = scenes.map((h, i) => `<div class="sc${i === 0 ? " first" : ""}${i === scenes.length - 1 ? " end" : ""}">${h}</div>`).join("");
+  wrap.innerHTML = scenes.map((h, i) => `<div class="sc${i === 0 || i === scenes.length - 1 ? " first" : ""}${i === scenes.length - 1 ? " end" : ""}">${h}</div>`).join("");
   dots.innerHTML = scenes.map(() => "<i><b></b></i>").join("");
   box.classList.remove("hidden", "rec"); requestAnimationFrame(() => box.classList.add("on"));
   if (APP && !d.replay) toApp({ type: "bye" });   // update 26: the app stops slide-down and the mini player until the button is tapped
@@ -1679,6 +1689,7 @@ setInterval(paintTime, 1000);
 </script>
 <!-- update 25: the goodbye film -->
 <div id="bye" class="hidden" role="dialog" aria-modal="true" aria-live="polite">
+  <div class="flow hidden" id="byeFlow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b></div>
   <div class="lt" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="dots" aria-hidden="true"></div>
   <div class="flash" id="byeFlash" aria-hidden="true"><b></b><b></b><b></b></div>
