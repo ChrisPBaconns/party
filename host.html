@@ -187,6 +187,40 @@
 </style>
 <style>
 html.appauth #hsSignOut, html.appauth main > .top .langsw { display: none !important; }
+/* update 24: inside the app, the host pages use the app's look: its colors show through, glass cards, white pills */
+html.appauth { color-scheme: dark;
+  --bg: transparent; --card: rgba(255,255,255,.12); --card-border: rgba(255,255,255,.16); --line: rgba(255,255,255,.16);
+  --soft: rgba(255,255,255,.10); --text: #fff; --dim: rgba(255,255,255,.75); --faint: rgba(255,255,255,.5);
+  --accent: #fff; --accent-soft: rgba(255,255,255,.22); --on-accent: #2a1030; --go: #fff; --on-go: #2a1030; --range: #fb923c;
+  --logo: #fff; --input: rgba(255,255,255,.10); --bad: #fca5a5; --shadow: none; --glow: none; --np-border: transparent;
+  --font: Inter, system-ui, sans-serif; --h2-size: 12px; --h2-case: uppercase; --h2-space: .12em; --h2-color: rgba(255,255,255,.75);
+  --radius: 18px; }
+html.appauth, html.appauth body { background: transparent !important; }
+html.appauth .card { border-width: 1px; }
+html.appauth button { border-radius: 999px; }
+html.appauth button.round { color: #fff; }
+html.appauth input[type=text], html.appauth input[type=password], html.appauth input[type=number], html.appauth input:not([type]),
+html.appauth select, html.appauth textarea { background: rgba(255,255,255,.10); color: #fff; border-color: rgba(255,255,255,.18); border-radius: 14px; }
+html.appauth .seg button[aria-pressed="true"] { background: #fff; color: #2a1030; }
+html.appauth .warn { color: #fde68a; }
+html.appauth input.tog:checked { background: #22c55e; }
+html.appauth .picon-emo button[aria-pressed="true"] { background: rgba(255,255,255,.9); }
+/* update 24: party icon picker */
+.picon-big { width: 92px; height: 92px; border-radius: 26px; margin: 4px auto 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 50px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.picon-big.off { opacity: .45; }
+.picon-big img { width: 100%; height: 100%; object-fit: cover; }
+.picon-colors { display: flex; justify-content: center; gap: 9px; margin-bottom: 12px; }
+.picon-colors button { width: 28px; height: 28px; min-height: 0; flex: none; border-radius: 99px; border: 3px solid transparent; padding: 0; }
+.picon-colors button[aria-pressed="true"] { border-color: currentColor; }
+.picon-emo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.picon-emo button { aspect-ratio: 1; min-height: 0; border-radius: 13px !important; font-size: 24px; padding: 0; border: 0; background: rgba(127,127,127,.14); }
+.picon-emo button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 2px currentColor; }
+#iconCard .btnlike { flex: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; min-height: 40px;
+  border-radius: 14px; background: var(--go); color: var(--on-go); font-weight: 700; font-size: 14px; }
+#iconCard .ghostb { background: transparent; border: 1px solid var(--line); color: var(--text); }
+#iconCard .btnlike.busy { opacity: .5; pointer-events: none; }
+#iconCard .ghostb { flex: 1; }
 /* update 23b: one section inside the app's Host screen */
 html.appsec #nav, html.appsec .mtop, html.appsec #scrim, html.appsec #mini, html.appsec .ptitle { display: none !important; }
 html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
@@ -501,6 +535,17 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <!-- Settings -->
       <section class="page" data-page="settings">
         <h2 class="ptitle" data-i18n="h.settings">Settings</h2>
+    <!-- update 24: party icon -->
+    <div class="card" id="iconCard">
+      <div class="picon-big" id="iconPrev">🎉</div>
+      <div class="picon-colors" id="iconColors"></div>
+      <div class="picon-emo" id="iconEmo"></div>
+      <div class="row" style="margin-top:12px;gap:8px">
+        <label class="small btnlike" id="iconPhotoBtn"><input type="file" id="iconPhoto" accept="image/*" hidden><span data-i18n="icon.photo">Use a photo</span></label>
+        <button class="small ghostb" id="iconClear" data-i18n="icon.clear">No icon</button>
+      </div>
+      <p class="muted" style="margin:10px 0 0;font-size:13px" data-i18n="icon.note">The icon shows on everyone's player, the TV, invites, Home and Recent parties.</p>
+    </div>
     <div class="card">
       <label class="muted" for="partyName" data-i18n="h.pname">Party name (signed-in guests see it in “My parties”)</label>
       <div class="row" style="margin:6px 0 12px"><input id="partyName" maxlength="40"><button class="small" id="savePartyName" data-i18n="save">Save</button></div>
@@ -612,7 +657,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
   </div>
 </div>
 <script src="config.js"></script>
-<script src="auth.js?v=22"></script>
+<script src="auth.js?v=23"></script>
 <script src="i18n.js?v=23"></script>
 <script src="common.js?v=19"></script>
 <script>
@@ -820,6 +865,7 @@ function render(s) {
   const busy = (el) => document.activeElement === el;
   if (!busy($("maxW"))) $("maxW").value = s.max_waiting;
   if (!busy($("partyName")) && s.party_name != null) $("partyName").value = s.party_name;
+  if (JSON.stringify(s.icon || null) !== JSON.stringify(iconNow)) paintIcon(s.icon);
   if (!busy($("votesR"))) $("votesR").value = s.votes_per_round;
   if (!busy($("maxVol"))) $("maxVol").value = s.max_volume;
   $("guestVol").checked = !!s.guest_volume;
@@ -1050,6 +1096,55 @@ document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
 $("newCode").onclick = $("newCode2").onclick = async () => {
   if (confirm(t("h.newcode2.confirm"))) act("new_code").then((ok) => ok && toast(t("h.newcode2.done")));
 };
+// ---------------------------------------------------------------- update 24: party icon
+const ICON_EMO = ["🎉", "🎄", "🪩", "🎂", "🎃", "🔥", "🎸", "🍻", "🏖️", "❤️", "👑", "🌮", "🎤", "🥳", "⚽", "🌙", "💜", "🍕"];
+const ICON_COLORS = ["#f472b6", "#a78bfa", "#60a5fa", "#22d3ee", "#22c55e", "#fb923c", "#ef4444", "#facc15"];
+let iconNow = null, iconBusy = false;
+function iconBg(c) { return c ? `linear-gradient(135deg, ${c}, ${c}99)` : "linear-gradient(135deg, #f472b6, #a78bfa)"; }
+function paintIcon(ic) {
+  if (iconBusy) return;
+  iconNow = ic || null;
+  const prev = $("iconPrev");
+  if (ic && ic.url) { prev.innerHTML = `<img src="${esc(ic.url)}" alt="">`; prev.style.background = "none"; }
+  else { prev.textContent = (ic && ic.emoji) || "🎉"; prev.style.background = iconBg(ic && ic.color); prev.classList.toggle("off", !ic); }
+  $("iconColors").innerHTML = ICON_COLORS.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-pressed="${!!(ic && !ic.url && ic.color === c)}" aria-label="${c}"></button>`).join("");
+  $("iconEmo").innerHTML = ICON_EMO.map((e) => `<button type="button" data-e="${e}" aria-pressed="${!!(ic && !ic.url && ic.emoji === e)}">${e}</button>`).join("");
+  $("iconColors").querySelectorAll("button").forEach((b) => b.onclick = () => setIcon({ emoji: (iconNow && iconNow.emoji) || "🎉", color: b.dataset.c }));
+  $("iconEmo").querySelectorAll("button").forEach((b) => b.onclick = () => setIcon({ emoji: b.dataset.e, color: (iconNow && iconNow.color) || ICON_COLORS[0] }));
+}
+async function setIcon(v) {
+  paintIcon(v.emoji || v.url ? v : null);              // show it right away
+  if (await act("set_icon", null, JSON.stringify(v))) toast(t("h.saved"));
+}
+$("iconClear").onclick = () => setIcon({});
+paintIcon(null);
+// A photo: cropped square, made small, saved in your own folder in Storage (needs your account)
+$("iconPhoto").onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const u = window.partyAuth && window.partyAuth.user();
+  const tok = window.partyAuthToken ? await window.partyAuthToken() : null;
+  if (!u || !tok) { toast(t("icon.signin"), true); return; }
+  iconBusy = true; $("iconPhotoBtn").classList.add("busy");
+  try {
+    const bmp = await createImageBitmap(f);
+    const side = Math.min(bmp.width, bmp.height), N = 512;
+    const cv = document.createElement("canvas"); cv.width = cv.height = N;
+    cv.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, N, N);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85));
+    const path = `${u.id.toLowerCase()}/party.jpg`;
+    const base = CFG.SUPABASE_URL.replace(/\/$/, "");
+    const r = await fetch(`${base}/storage/v1/object/avatars/${path}`, {
+      method: "POST", body: blob,
+      headers: { apikey: CFG.SUPABASE_KEY, Authorization: "Bearer " + tok, "Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "3600" },
+    });
+    if (!r.ok) throw new Error((await r.text()) || r.status);
+    iconBusy = false;
+    await setIcon({ url: `${base}/storage/v1/object/public/avatars/${path}?v=${Date.now()}` });
+  } catch (err) { console.warn("icon", err); toast(t("icon.fail"), true); }
+  iconBusy = false; $("iconPhotoBtn").classList.remove("busy");
+};
+
 $("savePartyName").onclick = () => act("set_party_name", null, $("partyName").value).then((ok) => ok && toast(t("h.saved")));
 $("saveMax").onclick = () => act("set_max", null, $("maxW").value).then((ok) => ok && toast(t("h.saved")));
 $("saveVotes").onclick = () => act("set_votes", null, $("votesR").value).then((ok) => ok && toast(t("h.saved")));

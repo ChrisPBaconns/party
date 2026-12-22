@@ -45,6 +45,9 @@
     firstName: () => {
       const u = sess && sess.user; if (!u) return "";
       const m = u.user_metadata || {};
+      // update 23c: the name they chose in the app ("What should we call you?") comes first
+      const chosen = (m.display_name || "").trim();
+      if (chosen) return chosen.slice(0, 24);
       const n = (m.full_name || m.name || m.given_name || "").trim();
       return (n ? n.split(/\s+/)[0] : (u.email || "").split("@")[0]).slice(0, 24);
     },

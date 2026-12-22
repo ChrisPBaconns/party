@@ -128,6 +128,38 @@ body.app #party .brand, body.app #meChip { display: none; }
 body.app #party .pname { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; margin-right: 10px; }
 body.app #party .appleave { display: flex; padding: 4px 14px 4px 12px; color: #fff; }
 body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
+/* update 24: glass search button that grows into a slim search bar at the top */
+#party .fab { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.26); box-shadow: none;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+#party .fab.away { opacity: 0; }
+#searchBack { align-items: stretch; background: rgba(0,0,0,.35); }
+#searchBack .sheet { max-width: none; max-height: none; height: 100dvh; border-radius: 0; padding: 0 16px max(22px, env(safe-area-inset-bottom));
+  background: rgba(28, 22, 34, .62); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); animation: none; gap: 12px; }
+#searchBack .grabzone { position: absolute; top: 0; left: 0; right: 0; margin: 0; padding: env(safe-area-inset-top) 0 0; height: 10px; z-index: 3; }
+#searchBack .grabzone .hint, #searchBack .grabzone .grab { display: none; }
+#searchBack #addForm { position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background: linear-gradient(rgba(28,22,34,.85), rgba(28,22,34,.55) 80%, transparent); gap: 10px; align-items: center; }
+#searchBack .field { height: 38px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: rgba(255,255,255,.14); padding: 0 6px 0 13px; gap: 8px; }
+#searchBack .field input { font-size: 16px; }
+#searchBack .field .round { width: 26px; height: 26px; min-height: 0; font-size: 13px; background: rgba(255,255,255,.16); border: 0; color: #fff; }
+#searchBack .sx { width: 38px; height: 38px; min-height: 0; padding: 0; flex: none; border-radius: 999px; border: 1px solid rgba(255,255,255,.24);
+  background: rgba(255,255,255,.14); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+#searchBack .field.hide, #searchBack .sx.hide { opacity: 0; }
+.ghostbar { position: fixed; z-index: 60; pointer-events: none; border-radius: 999px; border: 1px solid rgba(255,255,255,.26);
+  background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  display: flex; align-items: center; gap: 8px; padding: 0 13px; color: #fff; overflow: hidden; white-space: nowrap; font-size: 15px; }
+.ghostbar span { opacity: .6; }
+/* every sheet slides up smoothly, and back down when it closes */
+.sheet { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+.back { transition: background-color .25s ease; }
+.back.closing { background-color: transparent; }
+.sheet.leaving { transition: transform .26s cubic-bezier(.4, 0, .9, .6), opacity .26s; transform: translateY(100%); }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } .sheet.leaving { transition: none; } }
+/* update 24: the party icon the host picked */
+.picon { width: 30px; height: 30px; border-radius: 9px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 17px; line-height: 1; overflow: hidden; margin-right: 9px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.picon img { width: 100%; height: 100%; object-fit: cover; }
 /* update 23b: swipe to remove your own song */
 .swrow { position: relative; border-radius: 14px; overflow: hidden; }
 .swrow .sw { position: relative; z-index: 1; transition: transform .22s ease; background: linear-gradient(#ffffff14, #ffffff14), var(--sheet); touch-action: pan-y; }
@@ -258,6 +290,7 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
 <main id="party" class="screen hidden">
   <button class="appgrab" id="appGrab" aria-label="Minimize player" data-i18n-aria="app.min"><i></i></button>
   <div class="top">
+    <span class="picon hidden" id="pIcon" aria-hidden="true"></span>
     <span class="brand">Party Queue</span>
     <span class="pname" id="appName"></span>
     <div class="topr">
@@ -323,8 +356,9 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <label for="q" class="sr" data-i18n="search.ph">Search, or paste a link</label>
         <input id="q" placeholder="Search, or paste a link" data-i18n-ph="search.ph" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="round" id="infoBtn" aria-label="How to add songs and playlists" data-i18n-aria="info.aria" aria-haspopup="dialog">i</button>
       </div>
-      <button type="button" class="round" id="infoBtn" aria-label="How to add songs and playlists" data-i18n-aria="info.aria" aria-haspopup="dialog">i</button>
+      <button type="button" class="sx" id="searchX" aria-label="Close search" data-i18n-aria="search.close">✕</button>
     </form>
     <button type="button" class="link sr sr-close" data-close data-i18n="search.close">Close search</button>
     <div id="resultsView" style="display:flex;flex-direction:column;gap:12px">
@@ -430,7 +464,7 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
 <script src="i18n.js?v=23"></script>
-<script src="auth.js?v=22"></script>
+<script src="auth.js?v=23"></script>
 <script src="common.js?v=18"></script>
 <script>
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
@@ -475,11 +509,77 @@ function setImg(el, url) { el.onerror = () => { el.onerror = null; el.src = BLAN
 
 // ---------------- sheets
 let lastFocus = null;
-function open(id, focusEl) { lastFocus = document.activeElement; $(id).classList.remove("hidden"); (focusEl || $(id).querySelector("button,input,a"))?.focus(); }
-function close(id) { $(id).classList.add("hidden"); lastFocus?.focus?.(); }
+// update 24: sheets grow from what you tapped (search: the button becomes the top bar) and slide away when closed
+const SHEET_FROM = { queueBack: "nextBtn", shareBack: "shareBtn" };
+const easeOut = "cubic-bezier(.2, .8, .2, 1)";
+function open(id, focusEl) {
+  lastFocus = document.activeElement;
+  const back = $(id), sheet = back.querySelector(".sheet");
+  back.classList.remove("hidden", "closing");
+  if (sheet) { sheet.classList.remove("leaving"); sheet.style.transform = ""; }
+  if (id === "searchBack") morphSearch(true);
+  else if (SHEET_FROM[id] && sheet && !REDUCE.matches) growFrom(sheet, $(SHEET_FROM[id]));
+  (focusEl || back.querySelector("button,input,a"))?.focus({ preventScroll: true });
+}
+function close(id, moved) {
+  const back = $(id), sheet = back.querySelector(".sheet");
+  if (back.classList.contains("hidden") || back.dataset.closing) return;
+  const done = () => { delete back.dataset.closing; back.classList.add("hidden"); back.classList.remove("closing");
+                       if (sheet) { sheet.classList.remove("leaving"); sheet.style.transform = ""; } lastFocus?.focus?.({ preventScroll: true }); };
+  if (REDUCE.matches || !sheet) return done();
+  back.dataset.closing = "1";
+  if (id === "searchBack") { morphSearch(false, moved).then(done); return; }
+  if (SHEET_FROM[id] && !moved) { shrinkTo(sheet, $(SHEET_FROM[id])).then(done); back.classList.add("closing"); return; }
+  back.classList.add("closing");
+  if (!moved) sheet.classList.add("leaving");
+  setTimeout(done, moved ? 0 : 260);
+}
+// The sheet grows out of the button you tapped (and shrinks back into it).
+function flipFrom(sheet, el) {
+  const a = el.getBoundingClientRect(), b = sheet.getBoundingClientRect();
+  return [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, borderRadius: "999px", opacity: .4 },
+          { transform: "none", borderRadius: "24px 24px 0 0", opacity: 1 }];
+}
+function growFrom(sheet, el) {
+  if (!el || !el.offsetParent) return;
+  sheet.style.transformOrigin = "0 0";
+  sheet.animate(flipFrom(sheet, el), { duration: 380, easing: easeOut });
+}
+function shrinkTo(sheet, el) {
+  if (!el || !el.offsetParent) { sheet.classList.add("leaving"); return new Promise((r) => setTimeout(r, 260)); }
+  sheet.style.transformOrigin = "0 0";
+  const an = sheet.animate(flipFrom(sheet, el).reverse(), { duration: 300, easing: "cubic-bezier(.4, 0, .6, 1)", fill: "forwards" });
+  return an.finished.then(() => an.cancel()).catch(() => {});
+}
+// Search: the glass button flies up and stretches into the slim bar; ✕ or pulling down shrinks it back.
+function morphSearch(opening, moved) {
+  const back = $("searchBack"), sheet = back.querySelector(".sheet"), field = back.querySelector(".field"), x = $("searchX"), fab = $("searchBtn");
+  const fabOn = fab && fab.offsetParent;
+  if (REDUCE.matches || !fabOn) { fab && fab.classList.toggle("away", opening); return Promise.resolve(); }
+  const a = fab.getBoundingClientRect(), b = field.getBoundingClientRect();
+  const ghost = document.createElement("div"); ghost.className = "ghostbar";
+  ghost.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+  document.body.appendChild(ghost);
+  const at = (r) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  const frames = [{ ...at(a), padding: `0 ${(a.width - 16) / 2}px` }, { ...at(b), padding: "0 13px" }];
+  if (!opening) frames.reverse();
+  field.classList.add("hide"); x.classList.add("hide"); fab.classList.add("away");
+  const dur = opening ? 420 : 340;
+  ghost.animate(frames, { duration: dur, easing: opening ? easeOut : "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
+  x.animate(opening ? [{ transform: "scale(.4)", opacity: 0 }, { transform: "none", opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }],
+            { duration: dur, easing: easeOut });
+  if (opening) sheet.animate([{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }], { duration: dur, easing: easeOut });
+  else if (!moved) sheet.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(60px)" }], { duration: dur, easing: "ease-in", fill: "forwards" });
+  else sheet.style.opacity = "0";
+  return new Promise((r) => setTimeout(() => {
+    ghost.remove(); field.classList.remove("hide"); x.classList.remove("hide");
+    if (!opening) { fab.classList.remove("away"); sheet.getAnimations().forEach((an) => an.cancel()); sheet.style.opacity = ""; }
+    r();
+  }, dur));
+}
 for (const back of document.querySelectorAll(".back")) {
   back.addEventListener("click", (e) => {
-    if (e.target.closest("[data-close]")) return close(back.id);
+    if (e.target.closest("[data-close]") || e.target.closest("#searchX")) return close(back.id);
     if (e.target === back && back.id !== "searchBack") close(back.id);   // search only closes by swiping down
   });
   dragToClose(back);
@@ -508,7 +608,7 @@ function dragToClose(back) {
     sheet.classList.remove("dragging"); sheet.classList.add("settle");
     if (dy > Math.min(140, sheet.offsetHeight * 0.25) || (dy > 60 && speed > 0.6)) {
       sheet.style.transform = "translateY(100%)";
-      setTimeout(() => { close(back.id); sheet.classList.remove("settle"); sheet.style.transform = ""; }, REDUCE.matches ? 0 : 200);
+      setTimeout(() => { sheet.classList.remove("settle"); close(back.id, true); }, REDUCE.matches ? 0 : 200);
     } else {
       sheet.style.transform = "";
     }
@@ -960,6 +1060,19 @@ setInterval(() => syncLyrics(false), 250);
 
 // ---------------- up next sheet
 $("nextBtn").onclick = () => { renderQueue(); open("queueBack"); };
+// update 24: the party icon (emoji on a color, or a photo)
+function paintPartyIcon(el, ic) {
+  if (!el) return;
+  const key = JSON.stringify(ic || null);
+  if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  el.classList.toggle("hidden", !ic);
+  if (!ic) { el.innerHTML = ""; return; }
+  if (ic.url) { el.style.background = "none"; el.innerHTML = `<img src="${esc(ic.url)}" alt="">`; return; }
+  const c = ic.color || "#f472b6";
+  el.style.background = `linear-gradient(135deg, ${c}, ${c}99)`;
+  el.textContent = ic.emoji || "🎉";
+}
 // update 23b: swipe one of your own songs left to remove it, with a few seconds to Undo
 const rmSoon = new Map();                       // song id -> timer
 const upList = (s = state) => (s ? s.upcoming.filter((u) => !rmSoon.has(u.id)) : []);
@@ -1072,6 +1185,7 @@ function render(s) {
     $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`;
   }
 
+  paintPartyIcon($("pIcon"), s.icon);
   const n = upList(s)[0];
   $("nextTxt").innerHTML = n ? `${esc(n.title)} · <span style="font-weight:400" class="dim">${n.mine ? t("you") : esc(n.added_by)}</span>`
     : t(np && np.autoplay ? "autoplay.on" : "nothing");
