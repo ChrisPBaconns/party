@@ -151,6 +151,39 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 .ghostbar span { opacity: .6; }
 /* every sheet slides up smoothly, and back down when it closes */
 .sheet { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); }
+
+/* update 25: the goodbye film */
+#bye { position: fixed; inset: 0; z-index: 200; background: #07040c; color: #fff; overflow: hidden; opacity: 0; transition: opacity .5s; }
+#bye.on { opacity: 1; }
+#bye .lt { position: absolute; inset: 0; transition: opacity 1.6s ease; }
+#bye .lt i { position: absolute; width: 75vw; height: 150vw; max-width: 420px; max-height: 840px; top: -12%; filter: blur(48px); opacity: .55; border-radius: 50%; transform-origin: 50% 0; animation: byeSway 6s ease-in-out infinite alternate; }
+#bye .lt i:nth-child(1) { left: -15%; background: #ec4899; transform: rotate(18deg); }
+#bye .lt i:nth-child(2) { left: 18%; background: #8b5cf6; transform: rotate(-6deg); animation-delay: -2s; }
+#bye .lt i:nth-child(3) { right: -20%; background: #fb923c; transform: rotate(-20deg); animation-delay: -4s; }
+@keyframes byeSway { to { margin-left: 4vw; } }
+#bye .dots { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 18px; right: 18px; display: flex; gap: 5px; z-index: 2; }
+#bye .dots i { flex: 1; height: 3px; border-radius: 2px; background: #ffffff40; overflow: hidden; }
+#bye .dots i b { display: block; height: 100%; width: 0; background: #fff; }
+#bye .sc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 60px 30px max(40px, env(safe-area-inset-bottom)); gap: 14px; opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s; pointer-events: none; }
+#bye .sc.on { opacity: 1; transform: none; pointer-events: auto; }
+#bye .sc.end { justify-content: flex-end; padding-bottom: max(46px, calc(env(safe-area-inset-bottom) + 20px)); }
+#bye .ic { width: 96px; height: 96px; border-radius: 27px; display: grid; place-items: center; font-size: 54px; background: linear-gradient(135deg, #ec4899, #be185d); box-shadow: 0 10px 40px #ec489966; overflow: hidden; }
+#bye .ic img { width: 100%; height: 100%; object-fit: cover; }
+#bye .ic.sm { width: 52px; height: 52px; border-radius: 15px; font-size: 28px; }
+#bye .pn { font-size: 16px; font-weight: 600; opacity: .75; }
+#bye .big { font-size: 44px; font-weight: 900; letter-spacing: -.5px; line-height: 1.05; }
+#bye .q { font-size: 27px; font-weight: 800; line-height: 1.25; max-width: 340px; }
+#bye .stat { font-size: 72px; font-weight: 900; line-height: 1; }
+#bye .stl { font-size: 18px; opacity: .75; margin-top: -4px; }
+#bye .art { width: min(62vw, 240px); aspect-ratio: 1; border-radius: 14px; object-fit: cover; box-shadow: 0 20px 60px #0009; background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+#bye .gl { width: 100%; max-width: 380px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 22px; padding: 14px 16px; text-align: left; }
+#bye .sts { display: flex; justify-content: space-around; text-align: center; }
+#bye .sts b { display: block; font-size: 28px; font-weight: 900; } #bye .sts span { font-size: 12px; opacity: .7; }
+#bye .li { display: flex; align-items: center; gap: 10px; font-size: 15px; margin-top: 10px; }
+#bye .li img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex: none; }
+#bye .go { width: 100%; max-width: 380px; border: 0; border-radius: 999px; background: #fff; color: #111; font-family: inherit; font-weight: 800; font-size: 19px; line-height: 1; padding: 17px 0; margin-top: 8px; cursor: pointer; }
+#bye .tap { position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 13px; opacity: .5; z-index: 2; }
 /* update 24b: sheets close by sliding down (no Close buttons), and only move up and down */
 .sheet .btn[data-close] { display: none; }
 .sheet { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
@@ -1254,7 +1287,7 @@ function turnedAway() { forgetGuest(); show("nope"); toApp({ type: "nope" }); }
 function handleErr(e) {
   if (e.code === "not_allowed") return turnedAway();
   if (e.code === "waiting_for_host") return refresh();
-  if (e.code === "unknown_guest") { forgetGuest(); if (APP) return appJoin(); show(code ? "join" : "nocode"); }
+  if (e.code === "unknown_guest") { const gid = guest && guest.id; forgetGuest(); return byeOr(gid, () => { if (APP) appJoin(); else show(code ? "join" : "nocode"); }); }
   toast(friendly(e), true);
 }
 async function refresh() {
@@ -1268,7 +1301,7 @@ async function refresh() {
   }
   catch (e) {
     if (e.code === "not_allowed") turnedAway();
-    else if (e.code === "unknown_guest") { forgetGuest(); if (APP) appJoin(); else show(code ? "join" : "nocode"); }
+    else if (e.code === "unknown_guest") { const gid = guest && guest.id; forgetGuest(); byeOr(gid, () => { if (APP) appJoin(); else show(code ? "join" : "nocode"); }); }
   }
 }
 function start() { show("party"); paintMe(); refresh(); }
@@ -1306,6 +1339,83 @@ async function appParty() {
   if (!APP || !guest) return;
   try { const p = await rpc("guest_party", { p_guest: guest.id }); if (p) { $("appName").textContent = p.name || ""; toApp({ type: "party", info: p }); } } catch {}
 }
+// ---------------- update 25: the goodbye film ("That's a wrap!"), when the party ends
+let byeShown = false;
+async function byeOr(gid, fallback) {
+  if (byeShown) return;
+  let d = null;
+  try { if (APP && $("appLeave")?.classList.contains("end")) d = await rpc("my_goodbye", {}); } catch {}
+  try { if (!d && gid) d = await rpc("goodbye", { p_guest: gid }); } catch {}
+  if (d) playBye(d);
+  else if (APP && $("appLeave")?.classList.contains("end")) toApp({ type: "goodbyeDone" });   // the host never rejoins as a guest
+  else fallback();
+}
+function playBye(d) {
+  byeShown = true;
+  document.querySelectorAll(".back:not(.hidden)").forEach((b) => b.classList.add("hidden"));
+  const host = d.host === true, name = d.name || t("party");
+  const icon = (cls = "") => {
+    const ic = d.icon || {};
+    if (ic.url) return `<div class="ic ${cls}"><img alt="" src="${esc(ic.url)}"></div>`;
+    return `<div class="ic ${cls}" style="${ic.color ? `background:${esc(ic.color)}` : ""}">${esc(ic.emoji || "🎉")}</div>`;
+  };
+  const top = d.top || null;
+  const art = (u) => u ? `<img class="art" alt="" src="${esc(u)}">` : `<div class="art"></div>`;
+  const hrs = (m) => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  const scenes = [
+    `${icon()}<div class="pn">${esc(name)}</div><div class="big">${esc(t("bye.wrap"))}</div>`,
+    host ? `<div class="q">${esc(t("bye.hostthanks"))}</div>`
+         : `<div class="q">“${esc(t("bye.thanks"))}”</div>${d.host_name || d.host ? `<div class="pn">${esc(typeof d.host === "string" ? d.host : "")}</div>` : ""}`,
+    host ? `<div><div class="stat" data-n="${+d.guests || 0}">0</div><div class="stl">${esc(t("bye.guests"))}</div></div><div style="height:16px"></div><div><div class="stat" data-n="${+d.played || 0}">0</div><div class="stl">${esc(t("bye.played"))}</div></div>`
+         : `<div><div class="stat" data-n="${+d.songs || 0}">0</div><div class="stl">${esc(t("bye.added"))}</div></div><div style="height:16px"></div><div><div class="stat" data-n="${+d.hypes || 0}">0</div><div class="stl">${esc(t("bye.hypes"))}</div></div>`,
+    top ? `<div class="pn">${esc(t(host ? "bye.fav" : d.top_mine ? "bye.top" : "bye.topparty"))}</div>${art(top.image)}<div style="font-size:24px;font-weight:800">${esc(top.title || "")}</div>
+           <div class="pn" style="margin-top:-8px">${esc([top.artist, top.hype ? t("bye.hyped", { n: top.hype }) : ""].filter(Boolean).join(" · "))}</div>` : null,
+    `<div class="q" style="font-size:25px">${esc(t(APP ? "bye.saved" : "bye.savedweb"))}</div>`,
+  ].filter(Boolean);
+  const stats = host
+    ? [[d.guests, t("bye.guests")], [d.played, t("bye.played")], [d.hypes, t("bye.hypesall")]]
+    : [[d.songs, t("bye.added").split(" ")[0]], [d.hypes, t("bye.hypesall")], [hrs(+d.minutes || 0), t("bye.music")]];
+  const sub = host ? t("bye.forhost", { p: name }) : (typeof d.host === "string" && d.host ? t("bye.from", { p: name, x: d.host }) : t("bye.fromnone", { p: name }));
+  scenes.push(`${icon("sm")}<div style="font-size:30px;font-weight:900">${esc(t(host ? "bye.over" : "bye.night"))}</div><div class="pn" style="margin-top:-8px">${esc(sub)}</div>
+    <div class="gl"><div class="sts">${stats.map(([n, l]) => `<div><b>${esc(String(n ?? 0))}</b><span>${esc(l)}</span></div>`).join("")}</div>
+      ${top ? `<div class="li">${top.image ? `<img alt="" src="${esc(top.image)}">` : ""}<span>${esc(t(host ? "bye.favline" : "bye.topline", { x: top.title || "" }))}</span></div>` : ""}</div>
+    ${host && d.reopen ? `<div class="pn" style="font-size:14px">${esc(t("bye.reopen"))}</div>` : !host && APP ? `<div class="pn" style="font-size:14px">${esc(t("bye.saved"))}</div>` : ""}
+    <button type="button" class="go" id="byeGo">${esc(t("bye.btn"))}</button>`);
+  const box = $("bye"), wrap = $("byeScenes"), dots = box.querySelector(".dots"), lights = box.querySelector(".lt");
+  wrap.innerHTML = scenes.map((h, i) => `<div class="sc${i === scenes.length - 1 ? " end" : ""}">${h}</div>`).join("");
+  dots.innerHTML = scenes.map(() => "<i><b></b></i>").join("");
+  box.classList.remove("hidden"); requestAnimationFrame(() => box.classList.add("on"));
+  const els = [...wrap.children], bars = [...dots.querySelectorAll("b")], STEP = 1500;
+  let i = -1, timer = null;
+  const countUp = (sc) => sc.querySelectorAll("[data-n]").forEach((el) => {
+    const n = +el.dataset.n, t0 = performance.now();
+    const f = (now) => { const k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+  const go = (n) => {
+    if (n === i || n >= els.length) return;
+    clearTimeout(timer);
+    els.forEach((el, k) => el.classList.toggle("on", k === n));
+    bars.forEach((b, k) => { b.style.transition = "none"; b.style.width = k < n ? "100%" : "0";
+      if (k === n) { b.offsetWidth; b.style.transition = n === els.length - 1 ? "none" : `width ${STEP}ms linear`; b.style.width = "100%"; } });
+    lights.style.opacity = String(Math.max(.25, 1 - n * .16));
+    countUp(els[n]);
+    i = n;
+    $("byeTap").classList.toggle("hidden", n === els.length - 1);
+    if (n < els.length - 1) timer = setTimeout(() => go(n + 1), STEP);
+  };
+  box.onclick = (e) => { if (!e.target.closest("#byeGo") && i < els.length - 1) go(els.length - 1); };
+  $("byeGo").onclick = () => {
+    box.classList.remove("on");
+    setTimeout(() => {
+      if (APP) toApp({ type: host ? "goodbyeDone" : "cancel" });
+      else location.href = location.pathname;
+    }, 350);
+  };
+  if (REDUCE.matches) go(els.length - 1); else go(0);
+  pushBye = null;
+}
+let pushBye = null;
 // update 23: the host's Leave button reads "End party" (the app asks before ending it)
 function appHost(on) {
   const b = $("appLeave"); if (!b) return;
@@ -1389,5 +1499,12 @@ document.querySelectorAll("[data-hgo]").forEach((b) => (b.onclick = () => {
 setInterval(refresh, 3000);
 setInterval(paintTime, 1000);
 </script>
+<!-- update 25: the goodbye film -->
+<div id="bye" class="hidden" role="dialog" aria-modal="true" aria-live="polite">
+  <div class="lt" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="dots" aria-hidden="true"></div>
+  <div id="byeScenes"></div>
+  <div class="tap" id="byeTap" data-i18n="bye.tap">Tap to skip</div>
+</div>
 </body>
 </html>

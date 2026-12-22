@@ -227,6 +227,15 @@ const I18N = {
     "leave": "Not you? Join as someone else",
     "app.leave": "Leave",
     "app.end": "End party",
+    // update 25: the goodbye film
+    "bye.wrap": "That's a wrap!", "bye.thanks": "Thanks for coming! Hope you had fun.", "bye.hostthanks": "Thanks for hosting! What a party.",
+    "bye.added": "songs you added", "bye.hypes": "hypes you gave", "bye.guests": "guests", "bye.played": "songs played", "bye.hypesall": "hypes",
+    "bye.top": "Your top song", "bye.topparty": "Top song of the night", "bye.fav": "Crowd favorite", "bye.hyped": "{n} people hyped it",
+    "bye.saved": "Tonight's songs are saved in Library › History", "bye.savedweb": "Thanks for being part of tonight.",
+    "bye.night": "What a night!", "bye.over": "Your party is over", "bye.from": "{p} · Thanks for coming, from {x}", "bye.fromnone": "{p} · Thanks for coming",
+    "bye.forhost": "{p} · thanks for hosting!", "bye.music": "of music", "bye.topline": "Top song: {x}", "bye.favline": "Crowd favorite: {x}",
+    "bye.reopen": "Changed your mind? Tap Host a party on Home to reopen it within 30 minutes.", "bye.btn": "See you next time 👋", "bye.tap": "Tap to skip",
+
     "rm.btn": "Remove",
     "icon.photo": "Use a photo",
     "icon.clear": "No icon",
@@ -788,6 +797,15 @@ const I18N = {
     "leave": "¿No eres tú? Entra como otra persona",
     "app.leave": "Salir",
     "app.end": "Terminar fiesta",
+    // update 25
+    "bye.wrap": "¡Y eso fue todo!", "bye.thanks": "¡Gracias por venir! Ojalá te hayas divertido.", "bye.hostthanks": "¡Gracias por ser anfitrión! Qué fiesta.",
+    "bye.added": "canciones que agregaste", "bye.hypes": "hypes que diste", "bye.guests": "invitados", "bye.played": "canciones sonaron", "bye.hypesall": "hypes",
+    "bye.top": "Tu canción top", "bye.topparty": "La canción de la noche", "bye.fav": "La favorita del público", "bye.hyped": "{n} personas le dieron hype",
+    "bye.saved": "Las canciones de hoy están en Biblioteca › Historial", "bye.savedweb": "Gracias por ser parte de esta noche.",
+    "bye.night": "¡Qué noche!", "bye.over": "Tu fiesta terminó", "bye.from": "{p} · Gracias por venir, de parte de {x}", "bye.fromnone": "{p} · Gracias por venir",
+    "bye.forhost": "{p} · ¡gracias por ser anfitrión!", "bye.music": "de música", "bye.topline": "Canción top: {x}", "bye.favline": "Favorita del público: {x}",
+    "bye.reopen": "¿Cambiaste de opinión? Toca Organizar una fiesta en Inicio para reabrirla en los próximos 30 minutos.", "bye.btn": "¡Nos vemos pronto! 👋", "bye.tap": "Toca para saltar",
+
     "rm.btn": "Quitar",
     "icon.photo": "Usar una foto",
     "icon.clear": "Sin ícono",
