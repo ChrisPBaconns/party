@@ -128,6 +128,18 @@ body.app #party .brand, body.app #meChip { display: none; }
 body.app #party .pname { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; margin-right: 10px; }
 body.app #party .appleave { display: flex; padding: 4px 14px 4px 12px; color: #fff; }
 body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
+/* update 23b: swipe to remove your own song */
+.swrow { position: relative; border-radius: 14px; overflow: hidden; }
+.swrow .sw { position: relative; z-index: 1; transition: transform .22s ease; background: linear-gradient(#ffffff14, #ffffff14), var(--sheet); touch-action: pan-y; }
+.swrow .rmb { position: absolute; inset: 0 0 0 auto; width: 100%; display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 18px; border: 0; background: #ef4444; color: #fff; font: 700 15px Inter, system-ui, sans-serif; }
+.swrow.armed .rmb { background: #dc2626; }
+.undobar { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 40px); opacity: 0; pointer-events: none; white-space: nowrap; z-index: 90;
+  display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 999px; color: #fff;
+  background: rgba(30, 22, 40, .92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 30px rgba(0,0,0,.35); font: 600 15px Inter, system-ui, sans-serif; transition: transform .25s ease, opacity .25s ease; }
+.undobar.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.undobar button { border: 0; border-radius: 999px; padding: 8px 14px; background: #fff; color: #111; font: 700 14px Inter, system-ui, sans-serif; }
 body.app #party .appgrab { display: flex; justify-content: center; align-items: center; border: none; background: none; height: 22px; margin: -12px 0 -14px; flex: none; padding: 0; }
 body.app #party .appgrab i { width: 40px; height: 5px; border-radius: 9px; background: #ffffff73; }
 body.app #party .next { border-radius: 999px; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
@@ -948,16 +960,60 @@ setInterval(() => syncLyrics(false), 250);
 
 // ---------------- up next sheet
 $("nextBtn").onclick = () => { renderQueue(); open("queueBack"); };
+// update 23b: swipe one of your own songs left to remove it, with a few seconds to Undo
+const rmSoon = new Map();                       // song id -> timer
+const upList = (s = state) => (s ? s.upcoming.filter((u) => !rmSoon.has(u.id)) : []);
+function removeSoon(id) {
+  if (rmSoon.has(id)) return;
+  rmSoon.set(id, setTimeout(async () => {
+    try { await rpc("remove_song", { p_code: code, p_guest: guest.id, p_item: id }); } catch (e) { handleErr(e); }
+    rmSoon.delete(id); hideUndo(); refresh();
+  }, 4000));
+  showUndo(id); render(state); renderQueue();
+}
+function showUndo(id) {
+  let bar = $("undoBar");
+  if (!bar) {
+    bar = document.createElement("div"); bar.id = "undoBar"; bar.className = "undobar"; bar.setAttribute("role", "status");
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML = `<span>${esc(t("rm.done"))}</span><button type="button">${esc(t("rm.undo"))}</button>`;
+  bar.querySelector("button").onclick = () => { clearTimeout(rmSoon.get(id)); rmSoon.delete(id); hideUndo(); render(state); renderQueue(); pushApp(); };
+  bar.classList.add("on");
+}
+function hideUndo() { const b = $("undoBar"); if (b) b.classList.remove("on"); }
+function swipeable(row) {
+  const inner = row.querySelector(".sw"); let x0 = null, y0 = 0, dx = 0, sideways = null;
+  row.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sideways = null; inner.style.transition = "none"; }, { passive: true });
+  row.addEventListener("touchmove", (e) => {
+    if (x0 === null) return;
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (sideways === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) sideways = Math.abs(mx) > Math.abs(my);
+    if (!sideways) return;
+    dx = Math.min(0, mx); inner.style.transform = `translateX(${dx}px)`;
+    row.classList.toggle("armed", dx < -110);
+  }, { passive: true });
+  row.addEventListener("touchend", () => {
+    if (x0 === null) return; x0 = null; inner.style.transition = "";
+    if (dx < -110) { inner.style.transform = "translateX(-110%)"; setTimeout(() => removeSoon(+row.dataset.id), 180); }
+    else if (dx < -50) inner.style.transform = "translateX(-92px)";          // leave the Remove button showing
+    else inner.style.transform = "";
+  });
+  row.querySelector(".rmb").onclick = () => removeSoon(+row.dataset.id);
+}
 function renderQueue() {
   if (!state) return;
-  const up = state.upcoming, mins = Math.round(up.length * 3.7);
+  const up = upList(), mins = Math.round(up.length * 3.7);
   $("qMeta").textContent = up.length ? t("queue.meta", { n: up.length, m: mins }) : "";
-  $("queueList").innerHTML = up.length ? up.map((u, i) => `<div class="item ${u.mine ? "mine" : ""}">
-      <span class="pos">${i + 1}</span>${img(u.image, "art")}
+  const row = (u, i) => `<span class="pos">${i + 1}</span>${img(u.image, "art")}
       <div class="t"><div class="a">${esc(u.title)}</div><div class="b">${esc(u.artist || "")} · ${u.mine ? t("you") : esc(u.added_by)}</div></div>
       <button class="vote ${u.voted ? "on" : ""}" data-id="${u.id}" ${u.mine ? "disabled" : ""} aria-pressed="${u.voted}"
-        aria-label="${t(u.mine ? "vote.mine" : u.voted ? "vote.remove" : "vote.add")}, ${t("votes", { n: u.votes })}">▲<span>${u.votes}</span></button></div>`).join("")
+        aria-label="${t(u.mine ? "vote.mine" : u.voted ? "vote.remove" : "vote.add")}, ${t("votes", { n: u.votes })}">▲<span>${u.votes}</span></button>`;
+  $("queueList").innerHTML = up.length ? up.map((u, i) => u.mine
+      ? `<div class="swrow" data-id="${u.id}"><button type="button" class="rmb">${esc(t("rm.btn"))}</button><div class="item mine sw">${row(u, i)}</div></div>`
+      : `<div class="item">${row(u, i)}</div>`).join("")
     : `<p class="dim">${t("queue.empty")}</p>`;
+  $("queueList").querySelectorAll(".swrow").forEach(swipeable);
   $("queueList").querySelectorAll(".vote").forEach((b) => b.onclick = async () => {
     try { await rpc("vote", { p_code: code, p_guest: guest.id, p_item: +b.dataset.id }); await refresh(); renderQueue(); } catch (e) { handleErr(e); }
   });
@@ -1016,11 +1072,11 @@ function render(s) {
     $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`;
   }
 
-  const n = s.upcoming[0];
+  const n = upList(s)[0];
   $("nextTxt").innerHTML = n ? `${esc(n.title)} · <span style="font-weight:400" class="dim">${n.mine ? t("you") : esc(n.added_by)}</span>`
     : t(np && np.autoplay ? "autoplay.on" : "nothing");
   setImg($("nextArt"), n && n.image);
-  $("nextMore").textContent = s.upcoming.length > 1 ? `+${s.upcoming.length - 1}` : "";
+  $("nextMore").textContent = upList(s).length > 1 ? `+${upList(s).length - 1}` : "";
   if (!$("queueBack").classList.contains("hidden")) renderQueue();
 
   if (s.notice_at && s.notice_at !== lastNoticeAt) { if (lastNoticeAt !== null) toast(tMsg(s.notice)); lastNoticeAt = s.notice_at; }

@@ -185,7 +185,12 @@
     .prow.head + .prow { border-top: none; }
   }
 </style>
-<style>html.appauth #hsSignOut { display: none !important; }</style>
+<style>
+html.appauth #hsSignOut, html.appauth main > .top .langsw { display: none !important; }
+/* update 23b: one section inside the app's Host screen */
+html.appsec #nav, html.appsec .mtop, html.appsec #scrim, html.appsec #mini, html.appsec .ptitle { display: none !important; }
+html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
+</style>
 </head>
 <body>
 <main id="loginMain">
@@ -622,6 +627,9 @@ let pw = sessionStorage.getItem("party_host_pw") || "";
 // update 23: inside the iPhone app (Host tab)
 const APPH = !!window.__appAuth;
 const toApp = (m) => { try { window.webkit.messageHandlers.app.postMessage(m); } catch {} };
+// update 23b: the app's Host screen opens one section at a time (?section=guests), without this page's own menu
+const APPSEC = APPH ? new URLSearchParams(location.search).get("section") : null;
+if (APPSEC) document.documentElement.classList.add("appsec");
 let acct = sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
 const hostOn = () => !!(pw || acct);
 let lastCode = null;
@@ -659,7 +667,8 @@ async function act(action, item = null, value = null) {
 
 // ---------- update 16: pages and menu
 const PAGES = ["home", "invite", "guests", "speakers", "tv", "settings", "server", "end"];
-let page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : (localStorage.getItem("party_host_page") || "home");
+let page = APPSEC && PAGES.includes(APPSEC) ? APPSEC
+  : PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : (localStorage.getItem("party_host_page") || "home");
 if (!PAGES.includes(page)) page = "home";
 function setNav(open) {
   const phone = matchMedia("(max-width: 820px)").matches;
@@ -673,7 +682,7 @@ function go(p, push = true) {
   page = p;
   document.querySelectorAll(".page").forEach((el) => el.classList.toggle("off", el.dataset.page !== p));
   document.querySelectorAll("#nav .nav").forEach((b) => { if (b.dataset.go === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  try { localStorage.setItem("party_host_page", p); } catch {}
+  if (!APPSEC) { try { localStorage.setItem("party_host_page", p); } catch {} }
   if (push && location.hash !== "#" + p) history.pushState({ p }, "", "#" + p);
   setNav(false);
   if (lastState) renderMini(lastState);
