@@ -126,6 +126,8 @@
   #hostCode { height: 52px; font-size: 18px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
   @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
   @media (min-width: 821px) { .sheetback { align-items: center; } .sheetback .sheet { border-radius: 24px; } }
+  .shareinv { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; }
+  .qrbig svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto 10px; }
   .spk h2 { margin: 0 0 4px; }
   .spk .spsub { color: var(--dim); font-size: 14px; margin: 0 0 12px; }
   .spk .spbig { width: 100%; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 800; }
@@ -166,7 +168,7 @@
   .rq { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
   .rq:first-of-type { border-top: none; }
   .rq > div { flex: 1; min-width: 0; } .rq b { font-size: 14px; } .rq .muted { font-size: 12px; }
-  .codeb { letter-spacing: .1em; font-weight: 800; flex: 1; } .codeb.used { color: var(--faint); text-decoration: line-through; }
+  .codeb { white-space: nowrap; letter-spacing: .1em; font-weight: 800; flex: 1; } .codeb.used { color: var(--faint); text-decoration: line-through; }
   .modal .sheet { gap: 14px; }
   .lim { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .lim input[type=number] { width: 70px; min-height: 40px; }
@@ -274,6 +276,7 @@
               <div class="cbar"><div id="codeBar"></div></div>
               <p class="muted" id="codeLeft" style="margin:2px 0 10px;font-size:13px"></p>
               <span id="code" class="hidden"></span>
+              <button type="button" class="shareinv" data-shareinv="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span data-i18n="h.shareinv">Share invite link</span></button>
               <div class="grid2">
                 <button class="ghost" id="newCode" data-i18n="h.newcode2">Change code now</button>
                 <button class="ghost" id="openClose"></button>
@@ -301,6 +304,7 @@
         <div class="card">
           <p class="muted" style="margin-top:0" data-i18n="h.howjoin.text">The QR code changes every 10 minutes, so an old photo or link stops working. People who already joined stay in. Guests can invite friends from their Share button, and you'll see who invited whom.</p>
           <p class="muted" id="link" style="word-break:break-all;font-size:13px"></p>
+          <button type="button" class="shareinv" data-shareinv="1" style="margin-bottom:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span data-i18n="h.shareinv">Share invite link</span></button>
           <div class="grid2">
             <button class="ghost" id="newCode2" data-i18n="h.newcode2">Change code now</button>
             <button class="ghost" id="openClose2"></button>
@@ -571,6 +575,16 @@
     <p style="font-size:12px;text-align:center" id="codeNote" data-i18n="hs.code.note">Next you'll sign in, so the party is saved to your account.</p>
   </div>
 </div>
+<div id="qrBack" class="sheetback modal hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qrH">
+    <div class="grip"></div>
+    <h2 id="qrH" data-i18n="srv.invite.title">Host invite</h2>
+    <p data-i18n="srv.invite.text">They scan this (or open the link), sign in, and their party is ready. Works once.</p>
+    <div class="qrbig" id="qrBig"></div>
+    <p class="muted" id="qrLink" style="word-break:break-all;font-size:13px;text-align:center"></p>
+    <button type="button" id="qrShare" class="shareinv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span data-i18n="h.shareinv">Share invite link</span></button>
+  </div>
+</div>
 <div id="aiBack" class="sheetback modal hidden">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aiH">
     <div class="grip"></div>
@@ -593,7 +607,7 @@
 </div>
 <script src="config.js"></script>
 <script src="auth.js?v=19"></script>
-<script src="i18n.js?v=20"></script>
+<script src="i18n.js?v=21"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1083,11 +1097,25 @@ $("hsEmail").onsubmit = async (e) => {
   catch (err) { toast(err.message || t("err.other"), true); }
 };
 $("hsSignOut").onclick = async (e) => { e.preventDefault(); clearInterval(mePoll); await window.partyAuth.signOut(); checkAcct(); };
+// update 21: arriving from the start page (one link for everyone)
+(() => {
+  const q = new URLSearchParams(location.search);
+  const hc = (q.get("hc") || "").toUpperCase();
+  if (/^HOST-[A-Z0-9]{4}$/.test(hc)) sessionStorage.setItem("party_host_code", hc);
+  const how = q.get("signin");
+  if (q.get("pw") === "1") { $("login").classList.remove("hidden"); setTimeout(() => $("pw").focus(), 50); }
+  if (q.has("hc") || q.has("signin") || q.has("pw")) history.replaceState(null, "", location.pathname);
+  if (how && window.partyAuthReady) window.partyAuthReady.then(() => {
+    if (window.partyAuth.signedIn()) return;
+    if (how === "email") { $("hsEmail").classList.remove("hidden"); $("hsEmailIn").focus(); }
+    else if (how === "google" || how === "apple") window.partyAuth.signIn(how);
+  });
+})();
 $("hsPwLink").onclick = () => { $("login").classList.toggle("hidden"); if (!$("login").classList.contains("hidden")) $("pw").focus(); };
 function openSheet(id) { $(id).classList.remove("hidden"); }
 function closeSheet(id) { $(id).classList.add("hidden"); }
-["codeBack", "aiBack"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target.id === id) closeSheet(id); }));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet("codeBack"); closeSheet("aiBack"); } });
+["codeBack", "aiBack", "qrBack"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target.id === id) closeSheet(id); }));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet("codeBack"); closeSheet("aiBack"); closeSheet("qrBack"); } });
 $("hsCodeLink").onclick = () => { openSheet("codeBack"); setTimeout(() => $("hostCode").focus(), 50); };
 $("hostCode").addEventListener("input", () => {
   let v = $("hostCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -1263,18 +1291,25 @@ function bindSpk() {
 document.addEventListener("langchange", paintSpk);
 window.addEventListener("pagehide", () => { if (SPK.p) { try { SPK.p.disconnect("shutdown"); } catch {} } });
 
-// update 20: share the guest link from the menu (your phone's share sheet, or copy on a computer)
-$("navShare").onclick = async () => {
+// update 20: share links (your phone's share sheet, or copy on a computer)
+function hostInviteLink(code) {
+  const base = location.href.replace(/host\.html.*$/, "").replace(/[?#].*$/, "");
+  return `${base}?host=${encodeURIComponent(code)}`;
+}
+async function shareLink(url, text) {
+  const data = { title: (lastState && lastState.party_name) || "Party", text, url };
+  try { if (navigator.share) { await navigator.share(data); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast(t("h.share.copied")); }
+  catch { prompt(t("h.shareinv"), url); }
+}
+function shareInvite() {
   if (!lastState || !lastState.code) return;
   if (!lastState.open) { toast(t("invite.closed"), true); return; }
-  const url = guestLink(lastState.code);
-  const data = { title: lastState.party_name || "Party", text: t("invite.text"), url };
-  try {
-    if (navigator.share) { await navigator.share(data); return; }
-  } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(url); toast(t("h.share.copied")); }
-  catch { prompt(t("h.nav.share"), url); }
-};
+  shareLink(guestLink(lastState.code), t("invite.text"));
+}
+$("navShare").onclick = shareInvite;
+document.querySelectorAll("[data-shareinv]").forEach((b) => (b.onclick = shareInvite));
 
 function renderAi(s) {
   const a = s.ai || {}, card = $("aiCard");
@@ -1363,7 +1398,7 @@ function paintServer() {
   $("srvReq").innerHTML = R.join("") || `<p class="muted" style="margin:8px 0 0">${esc(t("srv.noreq"))}</p>`;
   $("srvCodes").innerHTML = (srv.codes || []).map((c) => c.used_name
     ? `<div class="rq"><span class="codeb used">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(t("srv.usedby", { name: c.used_name, date: new Date(c.used_at * 1000).toLocaleDateString(LANG === "es" ? "es" : "en", { month: "short", day: "numeric" }) }))}</span></div>`
-    : `<div class="rq"><span class="codeb">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(c.ai ? t("srv.code.withai") : t("srv.notused"))}</span><button type="button" class="smallbtn ghost" data-copy="${esc(c.code)}">${esc(t("srv.copy"))}</button><button type="button" class="smallbtn ghost" data-delcode="${esc(c.code)}">${esc(t("srv.delete"))}</button></div>`).join("")
+    : `<div class="rq"><span class="codeb">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(c.ai ? t("srv.code.withai") : t("srv.notused"))}</span><button type="button" class="smallbtn ghost" data-qrcode="${esc(c.code)}">${esc(t("srv.qr"))}</button><button type="button" class="smallbtn ghost" data-sharecode="${esc(c.code)}">${esc(t("share"))}</button><button type="button" class="smallbtn ghost" data-delcode="${esc(c.code)}">${esc(t("srv.delete"))}</button></div>`).join("")
     || `<p class="muted" style="margin:8px 0 0">${esc(t("srv.nocodes"))}</p>`;
   if (document.activeElement !== $("maxLive")) $("maxLive").value = (srv.limits || {}).max_live || 8;
   const byId = (id) => (srv.ai_requests || []).find((r) => r.user_id === id) || P.find((p) => p.user_id === id) || {};
@@ -1376,6 +1411,15 @@ function paintServer() {
   document.querySelectorAll("[data-remove]").forEach((b) => b.onclick = () => { if (confirm(t("srv.remove.confirm"))) srvCall("remove_host", b.dataset.remove); });
   document.querySelectorAll("[data-delcode]").forEach((b) => b.onclick = () => srvCall("delete_code", b.dataset.delcode));
   document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast(t("srv.copied")); } catch { toast(b.dataset.copy); } });
+  document.querySelectorAll("[data-sharecode]").forEach((b) => b.onclick = () => shareLink(hostInviteLink(b.dataset.sharecode), t("srv.invite.share")));
+  document.querySelectorAll("[data-qrcode]").forEach((b) => b.onclick = () => {
+    const link = hostInviteLink(b.dataset.qrcode);
+    const qr = qrcode(0, "M"); qr.addData(link); qr.make();
+    $("qrBig").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 });
+    $("qrLink").textContent = link;
+    $("qrShare").onclick = () => shareLink(link, t("srv.invite.share"));
+    openSheet("qrBack");
+  });
 }
 function openAi(mode, target, info) {
   aiMode = mode; aiTarget = target;

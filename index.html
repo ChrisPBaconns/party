@@ -15,6 +15,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="player.css?v=12">
 <style>
+/* update 21: one link for everyone (start page, Host a party sheet, host invites) */
+.startform { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.startcode { width: 100%; box-sizing: border-box; height: 58px; border-radius: 14px; border: 2px solid #ffffff60; background: #ffffff1a; color: #fff;
+  text-align: center; font: 800 28px "Space Grotesk", Inter, sans-serif; letter-spacing: 0.35em; text-transform: uppercase; padding-left: 0.35em; }
+.startcode::placeholder { color: #ffffff55; }
+.startcode:focus { outline: none; border-color: #fff; }
+.join .small { font-size: 13px; }
+.mainhost { color: #ffffffa0; font-size: 13px; text-decoration: underline; margin-top: 6px; }
+.invtag { background: #ffffff26; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+.hsheetback { position: fixed; inset: 0; z-index: 60; background: #0008; display: flex; align-items: flex-end; justify-content: center; }
+.hsheetback.hidden { display: none; }
+.hsheet { width: 100%; max-width: 480px; box-sizing: border-box; background: #fff; color: #16161a; border-radius: 24px 24px 0 0; padding: 14px 18px calc(22px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px; animation: hsup 0.25s ease-out; }
+@keyframes hsup { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hsheet { animation: none; } }
+.hsheet .grip { width: 40px; height: 5px; border-radius: 9px; background: #d4d4d8; margin: 0 auto 4px; }
+.hsheet h2 { margin: 0; font-size: 20px; }
+.hsheet .hs-sub { margin: -4px 0 0; color: #55555f; font-size: 14px; }
+.hsheet input { height: 50px; border-radius: 12px; border: 2px solid #d4d4d8; padding: 0 14px; font: 800 18px "Space Grotesk", Inter, sans-serif; letter-spacing: 0.08em; color: #16161a; background: #fff; }
+.hsheet input:focus { outline: none; border-color: #16161a; }
+.hsheet .sbtn.w { border: 2px solid #e4e4e7; }
+.hsheet .sbtn.k { border: none; }
+.hsheet .sbtn.o { color: #16161a; border-color: #d4d4d8; }
+@media (min-width: 700px) { .hsheetback { align-items: center; } .hsheet { border-radius: 24px; } }
 /* update 16: waiting / turned-away screens and the invite card */
 .spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #ffffff33; border-top-color: #fff; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -90,9 +114,50 @@ body.nocolor #flow { opacity: 0; }
 
 <!-- no party code in the link -->
 <main id="nocode" class="screen hidden">
-  <div class="join"><img src="icon-192.png" alt=""><h1>Party Queue</h1><p class="dim" data-i18n="nocode.msg">Scan the party's QR code to join.</p>
-    <button type="button" class="sbtn o openMine hidden" id="nocodeMine" data-i18n="mine.title">My parties</button></div>
+  <div class="join">
+    <img src="icon-192.png" alt=""><h1>Party Queue</h1>
+    <p class="dim" data-i18n="start.ask">Type the code on the TV or ask the host.</p>
+    <form id="startForm" class="startform" autocomplete="off">
+      <label for="startCode" class="sr" data-i18n="start.code">Party code</label>
+      <input id="startCode" class="startcode" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="••••••" enterkeyhint="go" inputmode="text">
+      <button type="submit" class="sbtn w" data-i18n="start.join">Join the party</button>
+    </form>
+    <p class="dim small" style="margin:0" data-i18n="start.scan">📷 Or scan the party's QR code with your camera</p>
+    <div class="or" data-i18n="start.or">or</div>
+    <button type="button" class="sbtn o" id="startHost">🎧 <span data-i18n="start.host">Host a party</span></button>
+    <button type="button" class="sbtn o openMine hidden" id="nocodeMine" data-i18n="mine.title">My parties</button>
+    <a class="mainhost" href="host.html?pw=1" data-i18n="start.main">Main host</a>
+    <div class="joinlang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
+  </div>
 </main>
+
+<!-- update 21: invited to host (a host invite link or QR) -->
+<main id="hostinv" class="screen hidden">
+  <div class="join">
+    <img src="icon-192.png" alt=""><span class="invtag" data-i18n="start.inv.tag">✓ Host invite</span>
+    <h1 data-i18n="start.inv.title">Host your party</h1>
+    <p class="dim" data-i18n="start.inv.text">No code to type. Sign in once and your party is ready.</p>
+    <button type="button" class="sbtn w" data-hgo="google"><b style="color:#4285f4">G</b> <span data-i18n="acct.google">Continue with Google</span></button>
+    <button type="button" class="sbtn k" data-hgo="apple"><svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM10.9 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg> <span data-i18n="acct.apple">Continue with Apple</span></button>
+    <button type="button" class="sbtn o" data-hgo="email">✉︎ <span data-i18n="acct.email">Email me a link</span></button>
+    <p class="dim small" style="margin:0" data-i18n="start.inv.note">The invite works once. Already a host? Just sign in.</p>
+  </div>
+</main>
+
+<!-- update 21: Host a party sheet (host code first, then sign in) -->
+<div id="hostBack" class="hsheetback hidden">
+  <div class="hsheet" role="dialog" aria-modal="true" aria-labelledby="hostH">
+    <div class="grip"></div>
+    <h2 id="hostH" data-i18n="start.host">Host a party</h2>
+    <p class="hs-sub" data-i18n="start.host.code">Got a host code from Alejandro? Type it first.</p>
+    <input id="hostCodeIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="HOST-____">
+    <p class="hs-sub" style="margin:6px 0 0" data-i18n="start.host.then">Then sign in so the party is saved to your account:</p>
+    <button type="button" class="sbtn w" data-hgo="google"><b style="color:#4285f4">G</b> <span data-i18n="acct.google">Continue with Google</span></button>
+    <button type="button" class="sbtn k" data-hgo="apple"><svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM10.9 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg> <span data-i18n="acct.apple">Continue with Apple</span></button>
+    <button type="button" class="sbtn o" data-hgo="email">✉︎ <span data-i18n="acct.email">Email me a link</span></button>
+    <p class="hs-sub" style="font-size:12px;margin:2px 0 0" data-i18n="start.host.nocode">No code? Sign in anyway and ask Alejandro to approve you.</p>
+  </div>
+</div>
 
 <!-- pick a name -->
 <main id="join" class="screen hidden">
@@ -316,11 +381,12 @@ body.nocolor #flow { opacity: 0; }
 
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=18"></script>
+<script src="i18n.js?v=21"></script>
 <script src="auth.js?v=18"></script>
 <script src="common.js?v=18"></script>
 <script>
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
+const HOSTINV = (new URLSearchParams(location.search).get("host") || "").trim().toUpperCase();   // update 21: host invite link
 const INVITE = (new URLSearchParams(location.search).get("i") || "").trim();   // who sent this invite (only the host sees it)
 const KEY = "party_guest";              // one guest pass on this phone; it keeps working when the party code changes
 const OLDKEY = "party_guest_" + code;   // where pages before update 16 kept it
@@ -339,7 +405,7 @@ let guest = null, state = null, volDragging = false, lastNoticeAt = null, lastRe
 const $ = (id) => document.getElementById(id);
 
 let screenNow = null;
-function show(id) { screenNow = id; for (const s of ["nocode", "join", "wait", "nope", "mine", "party"]) $(s).classList.toggle("hidden", s !== id); }
+function show(id) { screenNow = id; for (const s of ["nocode", "hostinv", "join", "wait", "nope", "mine", "party"]) $(s).classList.toggle("hidden", s !== id); }
 function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem(OLDKEY)); } catch { return null; } }
 function saveGuest(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
 function forgetGuest() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch {} guest = null; }
@@ -969,9 +1035,34 @@ partyAuthReady.then(async () => {
     if (window.partyAuthJustSignedIn) { try { await rpc("link_account", { p_guest: guest.id }); } catch {} toast(t("acct.welcome", { name: partyAuth.firstName() })); }
     start();     // a guest pass works even when the link's code is old
   }
+  else if (/^HOST-[A-Z0-9]{4}$/.test(HOSTINV)) show("hostinv");
   else if (!code) show("nocode");
   else show("join");
 });
+
+// ---------------- update 21: one link for everyone
+$("startCode").addEventListener("input", () => { $("startCode").value = $("startCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); });
+$("startForm").onsubmit = (e) => {
+  e.preventDefault();
+  const c = $("startCode").value.trim();
+  if (c.length < 4) { toast(t("start.short"), true); $("startCode").focus(); return; }
+  location.href = `${location.pathname}?code=${encodeURIComponent(c)}`;
+};
+$("startHost").onclick = () => { $("hostBack").classList.remove("hidden"); setTimeout(() => $("hostCodeIn").focus(), 60); };
+$("hostBack").addEventListener("click", (e) => { if (e.target.id === "hostBack") $("hostBack").classList.add("hidden"); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("hostBack").classList.add("hidden"); });
+$("hostCodeIn").addEventListener("input", () => {
+  let v = $("hostCodeIn").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (v.startsWith("HOST")) v = v.slice(4);
+  $("hostCodeIn").value = v ? "HOST-" + v.slice(0, 4) : "";
+});
+document.querySelectorAll("[data-hgo]").forEach((b) => (b.onclick = () => {
+  let hc = screenNow === "hostinv" ? HOSTINV : $("hostCodeIn").value.trim();
+  if (hc && !/^HOST-[A-Z0-9]{4}$/.test(hc)) { toast(t("start.badhost"), true); $("hostCodeIn").focus(); return; }
+  const q = new URLSearchParams({ signin: b.dataset.hgo });
+  if (hc) q.set("hc", hc);
+  location.href = `host.html?${q}`;
+}));
 setInterval(refresh, 3000);
 setInterval(paintTime, 1000);
 </script>
