@@ -220,7 +220,8 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
     <div class="spin" aria-hidden="true"></div>
     <h2 id="waitHi"></h2>
     <p class="dim" data-i18n="wait.msg">Waiting for the host to let you in…</p>
-    <p class="dim" style="font-size:14px;margin:0" data-i18n="wait.keep">Keep this page open. It opens by itself when you're in.</p></div>
+    <p class="dim" style="font-size:14px;margin:0" data-i18n="wait.keep">Keep this page open. It opens by itself when you're in.</p>
+    <button type="button" id="waitCancel" class="out" data-i18n="wait.cancel">Cancel</button></div>
 </main>
 
 <!-- update 16: turned away (banned or not let in: the same screen, so nobody is told they were banned) -->
@@ -228,7 +229,8 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
   <div class="join"><div style="font-size:56px" aria-hidden="true">🚪</div>
     <h1 style="font-size:24px" data-i18n="nope.title">You can't join this party</h1>
     <p class="dim" data-i18n="nope.msg">The host didn't let you in. If you think this is a mistake, talk to the host.</p>
-    <button type="button" id="retryBtn" class="retry" data-i18n="nope.retry">Ask again</button></div>
+    <button type="button" id="retryBtn" class="retry" data-i18n="nope.retry">Ask again</button>
+    <button type="button" id="nopeBack" class="out" data-i18n="nope.back">Go back</button></div>
 </main>
 
 <!-- update 17: My parties (signed-in guests) -->
@@ -1100,6 +1102,18 @@ window.appCmd = async (c, arg) => {
     try { const got = await rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: v }); state.volume = got; $("volVal").textContent = `${got}%`; pushApp(); } catch (e) { handleErr(e); }
   }
 };
+// update 22: a way out while waiting for the host (or after not being let in)
+$("waitCancel").onclick = async () => {
+  if (guest) { try { await rpc("cancel_join", { p_guest: guest.id }); } catch {} }
+  forgetGuest();
+  if (APP) toApp({ type: "cancel" }); else location.href = location.pathname;
+};
+$("nopeBack").onclick = () => { forgetGuest(); if (APP) toApp({ type: "cancel" }); else location.href = location.pathname; };
+// tell the app when a sheet (search, up next…) is open, so swiping down closes the sheet and not the player
+if (APP) {
+  const sheetObs = new MutationObserver(() => toApp({ type: "sheet", open: !!document.querySelector(".back:not(.hidden)") }));
+  document.querySelectorAll(".back").forEach((b) => sheetObs.observe(b, { attributes: true, attributeFilter: ["class"] }));
+}
 if (APP) {
   $("appLeave").onclick = () => toApp({ type: "leave" });
   $("appGrab").onclick = () => toApp({ type: "minimize" });
