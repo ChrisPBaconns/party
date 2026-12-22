@@ -6,8 +6,13 @@
   const BASE = (CFGA.SUPABASE_URL || "").replace(/\/$/, "");
   const KEY = "party_auth";
   let sess = null;
-  try { sess = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  const save = (s) => { sess = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch {} document.dispatchEvent(new Event("authchange")); };
+  // update 22: inside the iPhone app, the app's own sign-in is used (the app hands it over and keeps it fresh)
+  const APPAUTH = window.__appAuth || null;
+  const toApp = (m) => { try { window.webkit.messageHandlers.app.postMessage(m); } catch {} };
+  if (APPAUTH) { sess = APPAUTH; document.documentElement.classList.add("appauth"); }
+  else { try { sess = JSON.parse(localStorage.getItem(KEY)); } catch {} }
+  window.__appSetToken = (s) => { if (APPAUTH && s && s.access_token) { sess = s; document.dispatchEvent(new Event("authchange")); } };
+  const save = (s) => { if (APPAUTH) return; sess = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch {} document.dispatchEvent(new Event("authchange")); };
   const here = () => location.href.replace(/#.*$/, "");
   async function api(path, opts = {}) {
     const res = await fetch(BASE + "/auth/v1/" + path, { ...opts, headers: { apikey: CFGA.SUPABASE_KEY, "Content-Type": "application/json", ...(opts.headers || {}) } });
@@ -17,6 +22,7 @@
   }
   async function loadUser(token) { return api("user", { headers: { Authorization: "Bearer " + token } }); }
   async function refresh() {
+    if (APPAUTH) { toApp({ type: "needToken" }); return sess && sess.access_token; }   // the app sends a fresh one
     if (!sess || !sess.refresh_token) return null;
     try {
       const d = await api("token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: sess.refresh_token }) });
@@ -43,9 +49,9 @@
       return (n ? n.split(/\s+/)[0] : (u.email || "").split("@")[0]).slice(0, 24);
     },
     label: () => { const u = sess && sess.user; return u ? (u.email || (u.user_metadata || {}).full_name || "") : ""; },
-    signIn: (provider) => { location.href = `${BASE}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(here())}`; },
+    signIn: (provider) => { if (APPAUTH) return; location.href = `${BASE}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(here())}`; },
     emailLink: (email) => api(`otp?redirect_to=${encodeURIComponent(here())}`, { method: "POST", body: JSON.stringify({ email, create_user: true }) }),
-    signOut: async () => { const t = sess && sess.access_token; save(null); if (t) { try { await api("logout", { method: "POST", headers: { Authorization: "Bearer " + t } }); } catch {} } },
+    signOut: async () => { if (APPAUTH) return; const t = sess && sess.access_token; save(null); if (t) { try { await api("logout", { method: "POST", headers: { Authorization: "Bearer " + t } }); } catch {} } },
   };
   // back from Google / Apple / the email link: the session is in the address after "#"
   const h = new URLSearchParams(location.hash.slice(1));
