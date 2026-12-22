@@ -197,6 +197,9 @@ html.appauth { color-scheme: dark;
   --radius: 18px; }
 html.appauth, html.appauth body { background: transparent !important; }
 html.appauth .card { border-width: 1px; }
+html.appmoved #qrCard { margin-bottom: 14px; }
+html.appmoved #link, html.appmoved #newCode2, html.appmoved #openClose2,
+html.appmoved [data-page="invite"] .card:not(#qrCard) .shareinv { display: none !important; }
 html.appauth button { border-radius: 999px; }
 html.appauth button.round { color: #fff; }
 html.appauth input[type=text], html.appauth input[type=password], html.appauth input[type=number], html.appauth input:not([type]),
@@ -675,6 +678,14 @@ const toApp = (m) => { try { window.webkit.messageHandlers.app.postMessage(m); }
 // update 23b: the app's Host screen opens one section at a time (?section=guests), without this page's own menu
 const APPSEC = APPH ? new URLSearchParams(location.search).get("section") : null;
 if (APPSEC) document.documentElement.classList.add("appsec");
+// update 24c: in the app there's no Home page, so "Play on this device" goes on Speakers and the join QR goes on Invite
+if (APPH) {
+  const sp = document.querySelector('[data-page="speakers"]'), inv = document.querySelector('[data-page="invite"]');
+  const qr = document.querySelector(".hqr .card");
+  if (sp && $("spkCard")) sp.insertBefore($("spkCard"), sp.querySelector(".ptitle").nextSibling);
+  if (inv && qr) { qr.id = "qrCard"; inv.insertBefore(qr, inv.querySelector(".ptitle").nextSibling); }
+  document.documentElement.classList.add("appmoved");
+}
 let acct = sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
 const hostOn = () => !!(pw || acct);
 let lastCode = null;
@@ -1124,7 +1135,7 @@ $("iconPhoto").onchange = async (e) => {
   if (!f) return;
   const u = window.partyAuth && window.partyAuth.user();
   const tok = window.partyAuthToken ? await window.partyAuthToken() : null;
-  if (!u || !tok) { toast(t("icon.signin"), true); return; }
+  if ((!u || !tok) && !pw) { toast(t("icon.signin"), true); return; }
   iconBusy = true; $("iconPhotoBtn").classList.add("busy");
   try {
     const bmp = await createImageBitmap(f);
@@ -1132,8 +1143,21 @@ $("iconPhoto").onchange = async (e) => {
     const cv = document.createElement("canvas"); cv.width = cv.height = N;
     cv.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, N, N);
     const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85));
-    const path = `${u.id.toLowerCase()}/party.jpg`;
     const base = CFG.SUPABASE_URL.replace(/\/$/, "");
+    if (!u || !tok) {
+      // update 24c: the main host with the password (no account): the "party-icon" function saves it
+      const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+      const r = await fetch(`${base}/functions/v1/party-icon`, {
+        method: "POST", body: JSON.stringify({ pin: pw, image: b64 }),
+        headers: { apikey: CFG.SUPABASE_KEY, "Content-Type": "application/json" },
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.url) throw new Error(d.error || r.status);
+      iconBusy = false; $("iconPhotoBtn").classList.remove("busy");
+      paintIcon({ url: d.url }); toast(t("h.saved"));
+      return;
+    }
+    const path = `${u.id.toLowerCase()}/party.jpg`;
     const r = await fetch(`${base}/storage/v1/object/avatars/${path}`, {
       method: "POST", body: blob,
       headers: { apikey: CFG.SUPABASE_KEY, Authorization: "Bearer " + tok, "Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "3600" },

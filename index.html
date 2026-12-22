@@ -154,6 +154,8 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 /* update 24b: sheets close by sliding down (no Close buttons), and only move up and down */
 .sheet .btn[data-close] { display: none; }
 .sheet { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+.sheet.dragging { transition: none !important; will-change: transform; }
+.sheet.opened { animation: none; }
 .back { overscroll-behavior: none; }
 @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 .back { transition: background-color .25s ease; }
@@ -520,7 +522,10 @@ function open(id, focusEl) {
   lastFocus = document.activeElement;
   const back = $(id), sheet = back.querySelector(".sheet");
   back.classList.remove("hidden", "closing");
-  if (sheet) { sheet.classList.remove("leaving"); sheet.style.transform = ""; }
+  if (sheet) {
+    sheet.classList.remove("leaving", "opened"); sheet.style.transform = "";
+    sheet.addEventListener("animationend", () => sheet.classList.add("opened"), { once: true });   // so a pull can't restart it
+  }
   if (id === "searchBack") morphSearch(true);
   else if (SHEET_FROM[id] && sheet && !REDUCE.matches) growFrom(sheet, $(SHEET_FROM[id]));
   (focusEl || back.querySelector("button,input,a"))?.focus({ preventScroll: true });
@@ -603,20 +608,48 @@ function dragToClose(back) {
     const now = performance.now();
     speed = (y - lastY) / Math.max(1, now - lastT); lastY = y; lastT = now;
     dy = Math.max(0, d);
-    sheet.classList.add("dragging"); sheet.classList.remove("settle");
+    sheet.classList.add("dragging");
     sheet.style.transform = `translateY(${dy}px)`;
+    dimTo(1 - dy / Math.max(1, sheet.offsetHeight));
   };
+  // update 24c: the sheet follows your finger, the dimmed background fades with it, and letting go glides it the rest of
+  // the way down (or springs it back) instead of jumping.
+  let bg0 = null;
+  const dimTo = (f) => {
+    if (bg0 === null) bg0 = getComputedStyle(back).backgroundColor;
+    const m = bg0.match(/rgba?\(([^)]+)\)/); if (!m) return;
+    const [r, g, b, a = 1] = m[1].split(",").map(Number);
+    back.style.transition = "none";
+    back.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${a * Math.max(0, Math.min(1, f))})`;
+  };
+  const restoreDim = () => { back.style.backgroundColor = ""; back.style.transition = ""; bg0 = null; };
   const end = () => {
     if (startY === null) return;
     startY = null;
-    sheet.classList.remove("dragging"); sheet.classList.add("settle");
-    if (dy > Math.min(140, sheet.offsetHeight * 0.25) || (dy > 60 && speed > 0.6)) {
-      sheet.style.transform = "translateY(100%)";
-      setTimeout(() => { sheet.classList.remove("settle"); close(back.id, true); }, REDUCE.matches ? 0 : 200);
-    } else {
-      sheet.style.transform = "";
-    }
+    sheet.classList.remove("dragging");
+    const h = sheet.offsetHeight || 600, from = dy;
     dy = 0;
+    if (from <= 0) return;
+    if (from > Math.min(140, h * 0.25) || (from > 50 && speed > 0.5)) {
+      const v = Math.max(speed, 0.9);                                  // px per ms
+      const dur = REDUCE.matches ? 0 : Math.round(Math.max(170, Math.min(300, (Math.max(h, from) + 40 - from) / v)));
+      const to = Math.max(h, from) + 40;                                // always further down, never back up
+      const an = sheet.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }],
+                               { duration: dur, easing: "cubic-bezier(.25, .6, .4, 1)", fill: "forwards" });
+      if (bg0 !== null) back.animate([{ backgroundColor: back.style.backgroundColor }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: dur, fill: "forwards" });
+      an.finished.catch(() => {}).then(() => {
+        sheet.style.transform = `translateY(${to}px)`;
+        close(back.id, true);
+        back.getAnimations().forEach((a) => a.cancel());
+        an.cancel(); sheet.style.transform = ""; restoreDim();
+      });
+    } else {
+      const an = sheet.animate([{ transform: `translateY(${from}px)` }, { transform: "none" }],
+                               { duration: REDUCE.matches ? 0 : 320, easing: "cubic-bezier(.2, .9, .25, 1.05)" });
+      sheet.style.transform = "";
+      back.style.transition = "background-color .3s ease"; back.style.backgroundColor = "";
+      an.finished.catch(() => {}).then(restoreDim);
+    }
   };
   sheet.addEventListener("touchstart", (e) => {
     if (e.touches.length !== 1 || e.target.closest("input[type=range]")) return;
