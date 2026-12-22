@@ -126,6 +126,23 @@
   #hostCode { height: 52px; font-size: 18px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
   @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
   @media (min-width: 821px) { .sheetback { align-items: center; } .sheetback .sheet { border-radius: 24px; } }
+  .spk h2 { margin: 0 0 4px; }
+  .spk .spsub { color: var(--dim); font-size: 14px; margin: 0 0 12px; }
+  .spk .spbig { width: 100%; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 800; }
+  .spk .splive { display: flex; align-items: center; gap: 12px; background: var(--accent-soft); border-radius: 14px; padding: 12px; }
+  .spk .splive b { display: block; font-size: 15px; }
+  .spk .splive span { font-size: 13px; color: var(--dim); }
+  .spk .eq { display: flex; gap: 3px; align-items: flex-end; height: 22px; flex: none; }
+  .spk .eq i { width: 4px; height: 6px; background: var(--accent); border-radius: 2px; }
+  .spk .eq.on i { animation: speq 0.9s ease-in-out infinite alternate; }
+  .spk .eq.on i:nth-child(2) { animation-delay: -0.3s; } .spk .eq.on i:nth-child(3) { animation-delay: -0.6s; } .spk .eq.on i:nth-child(4) { animation-delay: -0.15s; }
+  @keyframes speq { from { height: 5px; } to { height: 22px; } }
+  @media (prefers-reduced-motion: reduce) { .spk .eq.on i { animation: none; height: 14px; } }
+  .spk .sprow { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  .spk .sprow input[type=range] { flex: 1; }
+  .spk .tip { font-size: 13px; color: var(--dim); margin: 10px 0 0; }
+  .spk .splost span { font-weight: 400; line-height: 1.35; } .spk .splost b { font-weight: 800; }
+  .spk .splost { display: flex; gap: 10px; align-items: center; background: #fef3c7; color: #3b2a06; border-radius: 14px; padding: 12px; font-size: 14px; margin-bottom: 12px; text-align: left; width: 100%; border: 0; }
   .soon { background: var(--accent-soft); color: var(--text); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; margin: 0 0 14px; }
   .aicard .top2 { display: flex; align-items: center; gap: 12px; }
   .aicard .top2 > div { flex: 1; min-width: 0; }
@@ -221,6 +238,7 @@
         <h2 class="ptitle" data-i18n="h.nav.home">Home</h2>
         <div class="soon hidden" id="playerSoon" data-i18n="h.soon">Your private music player on the party server is coming in the next update. Everything else on this page already works.</div>
         <div class="card aicard hidden" id="aiCard" style="margin:0 0 14px"></div>
+        <div class="card spk hidden" id="spkCard" style="margin:0 0 14px"></div>
         <div class="homegrid">
           <div class="hcol">
            <div class="hnow">
@@ -303,13 +321,16 @@
       <section class="page" data-page="speakers">
         <h2 class="ptitle" data-i18n="h.sp">Speakers &amp; mixing</h2>
     <div class="card">
+      <div id="homeSpk">
       <div class="status" style="margin-bottom:12px"><span class="dot" id="spDot"></span><span id="spStatus"></span></div>
       <div class="muted" style="margin-bottom:4px" data-i18n="h.sp.on">Play on</div>
       <div id="spList"></div>
       <p class="muted" style="margin:2px 0 10px;font-size:13px" data-i18n="h.sp.hint">Pick more than one to play in sync. They need to be the same kind (all AirPlay, all Chromecast…).</p>
       <div class="grid2"><button id="spGo" data-i18n="h.sp.go">Play here</button><button class="ghost" id="spScan" data-i18n="h.sp.scan">↻ Look again</button></div>
+      </div>
+      <p class="muted hidden" id="spDevNote" style="margin:0"></p>
 
-      <div class="sub2">
+      <div class="sub2" id="mixFirst">
         <div class="muted" style="margin-bottom:8px" data-i18n="h.mix">Between songs</div>
         <div class="seg" role="group" data-i18n-aria="h.mix" aria-label="Between songs">
           <button type="button" data-mix="off" data-i18n="h.mix.off">Off</button>
@@ -427,7 +448,7 @@
       <label class="check"><input type="checkbox" id="tvLyrics"> <span data-i18n="h.tv.lyrics">Show lyrics on the display (when a song has them)</span></label>
       <label class="check"><input type="checkbox" id="tvQr"> <span data-i18n="h.tv.qr">Show “Scan to add songs” QR code on the display</span></label>
       <label class="check"><input type="checkbox" id="tvWifi"> <span data-i18n="h.tv.wifiqr">Show Wi-Fi QR code on the display</span></label>
-      <div style="border-top:1px solid var(--line);margin:10px 0 0;padding-top:12px">
+      <div style="border-top:1px solid var(--line);margin:10px 0 0;padding-top:12px" id="castBox">
         <div style="font-weight:700;margin-bottom:4px" data-i18n="h.cast">Cast to a TV</div>
         <p class="muted" style="margin:0 0 10px" data-i18n="h.cast.text">Shows this TV display on a Chromecast or Google TV on your network. No laptop needed.</p>
         <div style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px">
@@ -571,7 +592,7 @@
 </div>
 <script src="config.js"></script>
 <script src="auth.js?v=19"></script>
-<script src="i18n.js?v=19"></script>
+<script src="i18n.js?v=20"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -732,6 +753,7 @@ function render(s) {
   $("navServer").classList.toggle("hidden", !s.is_admin);
   $("playerSoon").classList.toggle("hidden", s.player_ready !== false);
   renderAi(s);
+  renderSpk(s);
   lastState = s;
   drawQR(s.code);
   for (const id of ["openClose", "openClose2"]) {
@@ -1093,6 +1115,121 @@ function aiLimitText(a) {
   const often = a.count ? t("ai.lim.often", { n: a.count, per, left: Math.max(0, a.count - a.parties_used) }) : t("ai.lim.nocount");
   return `${time} · ${often}`;
 }
+// ---------------------------------------------------------------- update 20: party speaker ("This device")
+const SPK = { mod: null, p: null, info: null, busy: false, playing: false, want: sessionStorage.getItem("party_spk") === "1",
+              lock: null, vol: Number(localStorage.getItem("party_spk_vol") || 80), err: false, offSince: 0 };
+function spkKind() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone/.test(ua)) return "iPhone";
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "iPad";
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? t("spk.devname.phone") : t("spk.devname.tablet");
+  if (/Macintosh/.test(ua)) return "Mac";
+  return t("spk.devname.computer");
+}
+function spkLoad() {                                   // load the web speaker early, so a tap starts sound at once (iPhone)
+  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=20").catch((e) => { SPK.mod = null; throw e; });
+  return SPK.mod;
+}
+async function spkWake() {
+  try { if ("wakeLock" in navigator && document.visibilityState === "visible" && SPK.p) SPK.lock = await navigator.wakeLock.request("screen"); } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (SPK.p && document.visibilityState === "visible") spkWake(); });
+async function spkStart() {
+  if (SPK.busy || !SPK.info) return;
+  SPK.busy = true; SPK.err = false; paintSpk();
+  try {
+    const { SendspinPlayer } = await spkLoad();
+    if (SPK.p) { try { SPK.p.disconnect("user_request"); } catch {} }
+    const name = `${(lastState && lastState.party_name) || "Party"} · ${spkKind()}`.slice(0, 60);
+    const p = new SendspinPlayer({
+      playerId: SPK.info.id, baseUrl: SPK.info.url, clientName: name, codecs: ["opus", "flac", "pcm"],
+      correctionMode: "quality-local",
+      onStateChange: (st) => { const was = SPK.playing; SPK.playing = !!st.isPlaying; if (was !== SPK.playing) paintSpk(); },
+    });
+    SPK.p = p;
+    await p.connect();
+    try { p.setVolume(SPK.vol); } catch {}
+    SPK.want = true; sessionStorage.setItem("party_spk", "1");
+    spkWake();
+    try { SPK.info = await rpc("host_speaker", { p_pin: pw, p_action: "device", p_value: spkKind() }); } catch {}
+  } catch (e) {
+    console.warn("speaker", e);
+    SPK.err = true; SPK.p = null;
+    toast(t("spk.fail"), true);
+  }
+  SPK.busy = false; paintSpk();
+}
+function spkStop() {
+  if (SPK.p) { try { SPK.p.disconnect("user_request"); } catch {} }
+  SPK.p = null; SPK.playing = false; SPK.want = false; sessionStorage.removeItem("party_spk");
+  if (SPK.lock) { SPK.lock.release().catch(() => {}); SPK.lock = null; }
+  paintSpk();
+}
+async function spkMode(mode) {
+  try { SPK.info = await rpc("host_speaker", { p_pin: pw, p_action: mode, p_value: mode === "device" ? spkKind() : null }); }
+  catch (e) { toast(friendly(e), true); return; }
+  if (mode === "home") spkStop(); else paintSpk();
+  refresh();
+}
+function renderSpk(s) {
+  const info = s.speaker;
+  $("spkCard").classList.toggle("hidden", !info);
+  if (!info) return;
+  const newKey = SPK.info && SPK.info.id !== info.id;
+  SPK.info = info;
+  const dev = info.mode === "device";
+  $("homeSpk").classList.toggle("hidden", dev);
+  $("mixFirst").style.borderTop = dev ? "none" : "";
+  $("mixFirst").style.marginTop = dev ? "0" : "";
+  $("spDevNote").classList.add("hidden");
+  $("castBox").classList.toggle("hidden", s.party_id !== 1);
+  if (dev) spkLoad().catch(() => {});
+  if (newKey && SPK.p) spkStart();                      // the key changed: reconnect with the new one
+  if (!dev && SPK.p) spkStop();
+  if (SPK.p && info.state === "on") SPK.offSince = 0;
+  else if (SPK.p && !SPK.offSince) SPK.offSince = Date.now();
+  paintSpk();
+}
+function paintSpk() {
+  const info = SPK.info, box = $("spkCard");
+  if (!info) return;
+  const dev = info.mode === "device";
+  const kind = esc(spkKind());
+  let h = `<h2>${esc(t("spk.title"))}</h2>`;
+  if (info.can_home) {
+    h += `<p class="spsub">${esc(t("spk.where"))}</p><div class="seg" role="group" aria-label="${esc(t("spk.where"))}" style="margin-bottom:12px">
+      <button type="button" data-spmode="home" aria-pressed="${!dev}">${esc(t("spk.home"))}</button>
+      <button type="button" data-spmode="device" aria-pressed="${dev}">${esc(t("spk.device"))}</button></div>`;
+    if (!dev) { box.innerHTML = h + `<p class="muted" style="margin:0">${esc(t("spk.homeon"))}</p>`; bindSpk(); return; }
+  } else {
+    h += `<p class="spsub">${esc(t("spk.text"))}</p>`;
+  }
+  const lost = (SPK.want && !SPK.p && !SPK.busy) || (SPK.p && SPK.offSince && Date.now() - SPK.offSince > 15000);
+  if (lost) h += `<button type="button" class="splost" data-spgo="1">⚠️ <span><b>${esc(t("spk.lost"))}</b><br>${esc(t("spk.losttext"))}</span></button>`;
+  if (SPK.p && !lost) {
+    h += `<div class="splive"><div class="eq${SPK.playing ? " on" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div><b>${esc(t(SPK.playing ? "spk.on" : "spk.ready", { device: spkKind() }))}</b><span>${esc(t("spk.onsub"))}</span></div></div>
+      <div class="sprow"><span aria-hidden="true">🔈</span><input type="range" min="0" max="100" value="${SPK.vol}" id="spkVol" aria-label="${esc(t("spk.vol"))}"><span aria-hidden="true">🔊</span></div>
+      <div class="sprow"><button type="button" class="ghost" style="flex:1" id="spkStop">${esc(t("spk.stop"))}</button></div>`;
+  } else if (!lost) {
+    if (info.state === "on" && !SPK.p) h += `<div class="splive" style="margin-bottom:12px"><div class="eq on" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><b>${esc(t("spk.other", { device: info.device || "?" }))}</b><span>${esc(t("spk.othersub"))}</span></div></div>`;
+    h += `<button type="button" class="spbig" data-spgo="1"${SPK.busy ? " disabled" : ""}>${esc(t(SPK.busy ? "spk.connecting" : "spk.play"))}</button>
+      <p class="tip">${esc(t("spk.keep"))}</p>`;
+  }
+  box.innerHTML = h;
+  bindSpk();
+}
+function bindSpk() {
+  const box = $("spkCard");
+  box.querySelectorAll("[data-spmode]").forEach((b) => (b.onclick = () => spkMode(b.dataset.spmode)));
+  box.querySelectorAll("[data-spgo]").forEach((b) => (b.onclick = () => spkStart()));
+  const st = $("spkStop"); if (st) st.onclick = spkStop;
+  const v = $("spkVol");
+  if (v) v.oninput = () => { SPK.vol = +v.value; localStorage.setItem("party_spk_vol", v.value); try { SPK.p && SPK.p.setVolume(SPK.vol); } catch {} };
+}
+document.addEventListener("langchange", paintSpk);
+window.addEventListener("pagehide", () => { if (SPK.p) { try { SPK.p.disconnect("shutdown"); } catch {} } });
+
 function renderAi(s) {
   const a = s.ai || {}, card = $("aiCard");
   if (!a.status || a.status === "unlimited") { card.classList.add("hidden"); return; }
