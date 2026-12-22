@@ -14,6 +14,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="player.css?v=12">
+<style>
+/* update 16: waiting / turned-away screens and the invite card */
+.spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #ffffff33; border-top-color: #fff; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.join h2 { margin: 0; font-size: 22px; }
+.card.inv { align-items: center; }
+.invl { flex: none; width: 116px; text-align: center; }
+.cbar { height: 4px; background: #e2ddd5; border-radius: 4px; margin: 8px 4px 3px; overflow: hidden; }
+.cbar > div { height: 100%; width: 0; background: var(--tint); transition: width 1s linear; }
+.clbl { font-size: 11px; color: #77777f; }
+.invr { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.invr .solid { width: 100%; justify-content: center; }
+.invr .solid:disabled { opacity: .45; }
+@media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
+</style>
 </head>
 <body class="nocolor">
 
@@ -35,6 +51,22 @@
     </div>
     <div class="joinlang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
   </div>
+</main>
+
+<!-- update 16: waiting for the host to let you in -->
+<main id="wait" class="screen hidden">
+  <div class="join"><img src="icon-192.png" alt=""><h1>Party Queue</h1>
+    <div class="spin" aria-hidden="true"></div>
+    <h2 id="waitHi"></h2>
+    <p class="dim" data-i18n="wait.msg">Waiting for the host to let you in…</p>
+    <p class="dim" style="font-size:14px;margin:0" data-i18n="wait.keep">Keep this page open. It opens by itself when you're in.</p></div>
+</main>
+
+<!-- update 16: turned away (banned or not let in: the same screen, so nobody is told they were banned) -->
+<main id="nope" class="screen hidden">
+  <div class="join"><div style="font-size:56px" aria-hidden="true">🚪</div>
+    <h1 style="font-size:24px" data-i18n="nope.title">You can't join this party</h1>
+    <p class="dim" data-i18n="nope.msg">The host didn't let you in. If you think this is a mistake, talk to the host.</p></div>
 </main>
 
 <!-- the player -->
@@ -167,8 +199,9 @@
   <div class="sheet light" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="grabzone" data-grab aria-hidden="true"><div class="grab"></div></div>
     <h2 id="shTitle" data-i18n="share.title">Share</h2>
-    <div class="card"><div class="qr" id="shQr" role="img" aria-label="QR code to join the party" data-i18n-aria="qr.aria"></div>
-      <div style="min-width:0"><h3 data-i18n="invite.title">Invite friends</h3><p data-i18n="invite.p">They scan this or open your link to join the party.</p>
+    <div class="card inv"><div class="invl"><div class="qr" id="shQr" role="img" aria-label="QR code to join the party" data-i18n-aria="qr.aria"></div>
+        <div class="cbar" id="shBarBox"><div id="shBar"></div></div><div class="clbl" id="shLeft"></div></div>
+      <div class="invr"><h3 data-i18n="invite.title">Invite friends</h3><p id="shP" data-i18n="invite.p">They scan this or open your link to join the party.</p>
         <button class="solid" id="shInvite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span data-i18n="invite.btn">Send invite</span></button></div></div>
     <button class="opt" id="shSong"><img class="art" id="shArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:44px;height:44px;border-radius:8px;object-fit:cover;background:#ddd">
       <span style="flex:1;min-width:0"><span data-i18n="share.song">Share this song</span><span class="s" id="shSongTxt"></span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
@@ -195,21 +228,32 @@
 
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=9"></script>
+<script src="i18n.js?v=16"></script>
 <script src="common.js?v=9"></script>
 <script>
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
-const KEY = "party_guest_" + code;
+const INVITE = (new URLSearchParams(location.search).get("i") || "").trim();   // who sent this invite (only the host sees it)
+const KEY = "party_guest";              // one guest pass on this phone; it keeps working when the party code changes
+const OLDKEY = "party_guest_" + code;   // where pages before update 16 kept it
+const DEVKEY = "party_device";          // stays on this phone, even after the party ends
+function deviceId() {
+  try {
+    let d = localStorage.getItem(DEVKEY);
+    if (!d) { d = window.crypto && crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`; localStorage.setItem(DEVKEY, d); }
+    return d;
+  } catch { return null; }
+}
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 const PALETTE = ["#22d3ee", "#fde047", "#f0abfc", "#86efac", "#fdba74", "#a5b4fc", "#fca5a5", "#5eead4"];
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";  // empty picture
 let guest = null, state = null, volDragging = false, lastNoticeAt = null, lastReq = {};
 const $ = (id) => document.getElementById(id);
 
-function show(id) { for (const s of ["nocode", "join", "party"]) $(s).classList.toggle("hidden", s !== id); }
-function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+let screenNow = null;
+function show(id) { screenNow = id; for (const s of ["nocode", "join", "wait", "nope", "party"]) $(s).classList.toggle("hidden", s !== id); }
+function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem(OLDKEY)); } catch { return null; } }
 function saveGuest(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
-function forgetGuest() { try { localStorage.removeItem(KEY); } catch {} guest = null; }
+function forgetGuest() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch {} guest = null; }
 function colorFor(name) { let h = 0; for (const c of String(name || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
 function avatar(el, name) { el.textContent = (String(name || "?").trim()[0] || "?").toUpperCase(); el.style.background = colorFor(name); }
 function avHtml(name) { return `<span class="av" style="background:${colorFor(name)}">${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</span>`; }
@@ -299,8 +343,11 @@ async function join() {
   const name = $("name").value.trim();
   if (!name) return toast(t("err.name_required"), true);
   $("joinBtn").disabled = true;
-  try { guest = { id: await rpc("join_party", { p_code: code, p_name: name }), name }; saveGuest(guest); start(); }
-  catch (e) { toast(friendly(e), true); }
+  try {
+    guest = { id: await rpc("join_party", { p_code: code, p_name: name, p_device: deviceId(), p_invite: INVITE || null }), name };
+    saveGuest(guest); paintMe(); await refresh();
+  }
+  catch (e) { if (e.code === "not_allowed") show("nope"); else toast(friendly(e), true); }
   finally { $("joinBtn").disabled = false; }
 }
 function paintMe() { $("meName").textContent = guest.name; avatar($("meAv"), guest.name); }
@@ -526,18 +573,39 @@ $("getBtn").onclick = () => {
 };
 
 // ---------------- share (invite with QR, or share the song)
-function joinLink() { return `${location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "")}?code=${encodeURIComponent(code)}`; }
-$("shareBtn").onclick = () => {
-  if (!$("shQr").dataset.done && window.qrcode) {
-    const qr = qrcode(0, "M"); qr.addData(joinLink()); qr.make();
-    $("shQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1 }); $("shQr").dataset.done = "1";
+// The party code changes every 10 minutes, so the QR and the link always use the newest one,
+// plus this guest's invite id (the host sees "invited by").
+let codeDeadline = null;
+function joinLink() {
+  const c = state ? state.invite_code : code;
+  if (!c) return null;                                  // adding is closed: no invites right now
+  const inv = state && state.invite_id ? `&i=${encodeURIComponent(state.invite_id)}` : "";
+  return `${location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "")}?code=${encodeURIComponent(c)}${inv}`;
+}
+function paintShare() {
+  if ($("shareBack").classList.contains("hidden")) return;
+  const link = joinLink();
+  if ($("shQr").dataset.link !== String(link) && window.qrcode) {
+    $("shQr").dataset.link = String(link);
+    if (link) { const qr = qrcode(0, "M"); qr.addData(link); qr.make(); $("shQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1 }); }
+    else $("shQr").innerHTML = "";
   }
+  $("shInvite").disabled = !link;
+  $("shP").textContent = t(link ? "invite.p" : "invite.closed");
+  const left = codeDeadline == null ? null : Math.max(0, Math.round((codeDeadline - Date.now()) / 1000));
+  $("shBarBox").classList.toggle("hidden", !link || left == null);
+  $("shLeft").classList.toggle("hidden", !link || left == null);
+  if (link && left != null) { $("shBar").style.width = `${Math.min(100, left / 6)}%`; $("shLeft").textContent = t("invite.left", { t: fmt(left) }); }
+}
+setInterval(paintShare, 1000);
+$("shareBtn").onclick = () => {
   const np = state?.now_playing;
   $("shSong").classList.toggle("hidden", !np);
   if (np) { $("shSongTxt").textContent = `${np.title || ""}${np.artist ? " · " + np.artist : ""}`; setImg($("shArt"), np.image); }
   open("shareBack");
+  paintShare();
 };
-$("shInvite").onclick = () => shareOrCopy({ title: "Party Queue", text: t("invite.text"), url: joinLink() }, "Invite");
+$("shInvite").onclick = () => { const l = joinLink(); if (l) shareOrCopy({ title: "Party Queue", text: t("invite.text"), url: l }, "Invite"); };
 $("shSong").onclick = shareSong;
 
 // ---------------- lyrics (cover turns into lyrics; nothing else moves)
@@ -670,12 +738,28 @@ function render(s) {
     lastReq[r.id] = r.status;
   }
   if (s.me && s.me !== guest.name) { guest.name = s.me; saveGuest(guest); paintMe(); }
+  codeDeadline = s.code_left == null ? null : Date.now() + s.code_left * 1000;
+  paintShare();
 }
-function handleErr(e) { if (e.code === "unknown_guest") { forgetGuest(); show("join"); } toast(friendly(e), true); }
+function turnedAway() { forgetGuest(); show("nope"); }
+function handleErr(e) {
+  if (e.code === "not_allowed") return turnedAway();
+  if (e.code === "waiting_for_host") return refresh();
+  if (e.code === "unknown_guest") { forgetGuest(); show(code ? "join" : "nocode"); }
+  toast(friendly(e), true);
+}
 async function refresh() {
   if (!guest) return;
-  try { render(await rpc("get_state", { p_guest: guest.id })); }
-  catch (e) { if (e.code === "unknown_guest") { forgetGuest(); show("join"); } }
+  try {
+    const s = await rpc("get_state", { p_guest: guest.id });
+    if (s.status === "waiting") { $("waitHi").textContent = t("wait.hi", { name: guest.name }); show("wait"); return; }
+    if (screenNow !== "party") { const wasWaiting = screenNow === "wait"; show("party"); paintMe(); if (wasWaiting) toast(t("wait.in")); }
+    render(s);
+  }
+  catch (e) {
+    if (e.code === "not_allowed") turnedAway();
+    else if (e.code === "unknown_guest") { forgetGuest(); show(code ? "join" : "nocode"); }
+  }
 }
 function start() { show("party"); paintMe(); refresh(); }
 // language: fill in the fixed text now, and redraw the changing parts whenever someone switches
@@ -693,8 +777,8 @@ document.addEventListener("langchange", () => {
 
 $("joinBtn").onclick = join;
 $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
-if (!code) show("nocode");
-else if ((guest = loadGuest())) start();
+if ((guest = loadGuest())) start();     // a guest pass works even when the link's code is old
+else if (!code) show("nocode");
 else show("join");
 setInterval(refresh, 3000);
 setInterval(paintTime, 1000);
