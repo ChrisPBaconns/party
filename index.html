@@ -1443,6 +1443,7 @@ async function byeOr(gid, fallback) {
   let d = null;
   try { if (APP && $("appLeave")?.classList.contains("end")) d = await rpc("my_goodbye", {}); } catch {}
   try { if (!d && gid) d = await rpc("goodbye", { p_guest: gid }); } catch {}
+  if (d && !d.host && gid) d.__guest = gid;   // update 31: a guest proves the film is theirs with their guest id
   if (d) playBye(d);
   else if (APP && $("appLeave")?.classList.contains("end")) toApp({ type: "goodbyeDone" });   // the host never rejoins as a guest
   else fallback();
@@ -1451,7 +1452,13 @@ function playBye(d) {   // update 28: the new film
   byeShown = true;
   document.querySelectorAll(".back:not(.hidden)").forEach((b) => b.classList.add("hidden"));
   const host = d.host === true, name = d.name || t("party");
-  const pick = (k) => { const a = t(k).split("|"); return a[Math.floor(Math.random() * a.length)]; };   // a few versions of each funny line
+  // a few versions of each funny line. Update 31: the same film always picks the same ones, so the server's video matches
+  const pick = (k) => {
+    const a = t(k).split("|");
+    if (!d.gid) return a[Math.floor(Math.random() * a.length)];
+    let h = 7; for (const c of k + d.gid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return a[h % a.length];
+  };
   const icon = (cls = "") => {
     const ic = d.icon || {};
     if (ic.url) return `<div class="ic ${cls}"><img alt="" src="${esc(ic.url)}"></div>`;
@@ -1535,6 +1542,10 @@ function playBye(d) {   // update 28: the new film
   const els = [...wrap.children], bars = [...dots.querySelectorAll("b")], STEP = 5000;   // update 28: ~5 s a scene, ~25 s with the song's 30
   let i = -1, timer = null, popper = null;
   let sentFilm = false;
+  // update 31: the HP server makes the share video while the film plays; the phone only makes one if the server can't
+  let serverFilm = false;
+  const askServer = () => d.gid ? rpc("request_film", { p_gid: d.gid, p_guest: d.__guest || null, p_lang: LANG }).then(() => (serverFilm = true), () => false) : Promise.resolve(false);
+  if (APP && !FILM) askServer();
   let V = null;                                   // update 29: the app's video maker steps a virtual clock
   const now = () => V ? V.t * 1000 : performance.now();
   const tick = () => els[i] && els[i].querySelectorAll("[data-n]").forEach((el) => {
@@ -1588,7 +1599,7 @@ function playBye(d) {   // update 28: the new film
     i = n;
     $("byeTap").classList.toggle("hidden", n === els.length - 1);
     finale(n === els.length - 1);
-    if (n === els.length - 1 && APP && !V && !FILM && !sentFilm) { sentFilm = true; toApp({ type: "byeFinale", film: JSON.stringify({ ...d, __preview: preview }) }); }
+    if (n === els.length - 1 && APP && !V && !FILM && !sentFilm && !serverFilm) { sentFilm = true; toApp({ type: "byeFinale", film: JSON.stringify({ ...d, __preview: preview }) }); }
     if (V) return;
     if (n < els.length - 1) timer = setTimeout(() => go(n + 1), STEP);
     else if (onEnd) { const f = onEnd; onEnd = null; setTimeout(f, 5000); }
@@ -1609,7 +1620,13 @@ function playBye(d) {   // update 28: the new film
     try { audio.currentTime = 0; audio.volume = 0; await audio.play(); fadeTo(0.8, 1500); chip.classList.remove("ask"); }
     catch { chip.classList.add("ask"); }   // the website needs one tap before sound
   };
-  audio.ontimeupdate = () => { if (audio.duration && audio.duration - audio.currentTime < 2.2 && !audio.fading) { audio.fading = true; fadeTo(0, 2000); } };
+  // update 32: the song loops until they leave the film (fades out at the end, back in at the start)
+  audio.loop = true;
+  audio.ontimeupdate = () => {
+    if (!audio.duration) return;
+    if (audio.duration - audio.currentTime < 2.2 && !audio.fading) { audio.fading = true; fadeTo(0, 2000); }
+    else if (audio.fading && audio.currentTime < 1) { audio.fading = false; fadeTo(0.8, 1500); }
+  };
   audio.onplay = () => { audio.fading = false; };
   if (FILM) {
     if (d.__preview) { setFx(d.__preview.genre); audio.src = d.__preview.url; }
@@ -1631,8 +1648,25 @@ function playBye(d) {   // update 28: the new film
   const sh = $("byeShare");
   if (sh) sh.onclick = (e) => {
     e.stopPropagation();
-    if (APP) { toApp({ type: "byeShare" }); return; }   // the app records the film as a video
+    if (APP) { shareVideo(); return; }   // the app shares the film as a video
     navigator.share({ title: name, text: t("bye.sharetext", { p: name }), url: location.origin + location.pathname }).catch(() => {});
+  };
+  // update 31: wait for the server's video (with a progress bar in the app); the phone makes it if the server is off
+  let waiting = false;
+  const shareVideo = async () => {
+    if (waiting) return;
+    waiting = true;
+    try {
+      if (!d.gid || !(await askServer())) { toApp({ type: "byeShare" }); return; }
+      const t0 = Date.now();
+      while (byeShown) {
+        let r = null; try { r = await rpc("film_video", { p_gid: d.gid, p_guest: d.__guest || null }); } catch {}
+        if (r && r.state === "done" && r.url) { toApp({ type: "byeShare", video: r.url }); return; }
+        if (!r || !r.state || r.state === "failed" || r.state === "gone" || (r.state === "queued" && !r.server) || Date.now() - t0 > 120000) { toApp({ type: "byeShare" }); return; }
+        toApp({ type: "byeWait", p: (r.p || 0) / 100 });
+        await new Promise((ok) => setTimeout(ok, 1000));
+      }
+    } finally { waiting = false; }
   };
   // update 29: the app makes the video itself, one frame at a time (sharper, and with the song)
   // update 30: a 20-second cut (finale 4 s, the rest share 16 s). With nativeBg the app draws the gradient
@@ -1753,7 +1787,8 @@ if (APP) {
 partyAuthReady.then(async () => {
   paintAcct();
   if (APP && window.__filmData) {   // update 30: the app's hidden copy that makes the video ahead of time
-    playBye(window.__filmData); toApp({ type: "filmReady" });
+    const go = () => { playBye(window.__filmData); toApp({ type: "filmReady" }); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go, { once: true }); else go();   // update 31: after the page is built
     return;
   }
   if (APP && /^\d+$/.test(APPQ.get("bye") || "")) {   // update 26: Night highlight from Library > History
