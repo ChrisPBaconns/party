@@ -1147,13 +1147,15 @@ async function spkStart() {
       onStateChange: (st) => { const was = SPK.playing; SPK.playing = !!st.isPlaying; if (was !== SPK.playing) paintSpk(); },
     });
     SPK.p = p;
-    await p.connect();
+    try { await p.connect(); }
+    catch (e) { try { p.disconnect("user_request"); } catch {} throw e; }   // stop its retries, or two speakers fight later
     try { p.setVolume(SPK.vol); } catch {}
     SPK.want = true; sessionStorage.setItem("party_spk", "1");
     spkWake();
     try { SPK.info = await rpc("host_speaker", { p_pin: pw, p_action: "device", p_value: spkKind() }); } catch {}
   } catch (e) {
     console.warn("speaker", e);
+    if (SPK.p) { try { SPK.p.disconnect("user_request"); } catch {} }
     SPK.err = true; SPK.p = null;
     toast(t("spk.fail"), true);
   }
