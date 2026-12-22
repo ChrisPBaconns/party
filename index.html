@@ -188,6 +188,7 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 .sheet .btn[data-close] { display: none; }
 .sheet { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
 .sheet.dragging { transition: none !important; will-change: transform; }
+.sheet { contain: layout paint; }
 .sheet.opened { animation: none; }
 .back { overscroll-behavior: none; }
 @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
@@ -541,7 +542,11 @@ function forgetGuest() {
   if (APP) { guest = null; toApp({ type: "forget" }); return; } try { localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch {} guest = null; }
 function colorFor(name) { let h = 0; for (const c of String(name || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
 function avatar(el, name) { el.textContent = (String(name || "?").trim()[0] || "?").toUpperCase(); el.style.background = colorFor(name); }
-function avHtml(name) { return `<span class="av" style="background:${colorFor(name)}">${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</span>`; }
+function avHtml(name, photo) {
+  const letter = `<span class="av" style="background:${colorFor(name)}">${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</span>`;
+  if (!photo) return letter;            // update 25b: their photo from the app, with the letter if it can't load
+  return `<span class="av" style="background:${colorFor(name)};overflow:hidden;padding:0"><img alt="" src="${esc(photo)}" style="width:100%;height:100%;object-fit:cover;border-radius:999px" onerror="this.parentNode.outerHTML='${letter.replace(/'/g, "&#39;").replace(/"/g, "&quot;")}'"></span>`;
+}
 function fmt(sec) { sec = Math.max(0, Math.floor(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
 function img(url, cls) { return `<img class="${cls}" src="${url ? esc(url) : BLANK}" alt="" loading="lazy" onerror="this.onerror=null;this.src=BLANK">`; }
 function setImg(el, url) { el.onerror = () => { el.onerror = null; el.src = BLANK; }; el.src = url || BLANK; }
@@ -1254,7 +1259,7 @@ function render(s) {
   setText($("artist"), np ? np.artist || "" : t("nothing.hint"));
   $("pick").innerHTML = !np ? "" : np.autoplay
     ? `<span class="av" style="background:#fff">♪</span><span class="lbl">${t("pick.auto", { like: esc(np.like || t("last.songs")) })}</span>`
-    : `${avHtml(np.added_by)}<span class="lbl">${t("pick.by", { name: esc(np.added_by || "?") })}</span>`;
+    : `${avHtml(np.added_by, np.added_photo)}<span class="lbl">${t("pick.by", { name: esc(np.added_by || "?") })}</span>`;
   paintActions(); paintTime(); loadLyrics(np);
 
   $("volRow").classList.toggle("hidden", !s.guest_volume);
@@ -1448,7 +1453,11 @@ $("waitCancel").onclick = async () => {
 $("nopeBack").onclick = () => { forgetGuest(); if (APP) toApp({ type: "cancel" }); else location.href = location.pathname; };
 // tell the app when a sheet (search, up next…) is open, so swiping down closes the sheet and not the player
 if (APP) {
-  const sheetObs = new MutationObserver(() => toApp({ type: "sheet", open: !!document.querySelector(".back:not(.hidden)") }));
+  let sheetWas = null;                // update 25b: tell the app only when it really changes (fewer redraws while a sheet closes)
+  const sheetObs = new MutationObserver(() => {
+    const open = !!document.querySelector(".back:not(.hidden)");
+    if (open !== sheetWas) { sheetWas = open; toApp({ type: "sheet", open }); }
+  });
   document.querySelectorAll(".back").forEach((b) => sheetObs.observe(b, { attributes: true, attributeFilter: ["class"] }));
 }
 if (APP) {
