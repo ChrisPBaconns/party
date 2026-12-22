@@ -220,6 +220,7 @@
       <div class="navtop"><h1>Party <span>Host</span></h1></div>
       <button type="button" class="nav" data-go="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span data-i18n="h.nav.home">Home</span></button>
       <button type="button" class="nav" data-go="invite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg><span data-i18n="h.nav.invite">Invite &amp; join</span><span class="nb hidden" id="navBadge"></span></button>
+      <button type="button" class="nav" id="navShare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span data-i18n="h.nav.share">Share party link</span></button>
       <button type="button" class="nav" data-go="guests"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg><span data-i18n="h.guests">Guests</span></button>
       <button type="button" class="nav" data-go="speakers"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7.5" r="1"/></svg><span data-i18n="h.sp">Speakers &amp; mixing</span></button>
       <button type="button" class="nav" data-go="tv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="h.tv">TV display</span></button>
@@ -1117,7 +1118,7 @@ function aiLimitText(a) {
 }
 // ---------------------------------------------------------------- update 20: party speaker ("This device")
 const SPK = { mod: null, p: null, info: null, busy: false, playing: false, want: sessionStorage.getItem("party_spk") === "1",
-              lock: null, vol: Number(localStorage.getItem("party_spk_vol") || 80), err: false, offSince: 0 };
+              lock: null, vol: 80, dragging: false, err: false, offSince: 0 };
 function spkKind() {
   const ua = navigator.userAgent || "";
   if (/iPhone/.test(ua)) return "iPhone";
@@ -1188,6 +1189,11 @@ function renderSpk(s) {
   if (dev) spkLoad().catch(() => {});
   if (newKey && SPK.p) spkStart();                      // the key changed: reconnect with the new one
   if (!dev && SPK.p) spkStop();
+  if (s.volume != null && s.volume !== SPK.vol && !SPK.dragging) {
+    SPK.vol = s.volume;                                  // Now playing / guest sliders change the party volume: follow it
+    if (SPK.p) { try { SPK.p.setVolume(SPK.vol); } catch {} }
+    const v = $("spkVol"); if (v) v.value = SPK.vol;
+  }
   if (SPK.p && info.state === "on") SPK.offSince = 0;
   else if (SPK.p && !SPK.offSince) SPK.offSince = Date.now();
   paintSpk();
@@ -1227,10 +1233,26 @@ function bindSpk() {
   box.querySelectorAll("[data-spgo]").forEach((b) => (b.onclick = () => spkStart()));
   const st = $("spkStop"); if (st) st.onclick = spkStop;
   const v = $("spkVol");
-  if (v) v.oninput = () => { SPK.vol = +v.value; localStorage.setItem("party_spk_vol", v.value); try { SPK.p && SPK.p.setVolume(SPK.vol); } catch {} };
+  if (v) {
+    v.oninput = () => { SPK.dragging = true; SPK.vol = +v.value; try { SPK.p && SPK.p.setVolume(SPK.vol); } catch {} };
+    v.onchange = async () => { await act("volume", null, v.value); setTimeout(() => (SPK.dragging = false), 1500); };
+  }
 }
 document.addEventListener("langchange", paintSpk);
 window.addEventListener("pagehide", () => { if (SPK.p) { try { SPK.p.disconnect("shutdown"); } catch {} } });
+
+// update 20: share the guest link from the menu (your phone's share sheet, or copy on a computer)
+$("navShare").onclick = async () => {
+  if (!lastState || !lastState.code) return;
+  if (!lastState.open) { toast(t("invite.closed"), true); return; }
+  const url = guestLink(lastState.code);
+  const data = { title: lastState.party_name || "Party", text: t("invite.text"), url };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast(t("h.share.copied")); }
+  catch { prompt(t("h.nav.share"), url); }
+};
 
 function renderAi(s) {
   const a = s.ai || {}, card = $("aiCard");
