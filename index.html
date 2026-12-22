@@ -959,8 +959,19 @@ function shareSong() {
   shareOrCopy({ title: np.title || "Song", text: `${np.title || ""}${np.artist ? " – " + np.artist : ""} ${t("share.playing")}`, url: songLink(np) }, "Song");
 }
 $("gShare").onclick = shareSong;
+function openSong(u) {   // update 27
+  if (!u) return;
+  if (APP) { toApp({ type: "openIn", uri: u.uri || "", title: u.title || "", artist: u.artist || "", image: u.image || "", provider: u.provider || "" }); return; }
+  const l = links(u);
+  $("gSong").textContent = `${u.title || ""}${u.artist ? " · " + u.artist : ""}`;
+  setImg($("gArt"), u.image);
+  $("gApple").href = l.apple; $("gSpotify").href = l.spotify;
+  $("gSave").classList.add("hidden"); $("gShare").classList.add("hidden");
+  open("getBack");
+}
 $("getBtn").onclick = () => {
   const np = state?.now_playing; if (!np) return;
+  $("gShare").classList.remove("hidden"); $("gSave").classList.toggle("hidden", !partyAuth.signedIn());
   const l = links(np);
   $("gSong").textContent = `${np.title || ""}${np.artist ? " · " + np.artist : ""}`;
   setImg($("gArt"), np.image);
@@ -1211,6 +1222,12 @@ function renderQueue() {
       : `<div class="item">${row(u, i)}</div>`).join("")
     : `<p class="dim">${t("queue.empty")}</p>`;
   $("queueList").querySelectorAll(".swrow").forEach(swipeable);
+  // update 27: tap a song (not the vote button) to open it in Spotify / Apple Music / YouTube Music
+  $("queueList").querySelectorAll(".item").forEach((el, i) => el.addEventListener("click", (e) => {
+    if (e.target.closest(".vote, .rmb")) return;
+    if (el.style.transform) { el.style.transform = ""; return; }   // a row slid open: a tap just closes it
+    openSong(up[i]);
+  }));
   $("queueList").querySelectorAll(".vote").forEach((b) => b.onclick = async () => {
     try { await rpc("vote", { p_code: code, p_guest: guest.id, p_item: +b.dataset.id }); await refresh(); renderQueue(); } catch (e) { handleErr(e); }
   });
