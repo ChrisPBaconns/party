@@ -228,6 +228,8 @@ const I18N = {
     "app.leave": "Leave",
     "app.end": "End party",
     // update 25: the goodbye film
+    "bye.sharephoto": "Share photo", "bye.noaw1": "No trophies tonight…", "bye.noaw2": "…but you made the group photo! 📸", "bye.nightof": "What a night, {x}!", "bye.thanksfrom": "Thanks for coming, from {x}", "bye.a.songs": "MOST HYPED",
+    "bye.p.songs": "Certified aux cord hog 🎧|Basically the DJ tonight 💿|Kept the queue alive 🙌", "bye.p.hypes": "Your thumb needs a break 🔥|Hype is your love language 💜|Professional cheerleader 📣", "bye.p.got": "The crowd agreed with you 👏|Your picks hit different 🎯|Taste confirmed ✅", "bye.p.mine": "You've got taste. The room agreed 🎶|This one was all you 😎|Main character song 🎬", "bye.p.hyped": "You couldn't stop hyping this one 🔥|On repeat in your heart ❤️‍🔥|Your hype button's favorite 💥",
     "bye.wrap": "That's a wrap!", "bye.thanks": "Thanks for coming! Hope you had fun.", "bye.hostthanks": "Thanks for hosting! What a party.",
     "bye.added": "songs you added", "bye.hypes": "hypes you gave", "bye.guests": "guests", "bye.played": "songs played", "bye.hypesall": "hypes",
     "bye.top": "Your top song", "bye.topparty": "Top song of the night", "bye.fav": "Crowd favorite", "bye.hyped": "{n} people hyped it",
@@ -798,6 +800,8 @@ const I18N = {
     "app.leave": "Salir",
     "app.end": "Terminar fiesta",
     // update 25
+    "bye.sharephoto": "Compartir foto", "bye.noaw1": "Sin trofeos esta noche…", "bye.noaw2": "…¡pero saliste en la foto grupal! 📸", "bye.nightof": "¡Qué noche, {x}!", "bye.thanksfrom": "Gracias por venir, de parte de {x}", "bye.a.songs": "MÁS HYPE",
+    "bye.p.songs": "Acaparaste el aux 🎧|Prácticamente el DJ de la noche 💿|Mantuviste viva la fila 🙌", "bye.p.hypes": "Tu pulgar necesita descanso 🔥|El hype es tu idioma 💜|Porrista profesional 📣", "bye.p.got": "El público estuvo de acuerdo 👏|Tus canciones pegaron 🎯|Buen gusto confirmado ✅", "bye.p.mine": "Tienes buen gusto. El público coincidió 🎶|Esta fue toda tuya 😎|Canción de protagonista 🎬", "bye.p.hyped": "No paraste de darle hype 🔥|En repetición en tu corazón ❤️‍🔥|La favorita de tu botón de hype 💥",
     "bye.wrap": "¡Y eso fue todo!", "bye.thanks": "¡Gracias por venir! Ojalá te hayas divertido.", "bye.hostthanks": "¡Gracias por ser anfitrión! Qué fiesta.",
     "bye.added": "canciones que agregaste", "bye.hypes": "hypes que diste", "bye.guests": "invitados", "bye.played": "canciones sonaron", "bye.hypesall": "hypes",
     "bye.top": "Tu canción top", "bye.topparty": "La canción de la noche", "bye.fav": "La favorita del público", "bye.hyped": "{n} personas le dieron hype",

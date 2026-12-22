@@ -214,43 +214,8 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 @keyframes byeSnow { to { transform: translate(30px, 110vh); } }
 #bye .sc.out { opacity: 1; z-index: 0; transition: none; animation: fxOut var(--fxd, .6s) ease-out both; }
 @keyframes fxOut { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
-#bye[data-fx="pop"] { --fxd: .8s; } #bye[data-fx="edm"] { --fxd: .5s; } #bye[data-fx="latin"] { --fxd: .75s; }
-#bye[data-fx="rock"] { --fxd: .6s; } #bye[data-fx="soul"] { --fxd: 1.2s; } #bye[data-fx="holiday"] { --fxd: .9s; }
 #bye .sc.on { z-index: 1; }
-/* update 30: smooth cut-out transitions by the song's genre (cheap to draw, so the video is fast too) */
-@property --s { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-@property --r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-#bye[data-fx] .sc.on { transition: none; transform: none; opacity: 1; }
-#bye[data-fx="pop"] .sc.on.in { animation: fxStripes .8s cubic-bezier(.65, 0, .35, 1) both; }
-@keyframes fxStripes { from { --s: 0%; transform: translateX(14px); } to { --s: 12.6%; transform: none; } }
-#bye[data-fx="pop"] .sc.on.in { -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--s), transparent var(--s) 12.5%); mask-image: repeating-linear-gradient(90deg, #000 0 var(--s), transparent var(--s) 12.5%); }
-#bye[data-fx="edm"] .sc.on.in { animation: fxGlitch .5s steps(1) both, fxGlitchIn .5s ease-out both; }
-@keyframes fxGlitch { 0% { clip-path: inset(0 0 70% 0); } 15% { clip-path: inset(30% 0 40% 0); } 30% { clip-path: inset(0 0 20% 0); } 45% { clip-path: inset(55% 0 0 0); } 60% { clip-path: inset(10% 0 5% 0); } 75%, 100% { clip-path: inset(0); } }
-@keyframes fxGlitchIn { 0% { transform: translateX(-18px); filter: drop-shadow(6px 0 0 #ff00aa) drop-shadow(-6px 0 0 #00e5ff); } 60% { transform: translateX(6px); } 100% { transform: none; filter: none; } }
-#bye[data-fx="hiphop"] .sc.on.in { animation: fxZoomIn .55s cubic-bezier(.2, .9, .3, 1) both; }
-#bye[data-fx="hiphop"] .sc.out { animation: fxZoomOut .45s ease-in both; }
-@keyframes fxZoomIn { from { transform: scale(.55); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes fxZoomOut { to { transform: scale(1.7); opacity: 0; } }
-#bye[data-fx="latin"] .sc.on.in { animation: fxCircle .75s cubic-bezier(.3, .8, .3, 1) both; }
-@keyframes fxCircle { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
-#bye .ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--ring, #fff); opacity: 0; pointer-events: none; z-index: 3; }
-#bye[data-fx="latin"].hit .ring { animation: fxRing .8s ease-out; }
-@keyframes fxRing { 0% { opacity: .8; transform: scale(.5); } 60% { opacity: .35; } 100% { opacity: 0; transform: scale(14); } }
-#bye[data-fx="rock"] .sc.on.in { animation: fxWipe .6s cubic-bezier(.65, 0, .35, 1) both; }
-@keyframes fxWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-#bye .leak { position: absolute; top: 0; bottom: 0; width: 46%; left: -50%; pointer-events: none; z-index: 3; opacity: 0;
-  background: linear-gradient(90deg, transparent, #ffb34766 30%, #fff3c4cc 50%, #ff6a3d55 70%, transparent); }
-#bye[data-fx="rock"].hit .leak { animation: fxLeak .6s cubic-bezier(.65, 0, .35, 1); }
-@keyframes fxLeak { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(330%); } }
-#bye[data-fx="soul"] .sc.on.in { animation: fxInk 1.2s ease-in-out both; }
-@keyframes fxInk { from { --r: 0%; } to { --r: 130%; } }
-#bye[data-fx="soul"] .sc.on.in { -webkit-mask-image: radial-gradient(circle at 35% 60%, #000 var(--r), transparent calc(var(--r) + 30%)); mask-image: radial-gradient(circle at 35% 60%, #000 var(--r), transparent calc(var(--r) + 30%)); }
-#bye[data-fx="holiday"] .sc.on.in { animation: fxFrost .9s ease-in-out both; }
-@keyframes fxFrost { from { clip-path: polygon(0 0, 0 0, -20% 100%, 0 100%); } to { clip-path: polygon(0 0, 130% 0, 110% 100%, 0 100%); } }
-#bye:not([data-fx]) .sc.out { opacity: 0; transition: opacity .6s; }
 /* extras: award cards flip in one by one, faces drift in */
-#bye .sc.on .aw { animation: fxFlip .55s cubic-bezier(.2, .8, .3, 1) both; }
-#bye .sc.on .aw:nth-of-type(2) { animation-delay: .25s; } #bye .sc.on .aw:nth-of-type(3) { animation-delay: .5s; }
 @keyframes fxFlip { from { transform: perspective(600px) rotateX(-80deg); opacity: 0; } to { transform: none; opacity: 1; } }
 #bye .sc.on .fls { animation: fxDrift 1.2s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes fxDrift { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -258,6 +223,160 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 body.byeonly > *:not(#bye) { visibility: hidden !important; }
 body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye.nbg .flow { display: none; }
+@property --s { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes fxStripes { from { --s: 0%; transform: translateX(14px); } to { --s: 12.6%; transform: none; } }
+@keyframes fxGlitch { 0% { clip-path: inset(0 0 70% 0); } 15% { clip-path: inset(30% 0 40% 0); } 30% { clip-path: inset(0 0 20% 0); } 45% { clip-path: inset(55% 0 0 0); } 60% { clip-path: inset(10% 0 5% 0); } 75%, 100% { clip-path: inset(0); } }
+@keyframes fxGlitchIn { 0% { transform: translateX(-18px); filter: drop-shadow(6px 0 0 #ff00aa) drop-shadow(-6px 0 0 #00e5ff); } 60% { transform: translateX(6px); } 100% { transform: none; filter: none; } }
+@keyframes fxZoomIn { from { transform: scale(.55); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fxZoomOut { to { transform: scale(1.7); opacity: 0; } }
+@keyframes fxCircle { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+#bye .ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--ring, #fff); opacity: 0; pointer-events: none; z-index: 3; }
+@keyframes fxRing { 0% { opacity: .8; transform: scale(.5); } 60% { opacity: .35; } 100% { opacity: 0; transform: scale(14); } }
+@keyframes fxWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+#bye .leak { position: absolute; top: 0; bottom: 0; width: 46%; left: -50%; pointer-events: none; z-index: 3; opacity: 0;
+  background: linear-gradient(90deg, transparent, #ffb34766 30%, #fff3c4cc 50%, #ff6a3d55 70%, transparent); }
+@keyframes fxLeak { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(330%); } }
+@keyframes fxInk { from { --r: 0%; } to { --r: 130%; } }
+@keyframes fxFrost { from { clip-path: polygon(0 0, 0 0, -20% 100%, 0 100%); } to { clip-path: polygon(0 0, 130% 0, 110% 100%, 0 100%); } }
+/* update 33: recap v2. Each move into a scene has its own transition (class t-*); the film picks them per guest. */
+@property --p { syntax: '<length>'; inherits: false; initial-value: 40px; }
+#bye .sc[class*=" t-"] { transition: none; }
+#bye .sc.on[class*=" t-"] { opacity: 1; transform: none; }
+#bye .sc.on.in.t-stripes { animation: fxStripes .8s cubic-bezier(.65, 0, .35, 1) both; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--s), transparent var(--s) 12.5%); mask-image: repeating-linear-gradient(90deg, #000 0 var(--s), transparent var(--s) 12.5%); }
+#bye .sc.on.in.t-glitch { animation: fxGlitch .5s steps(1) both, fxGlitchIn .5s ease-out both; }
+#bye .sc.on.in.t-zoom { animation: fxZoomIn .55s cubic-bezier(.2, .9, .3, 1) both; }
+#bye .sc.out.t-zoom { animation: fxZoomOut .45s ease-in both; }
+#bye .sc.on.in.t-circle { animation: fxCircle .75s cubic-bezier(.3, .8, .3, 1) both; }
+#bye .sc.on.in.t-wipe { animation: fxWipe .6s cubic-bezier(.65, 0, .35, 1) both; }
+#bye .sc.on.in.t-ink { animation: fxInk 1.1s ease-in-out both; -webkit-mask-image: radial-gradient(circle at 35% 60%, #000 var(--r), transparent calc(var(--r) + 30%)); mask-image: radial-gradient(circle at 35% 60%, #000 var(--r), transparent calc(var(--r) + 30%)); }
+#bye .sc.on.in.t-frost { animation: fxFrost .9s ease-in-out both; }
+#bye .sc.on.in.t-split { animation: fxSplit .6s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes fxSplit { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0); } }
+#bye .sc.on.in.t-whip { animation: fxWhipIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+#bye .sc.out.t-whip { animation: fxWhipOut .4s ease-in both; }
+@keyframes fxWhipIn { from { transform: translateX(110%) skewX(-14deg); } to { transform: none; } }
+@keyframes fxWhipOut { to { transform: translateX(-110%) skewX(14deg); opacity: .4; } }
+#bye .sc.on.in.t-pixel { animation: fxPixel .6s steps(6) backwards;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--p), transparent var(--p) 40px), repeating-linear-gradient(0deg, #000 0 var(--p), transparent var(--p) 40px);
+  -webkit-mask-composite: source-in; mask-image: repeating-linear-gradient(90deg, #000 0 var(--p), transparent var(--p) 40px), repeating-linear-gradient(0deg, #000 0 var(--p), transparent var(--p) 40px); mask-composite: intersect; }
+@keyframes fxPixel { from { --p: 0px; } to { --p: 40px; } }
+#bye .sc.on.in.t-flash { animation: fxFadeIn .35s .12s ease-out both; }
+#bye .sc.on.in.t-facezoom { animation: fxFadeIn .45s .32s ease-out both; }
+@keyframes fxFadeIn { from { opacity: 0; } to { opacity: 1; } }
+#bye .sc.out.t-facezoom { z-index: 2; animation: fxLateOut .75s ease-in both; }
+@keyframes fxLateOut { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+#bye .sc.out.t-facezoom > :not(.fls) { animation: fxOut .5s both; }
+#bye .sc.out.t-facezoom .fl:not(:first-child) { opacity: 0; transition: opacity .2s; }
+#bye .sc.out.t-facezoom .fl:first-child { z-index: 5; animation: fxFaceZoom .65s cubic-bezier(.6, 0, .9, .4) both; }
+@keyframes fxFaceZoom { to { transform: scale(26); } }
+#bye.hit-circle .ring { animation: fxRing .8s ease-out; }
+#bye.hit-wipe .leak { animation: fxLeak .6s cubic-bezier(.65, 0, .35, 1); }
+#bye .white { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+#bye.hit-flash .white { animation: fxWhite .5s ease-out; }
+#bye .white.snap { animation: fxWhite .7s ease-out; }
+@keyframes fxWhite { 0% { opacity: .95; } 100% { opacity: 0; } }
+/* backgrounds per scene: soft and cheap (no blur filters) */
+#bye .dec { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+#bye .dec.bokeh i { position: absolute; border-radius: 50%; background: radial-gradient(circle, #fff 0, #ffffff66 35%, transparent 70%); animation: decDrift 9s ease-in-out infinite alternate; }
+@keyframes decDrift { from { transform: translate(-14px, 10px); } to { transform: translate(16px, -22px); } }
+#bye .dec.stars i, #bye .dec.spark i { position: absolute; font-style: normal; color: #fff; animation: decTwinkle 2.4s ease-in-out infinite; }
+@keyframes decTwinkle { 0%, 100% { opacity: .15; transform: scale(.7) rotate(0deg); } 50% { opacity: .9; transform: scale(1.15) rotate(25deg); } }
+#bye .dec.eq { display: flex; align-items: flex-end; gap: 5px; padding: 0 10px; top: auto; height: 26%; opacity: .28; }
+#bye .dec.eq i { flex: 1; background: linear-gradient(#fff, #ffffff22); border-radius: 4px 4px 0 0; height: 20%; animation: decEq 1.1s ease-in-out infinite alternate; }
+@keyframes decEq { to { height: 95%; } }
+#bye .dec.confetti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; animation: decFall 3.6s linear both; }
+@keyframes decFall { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(var(--cx), 110vh) rotate(720deg); opacity: .9; } }
+#bye .sc > :where(:not(.dec):not(.fls):not(.white)) { position: relative; z-index: 1; }
+/* opening: faces fly in from all sides */
+#bye .sc.on .fls { animation: none; }
+#bye .sc.on .fl > .fc { animation: flyIn 1.1s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--dl, 0s); }
+@keyframes flyIn { from { transform: translate(var(--fx), var(--fy)) scale(.5) rotate(var(--fr)); opacity: 0; } to { transform: none; opacity: .9; } }
+#bye .sc.on .ttl { animation: ttlUp .6s .25s cubic-bezier(.2, .8, .3, 1) both; }
+#bye .sc.on .ttl2 { animation: ttlUp .6s .45s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes ttlUp { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
+#bye .sc.on .ic.hero { animation: heroPop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes heroPop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+/* your night: one stat at a time, from alternating sides */
+#bye .rows { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+#bye .srow { display: flex; align-items: center; gap: 14px; text-align: left; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 12px 16px; }
+#bye .srow b { font-size: 38px; font-weight: 900; min-width: 64px; line-height: 1; } #bye .srow b.tm { font-size: 28px; white-space: nowrap; }
+#bye .srow .l { font-size: 16px; font-weight: 800; } #bye .srow .r { font-size: 13.5px; opacity: .8; margin-top: 2px; }
+#bye .sc.on .srow { animation: rowL .55s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--dl); }
+#bye .sc.on .srow.rt { animation-name: rowR; }
+@keyframes rowL { from { transform: translateX(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rowR { from { transform: translateX(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* awards: each one has its own entrance */
+#bye .trophy { position: relative; width: 104px; height: 104px; display: grid; place-items: center; }
+#bye .trophy .vin { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #f59e0b 0 18%, transparent 19%), repeating-radial-gradient(#111 0 3px, #262626 3px 5px); box-shadow: 0 10px 30px #0008; }
+#bye .trophy .tro { font-size: 58px; opacity: 0; }
+#bye .sc.on .trophy .vin { animation: vinIn 1.1s cubic-bezier(.2, .8, .3, 1) both; }
+#bye .sc.on .trophy .tro { animation: troPop .5s .9s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes vinIn { 0% { transform: translateX(-160%) rotate(-540deg); } 70% { transform: none; opacity: 1; } 100% { transform: scale(.3) rotate(120deg); opacity: 0; } }
+@keyframes troPop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+#bye .sc.on .aw { animation: awUp .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--dl); }
+@keyframes awUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+#bye .aw .acov { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex: none; position: relative; }
+#bye .sc.on .aw-song .acov { animation: covRise .7s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--dl); box-shadow: 0 0 0 0 #fbbf24; }
+@keyframes covRise { 0% { transform: translateY(26px) scale(.7); box-shadow: 0 0 40px 18px #fbbf2488; } 100% { transform: none; box-shadow: 0 0 18px 2px #fbbf2455; } }
+#bye .aw .fx { position: absolute; font-style: normal; font-size: 18px; opacity: 0; }
+#bye .sc.on .aw .fx { animation: fxPopIn .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes fxPopIn { from { transform: scale(0) translate(var(--bx, 0), var(--by, 0)); opacity: 0; } to { transform: none; opacity: 1; } }
+#bye .sc.on .aw-hyper .fx { animation: boltIn .5s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes boltIn { from { transform: translate(var(--bx), var(--by)) rotate(90deg) scale(1.8); opacity: 0; } to { transform: none; opacity: 1; } }
+#bye .polaroid { background: #fff; padding: 10px 10px 34px; border-radius: 6px; transform: rotate(-4deg); box-shadow: 0 20px 60px #0009; display: grid; grid-template-columns: repeat(3, 62px); gap: 6px; }
+#bye .polaroid span.fc { width: 62px; height: 62px; border-radius: 6px; opacity: 1; border: 0; box-shadow: none; }
+#bye .sc.on .polaroid { animation: polIn .8s .5s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes polIn { from { transform: rotate(-24deg) scale(.4); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+/* your song: record, hype pile-up, or gold glow */
+#bye .cvw { position: relative; display: grid; place-items: center; }
+#bye .cvw .art { position: relative; z-index: 2; }
+#bye .sc.on .cvw .art { animation: covIn .7s cubic-bezier(.2, .8, .3, 1) both, covZoom 6s 0.7s ease-out both; }
+@keyframes covIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes covZoom { to { transform: scale(1.06); } }
+#bye .cvw .rec { position: absolute; z-index: 1; width: 92%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--ring, #f59e0b) 0 15%, #111 16% 17%, transparent 17.5%), repeating-radial-gradient(#111 0 3px, #262626 3px 5px); box-shadow: 0 14px 40px #0009; }
+#bye .sc.on .cvw .rec { animation: recOut .9s .5s cubic-bezier(.2, .8, .3, 1) both, recSpin 3s 1.4s linear infinite; }
+@keyframes recOut { from { transform: translateX(0) rotate(0deg); } to { transform: translateX(38%) rotate(180deg); } }
+@keyframes recSpin { from { transform: translateX(38%) rotate(180deg); } to { transform: translateX(38%) rotate(540deg); } }
+#bye .cvw .gold { position: absolute; z-index: 1; inset: -30%; border-radius: 50%; background: radial-gradient(circle, #fde68acc 0, #fbbf2466 35%, transparent 65%); }
+#bye .sc.on .cvw .gold { animation: goldPulse 2.2s ease-in-out infinite alternate; }
+@keyframes goldPulse { from { transform: scale(.85); opacity: .7; } to { transform: scale(1.1); opacity: 1; } }
+#bye .cvw .fx { position: absolute; z-index: 3; font-style: normal; font-size: 26px; opacity: 0; }
+#bye .sc.on .cvw .fx { animation: fxPopIn .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+/* finale: everything on one card-like slide (also what Share photo sends) */
+#bye .sc.end { justify-content: flex-start; gap: 8px; padding-top: max(28px, calc(env(safe-area-inset-top) + 10px)); }
+#bye .ftop { align-self: stretch; display: flex; align-items: center; gap: 10px; text-align: left; margin-bottom: 4px; }
+#bye .ftop .ic.sm { width: 42px; height: 42px; border-radius: 12px; font-size: 24px; flex: none; box-shadow: none; }
+#bye .ftop b { display: block; font-size: 17px; font-weight: 800; } #bye .ftop span { font-size: 12.5px; opacity: .8; }
+#bye .sc.end span.fc.me { width: 112px; height: 112px; }
+#bye .sc.end.on span.fc.me { animation: meZoom 4s ease-out both; }
+@keyframes meZoom { from { transform: scale(.7); } to { transform: scale(1.04); } }
+#bye .fhl { font-size: 27px; font-weight: 900; line-height: 1.1; } #bye .fsub { font-size: 14px; opacity: .85; margin-top: -4px; }
+#bye .s3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 380px; }
+#bye .s3 .mc, #bye .scard, #bye .a3 .am { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); border-radius: 18px; }
+#bye .s3 .mc { padding: 8px 4px; } #bye .s3 b { display: block; font-size: 24px; font-weight: 900; } #bye .s3 span { font-size: 11px; opacity: .85; line-height: 1.15; display: block; }
+#bye .scard { width: 100%; max-width: 380px; display: flex; align-items: center; gap: 12px; padding: 9px; text-align: left; }
+#bye .scard img, #bye .scard .ph0 { width: 50px; height: 50px; border-radius: 7px; object-fit: cover; flex: none; background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+#bye .scard small, #bye .a3 small { display: block; font-size: 10.5px; font-weight: 900; letter-spacing: .08em; color: #fde68a; text-transform: uppercase; }
+#bye .scard b { display: block; font-size: 15px; } #bye .scard span { font-size: 12px; opacity: .8; }
+#bye .a3 { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 8px; width: 100%; max-width: 380px; }
+#bye .a3 .am { padding: 7px 4px; } #bye .a3 span.fc { width: 30px; height: 30px; margin: 0 auto 2px; font-size: 13px; opacity: 1; }
+#bye .a3 small { font-size: 9px; } #bye .a3 b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bye .sc.end.on .rise { animation: awUp .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--dl); }
+#bye .fbtm { margin-top: auto; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#bye .row3 { display: flex; gap: 8px; width: 100%; }
+#bye .row3 button { flex: 1; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.14); color: #fff; border-radius: 16px; font-family: inherit; font-weight: 700; font-size: 13.5px; line-height: 1.15; padding: 11px 2px; cursor: pointer; }
+#bye .note { font-size: 12.5px; opacity: .75; }
+#bye .brand { display: none; font-weight: 900; font-size: 17px; text-transform: none; letter-spacing: 0; margin-top: auto; padding-bottom: 6px; }
+#bye.shot .fbtm, #bye.shot .dots, #bye.shot .flash, #bye.shot .song, #bye.shot .tap, #bye.shot .white { display: none !important; }
+#bye.shot .brand { display: block; }
+#bye.shot *, #bye.shot { animation-play-state: paused !important; }
+#bye.rec .fbtm { display: none; }
+#bye.rec .brand { display: block; }
+#bye.rec .sc.end, #bye.shot .sc.end { padding-top: calc(max(28px, env(safe-area-inset-top) + 10px) + 9vh); }
+#bye.rec .sc.end .fls, #bye.shot .sc.end .fls { transform: translateY(9vh); }
+#bye.rec .sc.end > .brand, #bye.shot .sc.end > .brand { position: absolute; left: 0; right: 0; bottom: max(30px, env(safe-area-inset-bottom)); margin: 0; }
+@media (max-height: 720px) { #bye .sc.end span.fc.me { width: 84px; height: 84px; } #bye .fhl { font-size: 23px; } #bye .s3 b { font-size: 20px; } #bye .sc.end { gap: 6px; } }
 #bye .tap { position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 13px; opacity: .5; z-index: 2; }
 /* update 24b: sheets close by sliding down (no Close buttons), and only move up and down */
 .sheet .btn[data-close] { display: none; }
@@ -1474,54 +1593,106 @@ function playBye(d) {   // update 28: the new film
   const people = Array.isArray(d.people) ? d.people.slice(0, 14) : [];
   // where the faces float: around the icon, never over the middle where the name is
   const spots = [[8, 22], [78, 18], [84, 42], [6, 46], [12, 74], [82, 74], [46, 12], [48, 84], [26, 10], [68, 88], [92, 60], [2, 62], [30, 90], [64, 8]];
-  const floatsAt = (ys) => people.map((p, k) => {
-    const [x, y] = spots[k % spots.length], s = 38 + ((k * 7) % 22);
-    return `<span class="fl" style="left:${x}%;top:${Math.round(y * ys)}%;width:${s}px;height:${s}px;animation-delay:${-k * 1.3}s;animation-duration:${6 + (k % 4)}s">${face(p)}</span>`;
+  const floatsAt = (ys, own) => (own ? people.slice(0, own.length) : people).map((p, k) => {
+    const [x, y] = (own || spots)[k % (own || spots).length], s = 38 + ((k * 7) % 22);
+    const fx = (x < 50 ? -1 : 1) * (160 + ((k * 37) % 120)), fy = (y < 50 ? -1 : 1) * (120 + ((k * 53) % 140));   // update 33: fly in from their side
+    return `<span class="fl" style="left:${x}%;top:${own ? y : Math.round(y * ys)}%;width:${s}px;height:${s}px;animation-delay:${-k * 1.3}s;animation-duration:${6 + (k % 4)}s;--fx:${fx}px;--fy:${fy}px;--fr:${(k % 2 ? 1 : -1) * (20 + k * 7)}deg;--dl:${(k * 0.07).toFixed(2)}s">${face(p)}</span>`;
   }).join("");
   const floats = floatsAt(1);
 
+  // update 33: every guest's film picks its own backgrounds and transitions from their id (the same every time it's made)
+  let seed0 = 7; for (const c of String(d.gid || "") + name + ((d.me && d.me.name) || "")) seed0 = (seed0 * 31 + c.charCodeAt(0)) >>> 0;
+  const rng = (s) => () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const rnd = rng(seed0);
+  const choose = (a) => a[Math.floor(rnd() * a.length)];
+  const num = (txt, n) => esc(txt).replace("§", `<b class="cn" data-n="${+n || 0}">0</b>`);
+  const pct = (v) => Math.round(v);
+  const bokeh = () => `<div class="dec bokeh" aria-hidden="true">${Array.from({ length: 9 }, () => { const s = 12 + pct(rnd() * 30);
+    return `<i style="left:${pct(rnd() * 92)}%;top:${pct(rnd() * 92)}%;width:${s}px;height:${s}px;opacity:${(0.25 + rnd() * 0.4).toFixed(2)};animation-delay:${-(rnd() * 8).toFixed(1)}s;animation-duration:${7 + pct(rnd() * 5)}s"></i>`; }).join("")}</div>`;
+  const twinkles = (cls, n, ch) => `<div class="dec ${cls}" aria-hidden="true">${Array.from({ length: n }, () =>
+    `<i style="left:${pct(rnd() * 94)}%;top:${pct(rnd() * 94)}%;font-size:${9 + pct(rnd() * 14)}px;animation-delay:${-(rnd() * 2.4).toFixed(1)}s">${ch}</i>`).join("")}</div>`;
+  const eqBars = () => `<div class="dec eq" aria-hidden="true">${Array.from({ length: 16 }, () => `<i style="animation-delay:${-(rnd() * 1.1).toFixed(2)}s;animation-duration:${(0.8 + rnd() * 0.7).toFixed(2)}s"></i>`).join("")}</div>`;
+  const CONF = ["#fde047", "#f472b6", "#60a5fa", "#4ade80", "#fb923c", "#ffffff"];
+  const confetti = () => `<div class="dec confetti" aria-hidden="true">${Array.from({ length: 24 }, () =>
+    `<i style="left:${pct(rnd() * 100)}%;background:${choose(CONF)};--cx:${pct(rnd() * 80 - 40)}px;animation-delay:${(0.2 + rnd() * 1.4).toFixed(2)}s;animation-duration:${(2.8 + rnd() * 1.6).toFixed(2)}s"></i>`).join("")}</div>`;
+  const decOpen = () => choose([bokeh, () => twinkles("stars", 14, "✦")])();
+  const decNight = () => choose([() => twinkles("spark", 12, "✦"), eqBars])();
+  const decAwards = () => choose([confetti, () => twinkles("stars", 12, "★")])();
+
   const scenes = [];
-  // 1. the big icon, everyone floating around it
-  scenes.push(`<div class="fls" aria-hidden="true">${floats}</div>${icon("hero")}<div class="big" style="font-size:38px">${esc(name)}</div>
-    <div class="pn">${esc(t("bye.wrap"))}${d.guests ? " · " + esc(t("bye.nguests", { n: d.guests })) : ""}</div>`);
-  // 2. the numbers
+  // 1. the big icon, everyone flying in around it
+  scenes.push({ k: "open", h: `${decOpen()}<div class="fls" aria-hidden="true">${floats}</div>${icon("hero")}<div class="big ttl" style="font-size:38px">${esc(name)}</div>
+    <div class="pn ttl2">${esc(t("bye.wrap"))}${d.guests ? " · " + num(t("bye.nguests", { n: "§" }), d.guests) : ""}</div>` });
+  // 2. the numbers, one at a time from alternating sides
+  const row = (n, label, line, k, timeTxt) => `<div class="srow${k % 2 ? " rt" : ""}" style="--dl:${(0.15 + k * 0.4).toFixed(2)}s">${timeTxt
+    ? `<b class="tm">${esc(timeTxt)}</b>` : `<b data-n="${+n || 0}" data-dl="${(0.15 + k * 0.4 + 0.25).toFixed(2)}">0</b>`}<div><div class="l">${esc(label)}</div>${line ? `<div class="r">${esc(line)}</div>` : ""}</div></div>`;
   if (host) {
-    scenes.push(`<div class="pn">${esc(t("bye.yourparty"))}</div><div class="tiles">
-      ${tile(d.guests, t("bye.guests"))}${tile(d.played, t("bye.played"))}${tile(d.hypes, t("bye.hypesall"))}
-      <div class="tl"><div class="stat tm">${esc(hrs(+d.minutes || 0))}</div><div class="stl">${esc(t("bye.music"))}</div></div></div>`);
+    scenes.push({ k: "night", h: `${decNight()}<div class="pn">${esc(t("bye.yourparty"))}</div><div class="rows">
+      ${row(d.guests, t("bye.guests"), "", 0)}${row(d.played, t("bye.played"), "", 1)}${row(d.hypes, t("bye.hypesall"), "", 2)}${row(0, t("bye.music"), "", 3, hrs(+d.minutes || 0))}</div>` });
+  } else if (!+d.songs && !+d.hypes) {
+    scenes.push({ k: "night", h: `${decNight()}<div class="pn">${esc(t("bye.yournight"))}</div><div class="q" style="font-size:25px">${esc(pick("bye.r.zero"))}</div>
+      <div class="rows">${row(0, t("bye.music"), "", 1, hrs(+d.minutes || 0))}</div>` });
   } else {
     const has = (k) => d[k] !== undefined;
-    scenes.push(`<div class="pn">${esc(t("bye.yournight"))}</div><div class="tiles">
-      ${tile(d.songs, t("bye.added"), pick("bye.r.songs"))}${tile(d.hypes, t("bye.hypes"), pick("bye.r.hypes"))}
-      ${has("got") ? tile(d.got, t("bye.got"), +d.songs ? pick("bye.r.got") : pick("bye.r.gotnone")) : ""}
-      <div class="tl"><div class="stat tm">${esc(hrs(+d.minutes || 0))}</div><div class="stl">${esc(t("bye.music"))}</div></div></div>
-      ${!+d.songs && !+d.hypes ? `<div class="q" style="font-size:19px;opacity:.9">${esc(pick("bye.r.zero"))}</div>` : ""}`);
+    scenes.push({ k: "night", h: `${decNight()}<div class="pn">${esc(t("bye.yournight"))}</div><div class="rows">
+      ${row(d.songs, t("bye.added"), +d.songs ? pick("bye.p.songs") : pick("bye.r.songs"), 0)}
+      ${row(d.hypes, t("bye.hypes"), +d.hypes ? pick("bye.p.hypes") : pick("bye.r.hypes"), 1)}
+      ${has("got") ? row(d.got, t("bye.got"), +d.got ? pick("bye.p.got") : +d.songs ? pick("bye.r.got") : pick("bye.r.gotnone"), 2) : ""}
+      ${row(0, t("bye.music"), "", 3, hrs(+d.minutes || 0))}</div>` });
   }
-  // 3. the awards
+  // 3. the awards, each with its own entrance (or the group photo when nobody won anything)
   const aw = d.awards || {};
-  const award = (a, label, line, med) => a ? `<div class="aw">${face(a, "lg")}<i class="md">${med}</i><div><small>${esc(label)}</small><b>${esc(a.name || "?")}</b><span>${esc(line)}</span></div></div>` : "";
-  const awards = award(aw.dj, t("bye.a.dj"), t("bye.a.djl", { n: aw.dj?.n }), "#1")
-    + award(aw.song, t("bye.a.song"), t("bye.a.songl", { x: aw.song?.title || "", n: aw.song?.n }), "🔥")
-    + award(aw.hyper, t("bye.a.hyper"), t("bye.a.hyperl", { n: aw.hyper?.n }), "⚡");
-  if (awards) scenes.push(`<div class="big" style="font-size:30px">${esc(t("bye.a.title"))}</div>${awards}`);
-  // 4. their song
+  const songImg = (title) => (top && top.title === title && top.image) || (d.party_top && d.party_top.title === title && d.party_top.image) || "";
+  // little icons that gather around the award's picture (never over the words)
+  const around = (ch, xs, ys, fly) => xs.map((x, k) => `<i class="fx" style="left:${x}px;top:${ys[k]}px;${fly ? `--bx:${fly[k][0]}px;--by:${fly[k][1]}px;` : ""}animation-delay:calc(var(--dl) + ${(0.3 + k * 0.13).toFixed(2)}s)">${ch}</i>`).join("");
+  const bolts = () => around("⚡", [2, 56, -2, 58], [-4, -6, 50, 48], [[-70, -40], [80, -50], [-60, 50], [90, 40]]);
+  const flames = () => around("🔥", [0, 54, 26], [-8, -8, 54]);
+  const awCards = [];
+  if (aw.dj) awCards.push(`<div class="aw aw-dj" style="--dl:${awCards.length * 0.55 + 0.9}s">${face(aw.dj, "lg")}<i class="md">#1</i><div><small>${esc(t("bye.a.dj"))}</small><b>${esc(aw.dj.name || "?")}</b><span>${esc(t("bye.a.djl", { n: aw.dj.n }))}</span></div></div>`);
+  if (aw.song) { const im = songImg(aw.song.title); awCards.push(`<div class="aw aw-song" style="--dl:${awCards.length * 0.55 + 0.9}s">${im ? `<img class="acov" alt="" src="${esc(im)}">` : face(aw.song, "lg")}${flames()}<div><small>${esc(t("bye.a.song"))}</small><b>${esc(aw.song.name || "?")}</b><span>${esc(t("bye.a.songl", { x: aw.song.title || "", n: aw.song.n }))}</span></div></div>`); }
+  if (aw.hyper) awCards.push(`<div class="aw aw-hyper" style="--dl:${awCards.length * 0.55 + 0.9}s">${face(aw.hyper, "lg")}${bolts()}<div><small>${esc(t("bye.a.hyper"))}</small><b>${esc(aw.hyper.name || "?")}</b><span>${esc(t("bye.a.hyperl", { n: aw.hyper.n }))}</span></div></div>`);
+  if (awCards.length) scenes.push({ k: "awards", h: `${decAwards()}<div class="big" style="font-size:28px">${esc(t("bye.a.title"))}</div><div class="trophy"><span class="vin"></span><span class="tro">🏆</span></div>${awCards.join("")}` });
+  else if (people.length) scenes.push({ k: "awards", h: `${decAwards()}<div class="big" style="font-size:28px">${esc(t("bye.noaw1"))}</div>
+    <div class="polaroid">${people.slice(0, 9).map((p) => face(p)).join("")}</div><div class="q" style="font-size:21px">${esc(t("bye.noaw2"))}</div>` });
+  // 4. their song: a record slides out, hype icons pile up, or a gold glow
+  const kind = top ? (top.kind || (host ? "party" : d.top_mine ? "mine" : "party")) : "";
+  const songLabel = host ? t("bye.fav") : kind === "mine" ? t("bye.top") : kind === "hyped" ? t("bye.tophyped") : t("bye.topparty");
   if (top) {
-    const kind = top.kind || (host ? "party" : d.top_mine ? "mine" : "party");
-    const label = host ? t("bye.fav") : kind === "mine" ? t("bye.top") : kind === "hyped" ? t("bye.tophyped") : t("bye.topparty");
-    const roast = !host && kind === "party" && !+d.songs && !+d.hypes ? pick("bye.r.song") : "";
-    scenes.push(`<div class="pn">${esc(label)}</div>${art(top.image)}<div style="font-size:24px;font-weight:800">${esc(top.title || "")}</div>
-      <div class="pn" style="margin-top:-8px">${esc([top.artist, top.hype ? t("bye.hyped", { n: top.hype }) : ""].filter(Boolean).join(" · "))}</div>
-      ${roast ? `<div class="pn" style="font-size:15px;max-width:320px">${esc(roast)}</div>` : ""}`);
+    const roast = !host && kind === "party" && !+d.songs && !+d.hypes ? pick("bye.r.song") : kind === "mine" ? pick("bye.p.mine") : kind === "hyped" ? pick("bye.p.hyped") : "";
+    const pile = kind === "hyped" ? [[-18, -10], [78, -14], [-22, 60], [84, 58], [30, -26], [36, 92]].map(([x, y], k) =>
+      `<i class="fx" style="left:${x}%;top:${y}%;animation-delay:${(0.6 + k * 0.18).toFixed(2)}s">${k % 2 ? "❤️‍🔥" : "🔥"}</i>`).join("") : "";
+    scenes.push({ k: "song", h: `<div class="pn">${esc(songLabel)}</div><div class="cvw">${kind === "mine" ? `<span class="rec"></span>` : ""}${kind !== "mine" && kind !== "hyped" ? `<span class="gold"></span>` : ""}${art(top.image)}${pile}</div>
+      <div style="font-size:24px;font-weight:800">${esc(top.title || "")}</div>
+      <div class="pn" style="margin-top:-8px">${esc(top.artist || "")}${top.hype ? " · " + num(t("bye.hyped", { n: "§" }), top.hype) : ""}</div>
+      ${roast ? `<div class="pn" style="font-size:15px;max-width:320px">${esc(roast)}</div>` : ""}` });
   }
-  // 5. the finale: camera flashes until they tap the button
-  const sub = host ? t("bye.forhost", { p: name }) : (typeof d.host === "string" && d.host ? t("bye.from", { p: name, x: d.host }) : t("bye.fromnone", { p: name }));
+  // 5. the finale: everything on one slide (also what Share photo sends); camera flashes until they tap the button
   const canShare = APP || !!navigator.share;
   const me = d.me || null;
-  scenes.push(`<div class="fls" aria-hidden="true">${floatsAt(0.55)}</div>${me ? face(me, "me") : icon("sm")}<div style="font-size:30px;font-weight:900">${esc(t(host ? "bye.over" : "bye.night"))}</div><div class="pn" style="margin-top:-8px">${esc(sub)}</div>
-    ${d.replay ? `<div class="pn" style="font-size:14px">${esc(t("bye.relive"))}</div>` : host && d.reopen ? `<div class="pn" style="font-size:14px">${esc(t("bye.reopen"))}</div>` : !host && APP ? `<div class="pn" style="font-size:14px">${esc(t("bye.saved"))}</div>` : ""}
-    <button type="button" class="go" id="byeGo">${esc(t("bye.btn"))}</button>
-    <div class="row2">${canShare ? `<button type="button" class="again" id="byeShare">${esc(t(APP ? "bye.sharevid" : "bye.share"))}</button>` : ""}
-    <button type="button" class="again" id="byeAgain">${esc(t("bye.again"))}</button></div>`);
+  let when = "";
+  try { when = d.at ? new Date(d.at).toLocaleDateString(LANG === "es" ? "es-MX" : "en-US", { weekday: "short", month: "short", day: "numeric" }) : ""; } catch {}
+  const meta = [when, hrs(+d.minutes || 0), d.guests ? t("bye.nguests", { n: d.guests }) : ""].filter(Boolean).join(" · ");
+  const first = String((me && me.name) || "").trim().split(/\s+/)[0];
+  const headline = host ? t("bye.over") : first ? t("bye.nightof", { x: first }) : t("bye.night");
+  const subl = host ? t("bye.hostthanks") : typeof d.host === "string" && d.host ? t("bye.thanksfrom", { x: d.host }) : t("bye.thanks");
+  const mc = (n, l) => `<div class="mc"><b>${+n || 0}</b><span>${esc(l)}</span></div>`;
+  const s3 = host ? mc(d.guests, t("bye.guests")) + mc(d.played, t("bye.played")) + mc(d.hypes, t("bye.hypesall"))
+    : mc(d.songs, t("bye.added")) + mc(d.hypes, t("bye.hypes")) + (d.got !== undefined ? mc(d.got, t("bye.got")) : `<div class="mc"><b>${esc(hrs(+d.minutes || 0))}</b><span>${esc(t("bye.music"))}</span></div>`);
+  const am = (a, l) => a ? `<div class="am">${face(a)}<small>${esc(l)}</small><b>${esc(a.name || "?")}</b></div>` : "";
+  const ams = [am(aw.dj, t("bye.a.dj")), am(aw.song, t("bye.a.songs")), am(aw.hyper, t("bye.a.hyper"))].filter(Boolean);
+  const note = d.replay ? t("bye.relive") : host && d.reopen ? t("bye.reopen") : "";
+  // the finale's faces stay around your photo, clear of the words and cards
+  const FIN = [[6, 11], [80, 10], [14, 18], [72, 17], [2, 4], [86, 3], [22, 7], [62, 6]];
+  scenes.push({ k: "end", h: `<div class="fls" aria-hidden="true">${floatsAt(1, FIN)}</div>
+    <div class="ftop">${icon("sm")}<div><b>${esc(name)}</b><span>${esc(meta)}</span></div></div>
+    ${me ? face(me, "me") : icon("sm")}<div class="fhl">${esc(headline)}</div><div class="fsub">${esc(subl)}</div>
+    <div class="s3 rise" style="--dl:.4s">${s3}</div>
+    ${top && top.title ? `<div class="scard rise" style="--dl:.65s">${top.image ? `<img alt="" src="${esc(top.image)}">` : `<div class="ph0"></div>`}<div><small>${esc(songLabel)}</small><b>${esc(top.title)}</b><span>${esc([top.artist, top.hype ? t("bye.hyped", { n: top.hype }) : ""].filter(Boolean).join(" · "))}</span></div></div>` : ""}
+    ${ams.length ? `<div class="a3 rise" style="--dl:.9s;--n:${ams.length}">${ams.join("")}</div>` : ""}
+    <div class="fbtm"><div class="row3"><button type="button" id="byeAgain">${esc(t("bye.again"))}</button>${canShare ? `<button type="button" id="byeShare">${esc(t(APP ? "bye.sharevid" : "bye.share"))}</button>` : ""}${APP ? `<button type="button" id="byePhoto">${esc(t("bye.sharephoto"))}</button>` : ""}</div>
+      <button type="button" class="go" id="byeGo">${esc(t("bye.btn"))}</button>${note ? `<div class="note">${esc(note)}</div>` : ""}</div>
+    <div class="brand">Queue Up!</div>` });
+  const kinds = scenes.map((s) => s.k);
 
   const cs = (top && Array.isArray(top.colors) && top.colors.length >= 3) ? top.colors
            : (d.party_top && Array.isArray(d.party_top.colors) && d.party_top.colors.length >= 3) ? d.party_top.colors : null;
@@ -1534,17 +1705,21 @@ function playBye(d) {   // update 28: the new film
   bg.style.setProperty("--c1", grad[0]); bg.style.setProperty("--c2", grad[1]); bg.style.setProperty("--c3", grad[2]);
   const box = $("bye"), wrap = $("byeScenes"), dots = box.querySelector(".dots"), flash = $("byeFlash");
   box.style.setProperty("--ring", grad[1]);
-  wrap.innerHTML = scenes.map((h, i) => `<div class="sc${i === 0 || i === scenes.length - 1 ? " first" : ""}${i === scenes.length - 1 ? " end" : ""}">${h}</div>`).join("");
+  wrap.innerHTML = scenes.map((sc, i) => `<div class="sc${i === 0 || i === scenes.length - 1 ? " first" : ""}${i === scenes.length - 1 ? " end" : ""}" data-k="${sc.k}">${sc.h}</div>`).join("");
   dots.innerHTML = scenes.map(() => "<i><b></b></i>").join("");
   box.classList.remove("hidden", "rec"); requestAnimationFrame(() => box.classList.add("on"));
   const FILM = APP && !!window.__filmData;
   if (APP && !d.replay && !FILM) toApp({ type: "bye" });   // update 26: the app stops slide-down and the mini player until the button is tapped
-  const els = [...wrap.children], bars = [...dots.querySelectorAll("b")], STEP = 5000;   // update 28: ~5 s a scene, ~25 s with the song's 30
+  const els = [...wrap.children], bars = [...dots.querySelectorAll("b")];
+  // update 33: each scene has its own length (live in the app, and the 20-second video: finale 4 s, the rest share 16 s)
+  const LIVE = { open: 4500, night: 6500, awards: 6500, song: 7000 }, VID = { open: 3000, night: 4000, awards: 4000, song: 5000 };
+  const STEP = (n) => LIVE[kinds[n]] || 5000;
   let i = -1, timer = null, popper = null;
   let sentFilm = false;
   // update 31: the HP server makes the share video while the film plays; the phone only makes one if the server can't
   let serverFilm = false;
-  const askServer = () => d.gid ? rpc("request_film", { p_gid: d.gid, p_guest: d.__guest || null, p_lang: LANG }).then(() => (serverFilm = true), () => false) : Promise.resolve(false);
+  let tz = null; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch {}
+  const askServer = () => d.gid ? rpc("request_film", { p_gid: d.gid, p_guest: d.__guest || null, p_lang: LANG, p_tz: tz }).then(() => (serverFilm = true), () => false) : Promise.resolve(false);
   if (APP && !FILM) askServer();
   let V = null;                                   // update 29: the app's video maker steps a virtual clock
   const now = () => V ? V.t * 1000 : performance.now();
@@ -1553,9 +1728,10 @@ function playBye(d) {   // update 28: the new film
     el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3)));
   });
   const countUp = (sc) => {
-    sc.querySelectorAll("[data-n]").forEach((el) => { el.dataset.t0 = now(); el.textContent = "0"; });
+    let most = 0;
+    sc.querySelectorAll("[data-n]").forEach((el) => { const dl = (+el.dataset.dl || 0.3) * 1000; most = Math.max(most, dl); el.dataset.t0 = now() + dl; el.textContent = "0"; });
     if (V) return;
-    const t0 = performance.now(), f = (t) => { tick(); if (t - t0 < 1200) requestAnimationFrame(f); };
+    const t0 = performance.now(), f = (t) => { tick(); if (t - t0 < 1200 + most) requestAnimationFrame(f); };
     requestAnimationFrame(f);
   };
   // update 29: the song's genre picks how scenes change
@@ -1565,10 +1741,27 @@ function playBye(d) {   // update 28: the new film
               ["soul", /r&b|soul|jazz|blues|funk/], ["pop", /pop/]];
   const setFx = (g) => {
     const m = FX.find(([, re]) => re.test(String(g || "").toLowerCase()));
-    if (m) box.dataset.fx = m[0]; else delete box.dataset.fx;
+    if (m) box.dataset.g = m[0]; else delete box.dataset.g;
+    planTrans(m && m[0]);
     $("byeSnow").innerHTML = m && m[0] === "holiday"
       ? Array.from({ length: 34 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${-(k * 0.83) % 9}s;animation-duration:${7 + (k % 5)}s;width:${3 + (k % 4)}px;height:${3 + (k % 4)}px"></i>`).join("") : "";
   };
+  // update 33: how each scene comes in. The song's genre gets one of its own; the rest vary per guest, never twice in a row.
+  const POOL = { night: ["facezoom", "zoom", "stripes", "split"], awards: ["whip", "glitch", "wipe", "pixel"], song: ["flash", "circle", "split", "zoom"], end: ["ink", "circle", "stripes", "frost"] };
+  const GENRE = { latin: "circle", soul: "ink", pop: "stripes", holiday: "frost", edm: "glitch", hiphop: "zoom", rock: "wipe" };
+  const FXD = { facezoom: ".75s", zoom: ".45s", stripes: ".8s", split: ".6s", whip: ".4s", glitch: ".5s", wipe: ".6s", pixel: ".6s", flash: ".3s", circle: ".75s", ink: "1.1s", frost: ".9s" };
+  let trans = [];
+  function planTrans(g) {
+    const r = rng(seed0 ^ 0x9e3779b9); let prev = "", used = false; trans = [];
+    for (let n = 1; n < kinds.length; n++) {
+      let pool = (POOL[kinds[n]] || POOL.song).filter((x) => x !== prev);
+      if (!(kinds[n - 1] === "open" && people.length)) pool = pool.filter((x) => x !== "facezoom");
+      let fx = !used && g && pool.includes(GENRE[g]) ? GENRE[g] : null;
+      if (fx) used = true; else fx = pool[Math.floor(r() * pool.length)];
+      trans[n] = fx; prev = fx;
+    }
+  }
+  planTrans(null);
   setFx(d.genre);
   const hit = () => { box.classList.remove("hit"); void box.offsetWidth; box.classList.add("hit"); };
   // camera flashes: a white burst somewhere, every so often
@@ -1589,19 +1782,26 @@ function playBye(d) {   // update 28: the new film
   const go = (n) => {
     if (n === i || n >= els.length || n < 0) return;
     clearTimeout(timer);
-    els.forEach((el, k) => { el.classList.toggle("out", k === i && i >= 0 && k !== n); el.classList.toggle("on", k === n); el.classList.toggle("in", k === n && i >= 0); });
+    els.forEach((el, k) => {
+      el.classList.toggle("out", k === i && i >= 0 && k !== n); el.classList.toggle("on", k === n); el.classList.toggle("in", k === n && i >= 0);
+      [...el.classList].filter((c) => c.startsWith("t-")).forEach((c) => el.classList.remove(c));
+      if (i >= 0 && (k === n || k === i) && trans[n] && n > 0 && !REDUCE.matches) el.classList.add("t-" + trans[n]);
+    });
+    box.style.setProperty("--fxd", FXD[trans[n]] || ".6s");
     const was = i;
     if (!V) setTimeout(() => els[was] && els[was].classList.remove("out"), 1300);
     bars.forEach((b, k) => { b.style.transition = "none"; b.style.width = k < n ? "100%" : "0";
-      if (k === n) { b.offsetWidth; b.style.transition = n === els.length - 1 ? "none" : `width ${STEP}ms linear`; b.style.width = "100%"; } });
-    if (n > 0 && box.dataset.fx) hit();
+      if (k === n) { b.offsetWidth; b.style.transition = n === els.length - 1 ? "none" : `width ${STEP(n)}ms linear`; b.style.width = "100%"; } });
+    const fx = trans[n];
+    box.classList.remove("hit-circle", "hit-wipe", "hit-flash");
+    if (n > 0 && i >= 0 && fx && (fx === "circle" || fx === "wipe" || fx === "flash")) { void box.offsetWidth; box.classList.add("hit-" + fx); }
     countUp(els[n]);
     i = n;
     $("byeTap").classList.toggle("hidden", n === els.length - 1);
     finale(n === els.length - 1);
     if (n === els.length - 1 && APP && !V && !FILM && !sentFilm && !serverFilm) { sentFilm = true; toApp({ type: "byeFinale", film: JSON.stringify({ ...d, __preview: preview }) }); }
     if (V) return;
-    if (n < els.length - 1) timer = setTimeout(() => go(n + 1), STEP);
+    if (n < els.length - 1) timer = setTimeout(() => go(n + 1), STEP(n));
     else if (onEnd) { const f = onEnd; onEnd = null; setTimeout(f, 5000); }
   };
 
@@ -1651,6 +1851,10 @@ function playBye(d) {   // update 28: the new film
     if (APP) { shareVideo(); return; }   // the app shares the film as a video
     navigator.share({ title: name, text: t("bye.sharetext", { p: name }), url: location.origin + location.pathname }).catch(() => {});
   };
+  // update 33: Share photo: the last slide as a picture (no buttons, no flashes, just "Queue Up!")
+  const ph = $("byePhoto");
+  if (ph) ph.onclick = (e) => { e.stopPropagation(); toApp({ type: "byeSharePhoto" }); };
+  window.__byeShot = (on) => { box.classList.toggle("shot", !!on); return true; };
   // update 31: wait for the server's video (with a progress bar in the app); the phone makes it if the server is off
   let waiting = false;
   const shareVideo = async () => {
@@ -1679,29 +1883,34 @@ function playBye(d) {   // update 28: the new film
     box.classList.add("rec"); box.classList.toggle("nbg", !!opt.nativeBg);
     if (opt.nativeBg) { document.documentElement.style.background = "transparent"; document.body.style.background = "transparent"; document.body.classList.add("byeonly"); }
     document.getAnimations().forEach((a) => { delete a.__v0; });
-    const fin = 4000, step = els.length > 1 ? (20000 - fin) / (els.length - 1) : 0;
-    V = { t: 0, pop: 0, step, fin, sceneAt: 0 }; i = -1;
-    return { seconds: ((els.length - 1) * step + fin) / 1000, audio: audio.currentSrc || audio.src || "", colors: grad };
+    const fin = 4000, raw = kinds.slice(0, -1).map((k) => VID[k] || 4000), sum = raw.reduce((a, b) => a + b, 0) || 1;
+    const at = [0]; raw.forEach((ms) => at.push(at[at.length - 1] + ms * 16000 / sum));
+    V = { t: 0, pop: 0, at, fin, sceneAt: 0, total: (at[at.length - 1] + fin) / 1000 }; i = -1;
+    return { seconds: V.total, audio: audio.currentSrc || audio.src || "", colors: grad };
   };
   window.__byeFrame = (T) => {
     if (!V) return false;
     V.t = T;
-    const n = Math.min(els.length - 1, Math.floor((T * 1000) / (V.step || 1)));
+    let n = 0; while (n < els.length - 1 && T * 1000 >= V.at[n + 1]) n++;
     if (n !== i) { go(n); V.sceneAt = T; }
     const last = n === els.length - 1;
-    if (last && !REDUCE.matches && T >= V.pop) { popOne(); V.pop = T + 0.25 + Math.random() * 0.7; }
+    const snapAt = V.total - 0.8;   // update 33: one last big flash, then it holds like a party photo
+    if (last && !REDUCE.matches && T >= V.pop && T < snapAt - 0.4) { popOne(); V.pop = T + 0.25 + Math.random() * 0.7; }
+    if (last && T >= snapAt && !V.snapped) { V.snapped = true; $("byeWhite").classList.add("snap"); }
     flash.querySelectorAll("i[data-end]").forEach((f) => { if (T > +f.dataset.end) f.remove(); });
     if (T - V.sceneAt > 1.3) els.forEach((el) => el.classList.remove("out"));
     tick();
     document.getAnimations().forEach((a) => { if (a.__v0 === undefined) a.__v0 = T; a.pause(); a.currentTime = (T - a.__v0) * 1000; });
     // still: a middle slide that has finished coming in and counting, and no snow
-    const still = !last && n > 0 && T - V.sceneAt > 1.4 && box.dataset.fx !== "holiday" && V.prevN === n;
+    // background motion on a settled scene moves at 12 fps (every other frame reuses the last picture)
+    V.f = (V.f || 0) + 1;
+    const still = !last && T - V.sceneAt > 1.6 && V.prevN === n && (V.f % 2 === 0) && box.dataset.g !== "holiday";
     V.prevN = n;
     return still ? "still" : true;
   };
   window.__byeFramesDone = () => {
     if (!V) return;
-    V = null; box.classList.remove("rec", "nbg");
+    V = null; box.classList.remove("rec", "nbg"); $("byeWhite").classList.remove("snap");
     document.documentElement.style.background = ""; document.body.style.background = ""; document.body.classList.remove("byeonly");
     document.getAnimations().forEach((a) => { delete a.__v0; a.play(); });
     i = -1; go(els.length - 1);
@@ -1843,7 +2052,7 @@ setInterval(paintTime, 1000);
   <div class="flow hidden" id="byeFlow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b></div>
   <div class="dots" aria-hidden="true"></div>
   <div class="snow" id="byeSnow" aria-hidden="true"></div>
-  <div class="ring" aria-hidden="true"></div><div class="leak" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div><div class="leak" aria-hidden="true"></div><div class="white" id="byeWhite" aria-hidden="true"></div>
   <div class="flash" id="byeFlash" aria-hidden="true"></div>
   <button type="button" class="song hidden" id="byeSong"><img alt="" id="byeSongArt"><span id="byeSongName"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tfs" data-i18n="bye.tapsound">Tap for sound</span></button>
   <audio id="byeAudio" preload="auto" playsinline></audio>
