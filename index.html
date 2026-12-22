@@ -220,6 +220,29 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 @keyframes byeEq { to { height: 12px; } }
 #bye .song .tfs { display: none; } #bye .song.ask .tfs { display: inline; } #bye .song.ask .eq { display: none; }
 #bye.rec .go, #bye.rec .row2, #bye.rec .tap, #bye.rec .song.ask { visibility: hidden; }
+/* update 29: scene changes by the song's genre */
+#bye .snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+#bye .snow i { position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: .85; animation: byeSnow 8s linear infinite; }
+@keyframes byeSnow { to { transform: translate(30px, 110vh); } }
+#bye .strobe { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+#bye[data-fx="latin"] .sc { transform: translateX(45%) rotate(5deg); transition: opacity .45s, transform .7s cubic-bezier(.34, 1.56, .64, 1); }
+#bye[data-fx="latin"].hit #byeScenes { animation: byeBounce .5s ease-out; }
+@keyframes byeBounce { 0%, 100% { transform: none; } 25% { transform: translateY(-10px) scale(1.02); } 55% { transform: translateY(6px); } 80% { transform: translateY(-3px); } }
+#bye[data-fx="edm"] .sc { transform: scale(1.3); filter: blur(10px); transition: opacity .3s, transform .35s ease-out, filter .35s; }
+#bye[data-fx="edm"].hit .strobe { animation: byeStrobe .45s steps(1); }
+@keyframes byeStrobe { 0% { opacity: .85; } 25% { opacity: 0; } 50% { opacity: .6; } 75%, 100% { opacity: 0; } }
+#bye[data-fx="hiphop"] .sc { transform: scale(.82); transition: opacity .12s, transform .28s cubic-bezier(.2, 2, .4, 1); }
+#bye[data-fx="hiphop"].hit #byeScenes { animation: byePunch .3s ease-out; }
+@keyframes byePunch { 0% { transform: scale(1.08); } 100% { transform: none; } }
+#bye[data-fx="pop"] .sc { transform: translateX(35%); filter: blur(12px); transition: opacity .7s, transform .7s cubic-bezier(.2, .8, .2, 1), filter .7s; }
+#bye[data-fx="rock"] .sc { transform: scale(1.08); transition: opacity .2s, transform .4s ease-out; }
+#bye[data-fx="rock"].hit .strobe { animation: byeFlashOnce .35s ease-out; }
+#bye[data-fx="rock"].hit #byeScenes { animation: byeShake .45s linear; }
+@keyframes byeFlashOnce { 0% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes byeShake { 0%, 100% { transform: none; } 15% { transform: translate(-8px, 4px) rotate(-1deg); } 35% { transform: translate(7px, -5px) rotate(1deg); } 55% { transform: translate(-5px, 3px); } 75% { transform: translate(3px, -2px); } }
+#bye[data-fx="soul"] .sc { transform: scale(1.05); transition: opacity 1.4s ease, transform 1.6s ease; }
+#bye[data-fx="holiday"] .sc { transform: translateY(-10px); transition: opacity 1s ease, transform 1.2s ease; }
+#bye[data-fx] .sc.on { transform: none; filter: none; }
 #bye .tap { position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 13px; opacity: .5; z-index: 2; }
 /* update 24b: sheets close by sliding down (no Close buttons), and only move up and down */
 .sheet .btn[data-close] { display: none; }
@@ -1490,23 +1513,44 @@ function playBye(d) {   // update 28: the new film
   if (APP && !d.replay) toApp({ type: "bye" });   // update 26: the app stops slide-down and the mini player until the button is tapped
   const els = [...wrap.children], bars = [...dots.querySelectorAll("b")], STEP = 5000;   // update 28: ~5 s a scene, ~25 s with the song's 30
   let i = -1, timer = null, popper = null;
-  const countUp = (sc) => sc.querySelectorAll("[data-n]").forEach((el) => {
-    const n = +el.dataset.n, t0 = performance.now();
-    const f = (now) => { const k = Math.min(1, (now - t0) / 1100); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
-    requestAnimationFrame(f);
+  let V = null;                                   // update 29: the app's video maker steps a virtual clock
+  const now = () => V ? V.t * 1000 : performance.now();
+  const tick = () => els[i] && els[i].querySelectorAll("[data-n]").forEach((el) => {
+    const n = +el.dataset.n, k = Math.min(1, Math.max(0, (now() - (+el.dataset.t0 || 0)) / 1100));
+    el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3)));
   });
+  const countUp = (sc) => {
+    sc.querySelectorAll("[data-n]").forEach((el) => { el.dataset.t0 = now(); el.textContent = "0"; });
+    if (V) return;
+    const t0 = performance.now(), f = (t) => { tick(); if (t - t0 < 1200) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  };
+  // update 29: the song's genre picks how scenes change
+  const FX = [["latin", /latin|reggae|urbano|salsa|bachata|cumbia|merengue|mexican|banda|corrido|tropical/],
+              ["edm", /electr|dance|house|techno|trance|edm|dubstep/], ["hiphop", /hip.?hop|rap|trap/],
+              ["holiday", /holiday|christmas|navidad/], ["rock", /rock|metal|punk|alternative|grunge/],
+              ["soul", /r&b|soul|jazz|blues|funk/], ["pop", /pop/]];
+  const setFx = (g) => {
+    const m = FX.find(([, re]) => re.test(String(g || "").toLowerCase()));
+    box.dataset.fx = m ? m[0] : "";
+    $("byeSnow").innerHTML = box.dataset.fx === "holiday"
+      ? Array.from({ length: 34 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${-(k * 0.83) % 9}s;animation-duration:${7 + (k % 5)}s;width:${3 + (k % 4)}px;height:${3 + (k % 4)}px"></i>`).join("") : "";
+  };
+  setFx(d.genre);
+  const hit = () => { box.classList.remove("hit"); void box.offsetWidth; box.classList.add("hit"); };
   // camera flashes: a white burst somewhere, every so often
-  const pop = () => {
+  const popOne = () => {
     const f = document.createElement("i");
     f.style.left = `${Math.random() * 90}%`; f.style.top = `${Math.random() * 60}%`;
     const s = 60 + Math.random() * 120; f.style.width = f.style.height = `${s}px`;
-    flash.appendChild(f); setTimeout(() => f.remove(), 900);
-    popper = setTimeout(pop, 250 + Math.random() * 700);
+    flash.appendChild(f);
+    if (V) f.dataset.end = V.t + 0.9; else setTimeout(() => f.remove(), 900);
   };
+  const pop = () => { popOne(); popper = setTimeout(pop, 250 + Math.random() * 700); };
   const finale = (on) => {
     flash.classList.toggle("on", on);
     clearTimeout(popper); popper = null;
-    if (on && !REDUCE.matches) pop();
+    if (on && !REDUCE.matches && !V) pop();
   };
   let onEnd = null;
   const go = (n) => {
@@ -1516,10 +1560,12 @@ function playBye(d) {   // update 28: the new film
     bars.forEach((b, k) => { b.style.transition = "none"; b.style.width = k < n ? "100%" : "0";
       if (k === n) { b.offsetWidth; b.style.transition = n === els.length - 1 ? "none" : `width ${STEP}ms linear`; b.style.width = "100%"; } });
     lights.style.opacity = String(n === els.length - 1 ? 0 : Math.max(.3, 1 - n * .15));
+    if (n > 0 && box.dataset.fx) hit();
     countUp(els[n]);
     i = n;
     $("byeTap").classList.toggle("hidden", n === els.length - 1);
     finale(n === els.length - 1);
+    if (V) return;
     if (n < els.length - 1) timer = setTimeout(() => go(n + 1), STEP);
     else if (onEnd) { const f = onEnd; onEnd = null; setTimeout(f, 5000); }
   };
@@ -1545,7 +1591,8 @@ function playBye(d) {   // update 28: the new film
     $("byeSongName").textContent = song.title;
     previewUrl(song).then((u) => {
       if (!u || !byeShown) return;
-      audio.src = u; chip.classList.remove("hidden");
+      setFx(u.genre);
+      audio.src = u.url; chip.classList.remove("hidden");
       startSong();
     });
   }
@@ -1559,6 +1606,33 @@ function playBye(d) {   // update 28: the new film
     e.stopPropagation();
     if (APP) { toApp({ type: "byeShare" }); return; }   // the app records the film as a video
     navigator.share({ title: name, text: t("bye.sharetext", { p: name }), url: location.origin + location.pathname }).catch(() => {});
+  };
+  // update 29: the app makes the video itself, one frame at a time (sharper, and with the song)
+  window.__byeFrames = () => {
+    clearTimeout(timer); clearTimeout(popper); popper = null;
+    audio.pause();
+    flash.querySelectorAll("i").forEach((f) => f.remove());
+    box.classList.add("rec");
+    document.getAnimations().forEach((a) => { delete a.__v0; });
+    V = { t: 0, pop: 0 }; i = -1;
+    return { seconds: ((els.length - 1) * STEP + 5000) / 1000, audio: audio.currentSrc || audio.src || "" };
+  };
+  window.__byeFrame = (T) => {
+    if (!V) return false;
+    V.t = T;
+    const n = Math.min(els.length - 1, Math.floor((T * 1000) / STEP));
+    if (n !== i) go(n);
+    if (n === els.length - 1 && !REDUCE.matches && T >= V.pop) { popOne(); V.pop = T + 0.25 + Math.random() * 0.7; }
+    flash.querySelectorAll("i[data-end]").forEach((f) => { if (T > +f.dataset.end) f.remove(); });
+    tick();
+    document.getAnimations().forEach((a) => { if (a.__v0 === undefined) a.__v0 = T; a.pause(); a.currentTime = (T - a.__v0) * 1000; });
+    return true;
+  };
+  window.__byeFramesDone = () => {
+    if (!V) return;
+    V = null; box.classList.remove("rec");
+    document.getAnimations().forEach((a) => { delete a.__v0; a.play(); });
+    i = -1; go(els.length - 1);
   };
   // update 28: the app records a video: play it once from the top without buttons, then say when it's done
   byeRecord = (on) => {
@@ -1585,8 +1659,8 @@ function previewUrl(s) {
     const id = prov && prov.startsWith("apple") ? (rest || "").split("/")[1] : null;
     const q = id ? `lookup?id=${encodeURIComponent(id)}` : `search?media=music&entity=song&limit=1&term=${encodeURIComponent(`${s.title || ""} ${s.artist || ""}`.trim())}`;
     const el = document.createElement("script");
-    const end = (u) => { delete window[cb]; el.remove(); done(u || null); };
-    window[cb] = (r) => end(r && r.results && r.results[0] && r.results[0].previewUrl);
+    const end = (u) => { if (!window[cb]) return; delete window[cb]; el.remove(); done(u || null); };
+    window[cb] = (r) => { const x = r && r.results && r.results[0]; end(x && x.previewUrl ? { url: x.previewUrl, genre: x.primaryGenreName || "" } : null); };
     el.onerror = () => end(null);
     setTimeout(() => window[cb] && end(null), 6000);
     el.src = `https://itunes.apple.com/${q}&callback=${cb}`;
@@ -1692,6 +1766,8 @@ setInterval(paintTime, 1000);
   <div class="flow hidden" id="byeFlow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b></div>
   <div class="lt" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="dots" aria-hidden="true"></div>
+  <div class="snow" id="byeSnow" aria-hidden="true"></div>
+  <div class="strobe" aria-hidden="true"></div>
   <div class="flash" id="byeFlash" aria-hidden="true"><b></b><b></b><b></b></div>
   <button type="button" class="song hidden" id="byeSong"><img alt="" id="byeSongArt"><span id="byeSongName"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tfs" data-i18n="bye.tapsound">Tap for sound</span></button>
   <audio id="byeAudio" preload="auto" playsinline></audio>
