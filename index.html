@@ -151,6 +151,10 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
 .ghostbar span { opacity: .6; }
 /* every sheet slides up smoothly, and back down when it closes */
 .sheet { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); }
+/* update 24b: sheets close by sliding down (no Close buttons), and only move up and down */
+.sheet .btn[data-close] { display: none; }
+.sheet { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+.back { overscroll-behavior: none; }
 @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 .back { transition: background-color .25s ease; }
 .back.closing { background-color: transparent; }
@@ -510,7 +514,7 @@ function setImg(el, url) { el.onerror = () => { el.onerror = null; el.src = BLAN
 // ---------------- sheets
 let lastFocus = null;
 // update 24: sheets grow from what you tapped (search: the button becomes the top bar) and slide away when closed
-const SHEET_FROM = { queueBack: "nextBtn", shareBack: "shareBtn" };
+const SHEET_FROM = {};      // update 24b: every sheet slides up from the bottom and slides back down
 const easeOut = "cubic-bezier(.2, .8, .2, 1)";
 function open(id, focusEl) {
   lastFocus = document.activeElement;
@@ -823,7 +827,15 @@ function numRow(tr, n) {
   return `<div class="item num"><span class="pos">${n}</span><div class="t"><div class="a">${esc(tr.title)}</div><div class="b">${esc(sub)}</div></div>${addBtn(tr)}</div>`;
 }
 $("browseBack").onclick = () => { stack.pop(); stack.length ? showTop() : (showResultsView(), $("results").querySelector("[data-open]")?.focus()); };
-$("searchBtn").onclick = () => { renderLimits(); open("searchBack", $("q")); };
+$("searchBtn").onclick = () => {
+  if (APP) {                    // update 24b: in the app, search is the app's own screen; it grows out of this button
+    const r = $("searchBtn").getBoundingClientRect();
+    $("searchBtn").classList.add("away");
+    toApp({ type: "search", x: r.left, y: r.top, w: r.width, h: r.height });
+    return;
+  }
+  renderLimits(); open("searchBack", $("q"));
+};
 $("infoBtn").onclick = () => open("infoBack");
 $("addForm").onsubmit = async (e) => {
   e.preventDefault();
@@ -1271,11 +1283,13 @@ function appHost(on) {
 if (APP && APPQ.get("host") === "1") appHost(true);
 window.appCmd = async (c, arg) => {
   if (c === "host") return appHost(arg);
+  if (c === "searchClosed") { $("searchBtn").classList.remove("away"); return; }
   if (!guest) return;
   if (c === "hype" || c === "skip") return react(c);
   if (c === "search") { $("searchBtn").onclick(); return; }
   if (c === "queue") { $("nextBtn").onclick(); return; }
   if (c === "refresh") return refresh();
+  if (c === "searchClosed") { $("searchBtn").classList.remove("away"); return; }
   if (c === "vol" && state && state.guest_volume) {
     const v = Math.max(0, Math.min(state.max_volume ?? 100, (state.volume ?? 0) + Number(arg || 0)));
     state.volume = v; $("vol").value = v; volFill(); $("volVal").textContent = `${v}%`; pushApp();
