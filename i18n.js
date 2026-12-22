@@ -234,7 +234,7 @@ const I18N = {
     "bye.saved": "Tonight's songs are saved in Library › History", "bye.savedweb": "Thanks for being part of tonight.",
     "bye.night": "What a night!", "bye.over": "Your party is over", "bye.from": "{p} · Thanks for coming, from {x}", "bye.fromnone": "{p} · Thanks for coming",
     "bye.forhost": "{p} · thanks for hosting!", "bye.music": "of music", "bye.topline": "Top song: {x}", "bye.favline": "Crowd favorite: {x}",
-    "bye.reopen": "Changed your mind? Tap Host a party on Home to reopen it within 30 minutes.", "bye.btn": "See you next time 👋", "bye.tap": "Tap to skip",
+    "bye.reopen": "Changed your mind? Tap Host a party on Home to reopen it within 30 minutes.", "bye.btn": "See you next time 👋", "bye.tap": "Tap to skip", "bye.again": "Watch again", "bye.relive": "Relive this night anytime from History.",
 
     "rm.btn": "Remove",
     "icon.photo": "Use a photo",
@@ -804,7 +804,7 @@ const I18N = {
     "bye.saved": "Las canciones de hoy están en Biblioteca › Historial", "bye.savedweb": "Gracias por ser parte de esta noche.",
     "bye.night": "¡Qué noche!", "bye.over": "Tu fiesta terminó", "bye.from": "{p} · Gracias por venir, de parte de {x}", "bye.fromnone": "{p} · Gracias por venir",
     "bye.forhost": "{p} · ¡gracias por ser anfitrión!", "bye.music": "de música", "bye.topline": "Canción top: {x}", "bye.favline": "Favorita del público: {x}",
-    "bye.reopen": "¿Cambiaste de opinión? Toca Organizar una fiesta en Inicio para reabrirla en los próximos 30 minutos.", "bye.btn": "¡Nos vemos pronto! 👋", "bye.tap": "Toca para saltar",
+    "bye.reopen": "¿Cambiaste de opinión? Toca Organizar una fiesta en Inicio para reabrirla en los próximos 30 minutos.", "bye.btn": "¡Nos vemos pronto! 👋", "bye.tap": "Toca para saltar", "bye.again": "Ver de nuevo", "bye.relive": "Revive esta noche cuando quieras desde el Historial.",
 
     "rm.btn": "Quitar",
     "icon.photo": "Usar una foto",
