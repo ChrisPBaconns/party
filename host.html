@@ -608,7 +608,7 @@
 </div>
 <script src="config.js"></script>
 <script src="auth.js?v=22"></script>
-<script src="i18n.js?v=21"></script>
+<script src="i18n.js?v=23"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -619,6 +619,9 @@ document.querySelectorAll("[data-i18n]").forEach((e) => { if (e.textContent.trim
 const tBase = t;
 t = (key, vars) => { const r = tBase(key, vars); return r === key && FB[key] ? FB[key] : r; };
 let pw = sessionStorage.getItem("party_host_pw") || "";
+// update 23: inside the iPhone app (Host tab)
+const APPH = !!window.__appAuth;
+const toApp = (m) => { try { window.webkit.messageHandlers.app.postMessage(m); } catch {} };
 let acct = sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
 const hostOn = () => !!(pw || acct);
 let lastCode = null;
@@ -771,6 +774,7 @@ function render(s) {
   renderAi(s);
   renderSpk(s);
   lastState = s;
+  if (APPH) toApp({ type: "hosting", code: s.code, name: s.party_name || "", open: !!s.open, waiting: (s.join_waiting || []).length });
   drawQR(s.code);
   for (const id of ["openClose", "openClose2"]) {
     $(id).textContent = t(s.open ? "h.closeadd" : "h.openadd");
@@ -942,6 +946,8 @@ async function login() {
   pw = $("pw").value;
   if (await act("check")) {
     sessionStorage.setItem("party_host_pw", pw);
+    // update 23: in the app, remember this account as the main host so the password isn't needed next time
+    if (APPH && window.partyAuth && window.partyAuth.signedIn()) rpc("link_main_host", { p_pin: pw }).catch(() => {});
     $("loginMain").classList.add("hidden");
     $("host").classList.remove("hidden");
     go(page, false);
@@ -1040,7 +1046,9 @@ $("saveMax").onclick = () => act("set_max", null, $("maxW").value).then((ok) => 
 $("saveVotes").onclick = () => act("set_votes", null, $("votesR").value).then((ok) => ok && toast(t("h.saved")));
 $("saveMaxVol").onclick = () => act("set_max_volume", null, $("maxVol").value).then((ok) => ok && toast(t("h.saved")));
 $("endParty").onclick = () => {
-  if (confirm(t("h.end.confirm"))) act("end_party");
+  if (!confirm(t("h.end.confirm"))) return;
+  spkStop();                                   // update 23: this phone stops playing right away (no glitchy leftovers)
+  act("end_party").then((ok) => { if (ok) toApp({ type: "ended" }); });
 };
 $("logout").onclick = (e) => { e.preventDefault(); logout(); };
 
@@ -1057,11 +1065,20 @@ function paintHostStatus(me) {
   $("hsNoCode").classList.add("hidden");
   if (me.status === "pending") {
     box.innerHTML = `<div class="hstat"><b>${esc(t("hs.pending"))}</b><p>${esc(t("hs.pending.text"))}</p></div>`;
+  } else if (me.status === "ended" && me.can_reopen) {
+    box.innerHTML = `<div class="hstat"><b>${esc(t("hs.ended"))}</b><p>${esc(t("hs.ended.text"))}</p><button type="button" id="hsReopen">${esc(t("hs.reopen"))}</button></div>`;
+  } else if (me.status === "ended") {
+    box.innerHTML = `<div class="hstat"><b>${esc(t("hs.ended"))}</b><p>${esc(t("hs.ended.late"))}</p><button type="button" id="hsAsk">${esc(t("hs.askagain"))}</button></div>`;
   } else if (me.status === "denied" || me.status === "removed") {
     box.innerHTML = `<div class="hstat"><b>${esc(t("hs.denied"))}</b><p>${esc(t("hs.denied.text"))}</p><button type="button" id="hsAsk">${esc(t("hs.askagain"))}</button></div>`;
   } else {
     box.innerHTML = `<div class="hstat"><b>${esc(t("hs.notyet"))}</b><p>${esc(t("hs.notyet.text"))}</p><button type="button" id="hsAsk">${esc(t("hs.ask"))}</button></div>`;
   }
+  const reopen = $("hsReopen");
+  if (reopen) reopen.onclick = async () => {
+    try { meNow = await rpc("host_reopen", {}); if (meNow.status === "approved") enterAcct(); else paintHostStatus(meNow); }
+    catch (e) { toast(friendly(e), true); }
+  };
   const ask = $("hsAsk");
   if (ask) ask.onclick = async () => { try { meNow = await rpc("host_ask", {}); paintHostStatus(meNow); } catch (e) { toast(friendly(e), true); } };
   clearInterval(mePoll);
