@@ -17,7 +17,7 @@
 <style>
 /* update 21: one link for everyone (start page, Host a party sheet, host invites) */
 .startform { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-.startcode { width: 100%; box-sizing: border-box; height: 58px; border-radius: 14px; border: 2px solid #ffffff60; background: #ffffff1a; color: #fff;
+.join .startcode, .startcode { width: 100%; min-height: 58px; box-sizing: border-box; height: 58px; border-radius: 14px; border: 2px solid #ffffff60; background: #ffffff1a; color: #fff;
   text-align: center; font: 800 28px "Space Grotesk", Inter, sans-serif; letter-spacing: 0.35em; text-transform: uppercase; padding-left: 0.35em; }
 .startcode::placeholder { color: #ffffff55; }
 .startcode:focus { outline: none; border-color: #fff; }
@@ -106,11 +106,24 @@
 @media (prefers-reduced-motion: reduce) { .flow b { animation: none; } }
 #flow { position: fixed; inset: 0; z-index: -1; }
 body.nocolor #flow { opacity: 0; }
+/* update 21: start, join and host invite screens use the warm orange to purple flow */
+body.welcome #flow { --c3: #0e0a18 !important; opacity: 1 !important; }
+body.welcome .flow::after { background: none; }
+/* the five logo colors: cyan, blue, violet, pink, orange */
+body.welcome .flow b { opacity: .75; }
+body.welcome .flow .fa { background: radial-gradient(closest-side, #fb923c 0%, #fb923c 15%, transparent 100%); }
+body.welcome .flow .fb { background: radial-gradient(closest-side, #22d3ee 0%, #22d3ee 15%, transparent 100%); opacity: .6; }
+body.welcome .flow .fc { background: radial-gradient(closest-side, #f472b6 0%, #f472b6 15%, transparent 100%); }
+body.welcome .flow .fd { background: radial-gradient(closest-side, #a78bfa 0%, #a78bfa 15%, transparent 100%); }
+.flow .fe { display: none; }
+body.welcome .flow .fe { display: block; width: 70vmax; height: 70vmax; left: 10vmax; top: 20vmax; opacity: .55;
+  background: radial-gradient(closest-side, #60a5fa 0%, #60a5fa 15%, transparent 100%); animation: flowB 27s ease-in-out infinite alternate-reverse; }
+body.welcome .flow::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #0e0a1840; }
 @media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
 </style>
 </head>
 <body class="nocolor">
-<div class="flow" id="flow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b></div>
+<div class="flow" id="flow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b><b class="fe"></b></div>
 
 <!-- no party code in the link -->
 <main id="nocode" class="screen hidden">
@@ -405,7 +418,7 @@ let guest = null, state = null, volDragging = false, lastNoticeAt = null, lastRe
 const $ = (id) => document.getElementById(id);
 
 let screenNow = null;
-function show(id) { screenNow = id; for (const s of ["nocode", "hostinv", "join", "wait", "nope", "mine", "party"]) $(s).classList.toggle("hidden", s !== id); }
+function show(id) { screenNow = id; document.body.classList.toggle("welcome", id !== "party"); for (const s of ["nocode", "hostinv", "join", "wait", "nope", "mine", "party"]) $(s).classList.toggle("hidden", s !== id); }
 function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem(OLDKEY)); } catch { return null; } }
 function saveGuest(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
 function forgetGuest() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch {} guest = null; }
