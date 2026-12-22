@@ -15,7 +15,7 @@ html, body { margin: 0; height: 100%; background: #12142e; overflow: hidden; }
 body { font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 body.idle-mouse { cursor: none; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0;
-  box-sizing: border-box; padding: 56px 64px; overflow: hidden;
+  box-sizing: border-box; padding: 56px 64px; overflow: hidden; z-index: 0;
   background: linear-gradient(180deg, var(--tint, #2a2f6b) 0%, #12142e 100%); transition: background 1.2s; }
 .hidden { display: none !important; }
 .brand { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffffffb3; }
@@ -112,10 +112,29 @@ body.idle-mouse { cursor: none; }
 .bigmsg { font-size: 52px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; max-width: 640px; }
 .submsg { font-size: 22px; color: #ffffffb3; margin-top: 14px; max-width: 640px; line-height: 1.35; }
 .submsg b { color: #fff; letter-spacing: .08em; }
+
+/* Update 18: flowing album colors (Apple Music style). Soft color blobs drift slowly; no blur filter, so it's light on phones. */
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #3c3c41; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #3c3c41; }
+@property --c3 { syntax: '<color>'; inherits: true; initial-value: #1e1e22; }
+.flow { overflow: hidden; pointer-events: none; background: var(--c3); transition: --c1 1.6s ease, --c2 1.6s ease, --c3 1.6s ease, opacity 1s ease; }
+.flow b { position: absolute; border-radius: 50%; will-change: transform; }
+.flow .fa { width: 1150px; height: 1150px; left: -420px; top: -520px; background: radial-gradient(closest-side, var(--c1) 0%, var(--c1) 30%, transparent 100%); animation: flowA 19s ease-in-out infinite alternate; }
+.flow .fb { width: 1050px; height: 1050px; right: -260px; top: -260px; background: radial-gradient(closest-side, var(--c2) 0%, var(--c2) 30%, transparent 100%); animation: flowB 23s ease-in-out infinite alternate; }
+.flow .fc { width: 1000px; height: 1000px; left: -150px; bottom: -600px; background: radial-gradient(closest-side, var(--c1) 0%, var(--c1) 30%, transparent 100%); opacity: .8; animation: flowC 29s ease-in-out infinite alternate; }
+.flow .fd { width: 900px; height: 900px; left: 250px; bottom: -480px; background: radial-gradient(closest-side, var(--c2) 0%, var(--c2) 30%, transparent 100%); opacity: .7; animation: flowA 33s ease-in-out infinite alternate-reverse; }
+.flow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0000 0%, #0000 45%, #00000059 100%); }
+@keyframes flowA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(22%, 14%) scale(1.15); } 100% { transform: translate(6%, 30%) scale(.92); } }
+@keyframes flowB { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-26%, 12%) scale(.88); } 100% { transform: translate(-8%, -20%) scale(1.18); } }
+@keyframes flowC { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(18%, -26%) rotate(160deg) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .flow b { animation: none; } }
+#flow { position: absolute; inset: 0; z-index: -1; }
+#flow::after { background: linear-gradient(180deg, #0000 0%, #00000014 40%, #00000073 100%); }
 </style>
 </head>
 <body>
 <div id="stage">
+<div class="flow" id="flow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b></div>
   <section id="main" class="hidden">
     <div class="cover" id="mCover"></div>
     <div class="right">
@@ -253,6 +272,9 @@ function render() {
   drawQrs(s.qr_code, s.wifi);
   const np = s.now_playing;
   $("stage").style.setProperty("--tint", np && np.color ? np.color : "#2a2f6b");
+  { const tint = np && np.color ? np.color : "#2a2f6b";
+    const cs = (np && Array.isArray(np.colors) && np.colors.length >= 3) ? np.colors : [tint, `color-mix(in srgb, ${tint} 70%, #fff)`, "#12142e"];
+    const fl = document.getElementById("flow"); fl.style.setProperty("--c1", cs[0]); fl.style.setProperty("--c2", cs[1]); fl.style.setProperty("--c3", cs[2]); }
 
   if (!np) {
     show("idle");

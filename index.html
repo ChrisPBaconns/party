@@ -65,10 +65,28 @@
 .pop .emailbox input { border-color: #e4e2dc; background: #fbfaf8; color: #16161a; height: 44px; }
 .pop .emailbox button { height: 44px; border-radius: 12px; border: none; background: var(--tint); color: #fff; font-weight: 700; padding: 0 14px; }
 #gSave.on { color: #e11d48; }
+/* Update 18: flowing album colors (Apple Music style). Soft color blobs drift slowly; no blur filter, so it's light on phones. */
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #3c3c41; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #3c3c41; }
+@property --c3 { syntax: '<color>'; inherits: true; initial-value: #1e1e22; }
+.flow { overflow: hidden; pointer-events: none; background: var(--c3); transition: --c1 1.6s ease, --c2 1.6s ease, --c3 1.6s ease, opacity 1s ease; }
+.flow b { position: absolute; border-radius: 50%; will-change: transform; }
+.flow .fa { width: 110vmax; height: 110vmax; left: -45vmax; top: -45vmax; background: radial-gradient(closest-side, var(--c1) 0%, var(--c1) 30%, transparent 100%); animation: flowA 19s ease-in-out infinite alternate; }
+.flow .fb { width: 100vmax; height: 100vmax; right: -45vmax; top: -10vmax; background: radial-gradient(closest-side, var(--c2) 0%, var(--c2) 30%, transparent 100%); animation: flowB 23s ease-in-out infinite alternate; }
+.flow .fc { width: 95vmax; height: 95vmax; left: -20vmax; bottom: -50vmax; background: radial-gradient(closest-side, var(--c1) 0%, var(--c1) 30%, transparent 100%); opacity: .8; animation: flowC 29s ease-in-out infinite alternate; }
+.flow .fd { width: 80vmax; height: 80vmax; right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, var(--c2) 0%, var(--c2) 30%, transparent 100%); opacity: .7; animation: flowA 33s ease-in-out infinite alternate-reverse; }
+.flow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0000 0%, #0000 45%, #00000059 100%); }
+@keyframes flowA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(22%, 14%) scale(1.15); } 100% { transform: translate(6%, 30%) scale(.92); } }
+@keyframes flowB { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-26%, 12%) scale(.88); } 100% { transform: translate(-8%, -20%) scale(1.18); } }
+@keyframes flowC { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(18%, -26%) rotate(160deg) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .flow b { animation: none; } }
+#flow { position: fixed; inset: 0; z-index: -1; }
+body.nocolor #flow { opacity: 0; }
 @media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
 </style>
 </head>
 <body class="nocolor">
+<div class="flow" id="flow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b></div>
 
 <!-- no party code in the link -->
 <main id="nocode" class="screen hidden">
@@ -298,9 +316,9 @@
 
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=17"></script>
-<script src="auth.js?v=17"></script>
-<script src="common.js?v=17"></script>
+<script src="i18n.js?v=18"></script>
+<script src="auth.js?v=18"></script>
+<script src="common.js?v=18"></script>
 <script>
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
 const INVITE = (new URLSearchParams(location.search).get("i") || "").trim();   // who sent this invite (only the host sees it)
@@ -865,6 +883,8 @@ function render(s) {
   const tint = (np && np.color) || "#3c3c41";
   document.body.classList.toggle("nocolor", !(np && np.color));
   document.body.style.setProperty("--tint", tint);
+  const cs = (np && Array.isArray(np.colors) && np.colors.length >= 3) ? np.colors : [tint, `color-mix(in srgb, ${tint} 70%, #fff)`, `color-mix(in srgb, ${tint} 45%, #000)`];
+  const fl = $("flow"); fl.style.setProperty("--c1", cs[0]); fl.style.setProperty("--c2", cs[1]); fl.style.setProperty("--c3", cs[2]);
   document.body.style.setProperty("--sheet", `color-mix(in srgb, ${tint} 55%, #0b0b16)`);
   $("themeColor").content = tint;
 
