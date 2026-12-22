@@ -1128,26 +1128,48 @@ function spkKind() {
   return t("spk.devname.computer");
 }
 function spkLoad() {                                   // load the web speaker early, so a tap starts sound at once (iPhone)
-  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=20").catch((e) => { SPK.mod = null; throw e; });
+  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=20").then((m) => (SPK.M = m)).catch((e) => { SPK.mod = null; throw e; });
   return SPK.mod;
 }
 async function spkWake() {
   try { if ("wakeLock" in navigator && document.visibilityState === "visible" && SPK.p) SPK.lock = await navigator.wakeLock.request("screen"); } catch {}
 }
 document.addEventListener("visibilitychange", () => { if (SPK.p && document.visibilityState === "visible") spkWake(); });
+// A tiny silent sound: playing it inside the tap unlocks the audio element, so iPhones (which only allow
+// sound that starts from a tap) keep playing when the party music arrives a moment later.
+const SPK_SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+function spkUnlock() {
+  if (!SPK.el) { SPK.el = new Audio(); SPK.el.setAttribute("playsinline", ""); SPK.el.preload = "auto"; }
+  try { SPK.el.src = SPK_SILENT; const pr = SPK.el.play(); if (pr) pr.catch(() => {}); } catch {}
+  return SPK.el;
+}
+function spkWakeAudio() {
+  try {
+    const ap = SPK.p && SPK.p.audioProcessor;
+    if (!ap) return;
+    if (!ap.audioContext) ap.initAudioContext();
+    if (ap.audioContext && ap.audioContext.state === "suspended") ap.audioContext.resume().catch(() => {});
+    if (SPK.el && SPK.el.paused && SPK.el.srcObject) SPK.el.play().catch(() => {});
+  } catch (e) { console.warn("speaker audio", e); }
+}
+// any tap on the page wakes the speaker's sound if the phone put it to sleep
+for (const ev of ["touchend", "click"]) document.addEventListener(ev, spkWakeAudio, { passive: true });
 async function spkStart() {
   if (SPK.busy || !SPK.info) return;
+  const el = spkUnlock();                              // must happen right in the tap, before any await
   SPK.busy = true; SPK.err = false; paintSpk();
   try {
-    const { SendspinPlayer } = await spkLoad();
+    const { SendspinPlayer } = SPK.M || await spkLoad();   // already loaded: no wait, so we're still inside the tap
     if (SPK.p) { try { SPK.p.disconnect("user_request"); } catch {} }
     const name = `${(lastState && lastState.party_name) || "Party"} · ${spkKind()}`.slice(0, 60);
     const p = new SendspinPlayer({
       playerId: SPK.info.id, baseUrl: SPK.info.url, clientName: name, codecs: ["opus", "flac", "pcm"],
+      audioElement: /iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? el : undefined,
       correctionMode: "quality-local",
       onStateChange: (st) => { const was = SPK.playing; SPK.playing = !!st.isPlaying; if (was !== SPK.playing) paintSpk(); },
     });
     SPK.p = p;
+    spkWakeAudio();                                    // create + start its audio now, inside the tap (iPhone rule)
     try { await p.connect(); }
     catch (e) { try { p.disconnect("user_request"); } catch {} throw e; }   // stop its retries, or two speakers fight later
     try { p.setVolume(SPK.vol); } catch {}
