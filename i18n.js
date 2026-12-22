@@ -225,6 +225,8 @@ const I18N = {
     "save": "Save",
     "name.note": "Your songs in line show the new name too.",
     "leave": "Not you? Join as someone else",
+    "app.leave": "Leave",
+    "app.min": "Minimize player",
     "name.changed": "Name changed",
     // messages from the music worker
     "w.added": (v) => `Added ${v.n} song${v.n === 1 ? "" : "s"}` + (v.later ? ` (${v.now} in line now, ${v.later} more join as yours play)` : ""),
@@ -769,6 +771,8 @@ const I18N = {
     "save": "Guardar",
     "name.note": "Tus canciones en la fila también muestran el nuevo nombre.",
     "leave": "¿No eres tú? Entra como otra persona",
+    "app.leave": "Salir",
+    "app.min": "Minimizar reproductor",
     "name.changed": "Nombre cambiado",
     "w.added": (v) => `${v.n === 1 ? "Se agregó 1 canción" : `Se agregaron ${v.n} canciones`}` + (v.later ? ` (${v.now} en la fila ahora, ${v.later} más entran cuando suenen las tuyas)` : ""),
     "w.skipped": "Saltada por votación: {x}",

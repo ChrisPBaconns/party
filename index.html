@@ -121,6 +121,23 @@ body.welcome .flow .fe { display: block; width: 70vmax; height: 70vmax; left: 10
 body.welcome .flow::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #0e0a1840; }
 @media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
 </style>
+<style>
+/* update 22: the iPhone app shows this page inside the app ("app mode") */
+.pname, .appleave, .appgrab { display: none; }
+body.app #party .brand, body.app #meChip { display: none; }
+body.app #party .pname { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; margin-right: 10px; }
+body.app #party .appleave { display: flex; padding: 4px 14px 4px 12px; color: #fff; }
+body.app #party .appgrab { display: flex; justify-content: center; align-items: center; border: none; background: none; height: 22px; margin: -12px 0 -14px; flex: none; padding: 0; }
+body.app #party .appgrab i { width: 40px; height: 5px; border-radius: 9px; background: #ffffff73; }
+body.app #party .next { border-radius: 999px; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.22); padding: 6px 16px 6px 8px; min-height: 56px; }
+body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
+@media (orientation: landscape) and (min-width: 600px) {
+  body.app #party .appgrab { display: none; }
+  body.app #party .next { min-height: 52px; padding: 5px 14px 5px 6px; }
+  body.app #party .next .mini { width: 36px; height: 36px; }
+}
+</style>
 </head>
 <body class="nocolor">
 <div class="flow" id="flow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b><b class="fe"></b></div>
@@ -224,12 +241,15 @@ body.welcome .flow::before { content: ""; position: absolute; inset: 0; z-index:
 
 <!-- the player -->
 <main id="party" class="screen hidden">
+  <button class="appgrab" id="appGrab" aria-label="Minimize player" data-i18n-aria="app.min"><i></i></button>
   <div class="top">
     <span class="brand">Party Queue</span>
+    <span class="pname" id="appName"></span>
     <div class="topr">
       <button class="iconbtn" id="shareBtn" aria-label="Share" data-i18n-aria="share" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
       <button class="chip" id="meChip" aria-haspopup="dialog"><span class="av" id="meAv"></span><span class="nm" id="meName"></span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffffbf" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="chip appleave" id="appLeave"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="nm" data-i18n="app.leave">Leave</span></button>
     </div>
   </div>
 
@@ -401,6 +421,12 @@ body.welcome .flow::before { content: ""; position: absolute; inset: 0; z-index:
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
 const HOSTINV = (new URLSearchParams(location.search).get("host") || "").trim().toUpperCase();   // update 21: host invite link
 const INVITE = (new URLSearchParams(location.search).get("i") || "").trim();   // who sent this invite (only the host sees it)
+// update 22: app mode. The iPhone app opens this page with ?app=1&name=...&g=<guest id it remembers for this party>
+const APPQ = new URLSearchParams(location.search);
+const APP = APPQ.get("app") === "1" && !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.app);
+const APPNAME = (APPQ.get("name") || "").trim().slice(0, 24);
+function toApp(m) { if (APP) { try { window.webkit.messageHandlers.app.postMessage(m); } catch {} } }
+if (APP) document.body.classList.add("app");
 const KEY = "party_guest";              // one guest pass on this phone; it keeps working when the party code changes
 const OLDKEY = "party_guest_" + code;   // where pages before update 16 kept it
 const DEVKEY = "party_device";          // stays on this phone, even after the party ends
@@ -419,9 +445,12 @@ const $ = (id) => document.getElementById(id);
 
 let screenNow = null;
 function show(id) { screenNow = id; document.body.classList.toggle("welcome", id !== "party"); for (const s of ["nocode", "hostinv", "join", "wait", "nope", "mine", "party"]) $(s).classList.toggle("hidden", s !== id); }
-function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem(OLDKEY)); } catch { return null; } }
-function saveGuest(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
-function forgetGuest() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch {} guest = null; }
+function loadGuest() {
+  if (APP) { const g = (APPQ.get("g") || "").trim(); return g ? { id: g, name: APPNAME || "Guest" } : null; } try { return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem(OLDKEY)); } catch { return null; } }
+function saveGuest(g) {
+  if (APP) { toApp({ type: "guest", id: g.id, name: g.name }); return; } try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
+function forgetGuest() {
+  if (APP) { guest = null; toApp({ type: "forget" }); return; } try { localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch {} guest = null; }
 function colorFor(name) { let h = 0; for (const c of String(name || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
 function avatar(el, name) { el.textContent = (String(name || "?").trim()[0] || "?").toUpperCase(); el.style.background = colorFor(name); }
 function avHtml(name) { return `<span class="av" style="background:${colorFor(name)}">${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</span>`; }
@@ -698,7 +727,7 @@ async function react(kind) {
   try {
     const r = await rpc("react", { p_code: code, p_guest: guest.id, p_kind: kind });
     Object.assign(state, { hype: r.hype, skips: r.skips, skip_needed: r.skip_needed, my_hype: r.my_hype, my_skip: r.my_skip });
-    paintActions();
+    paintActions(); pushApp();
   } catch (e) { handleErr(e); }
 }
 $("hypeBtn").onclick = () => react("hype");
@@ -1000,12 +1029,14 @@ function render(s) {
   if (s.me && s.me !== guest.name) { guest.name = s.me; saveGuest(guest); paintMe(); }
   codeDeadline = s.code_left == null ? null : Date.now() + s.code_left * 1000;
   paintShare();
+  pushApp();
 }
-function turnedAway() { forgetGuest(); show("nope"); }
+function pushApp() { if (APP && guest && state) toApp({ type: "state", guest: guest.id, state }); }
+function turnedAway() { forgetGuest(); show("nope"); toApp({ type: "nope" }); }
 function handleErr(e) {
   if (e.code === "not_allowed") return turnedAway();
   if (e.code === "waiting_for_host") return refresh();
-  if (e.code === "unknown_guest") { forgetGuest(); show(code ? "join" : "nocode"); }
+  if (e.code === "unknown_guest") { forgetGuest(); if (APP) return appJoin(); show(code ? "join" : "nocode"); }
   toast(friendly(e), true);
 }
 async function refresh() {
@@ -1019,7 +1050,7 @@ async function refresh() {
   }
   catch (e) {
     if (e.code === "not_allowed") turnedAway();
-    else if (e.code === "unknown_guest") { forgetGuest(); show(code ? "join" : "nocode"); }
+    else if (e.code === "unknown_guest") { forgetGuest(); if (APP) appJoin(); else show(code ? "join" : "nocode"); }
   }
 }
 function start() { show("party"); paintMe(); refresh(); }
@@ -1038,11 +1069,49 @@ document.addEventListener("langchange", () => {
 });
 
 $("joinBtn").onclick = join;
-$("retryBtn").onclick = () => { if (code) show("join"); else show("nocode"); };
+$("retryBtn").onclick = () => { if (APP) return appJoin(); if (code) show("join"); else show("nocode"); };
 $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
 paintAcct();
+// update 22: app mode joins by itself with the name from the app, and tells the app what happens
+let appJoining = false;
+async function appJoin() {
+  if (appJoining) return; appJoining = true;
+  try {
+    guest = { id: await rpc("join_party", { p_code: code, p_name: APPNAME || "Guest", p_device: deviceId(), p_invite: INVITE || null }), name: APPNAME || "Guest" };
+    saveGuest(guest); paintMe(); await refresh(); appParty();
+  } catch (e) {
+    if (e.code === "not_allowed") { show("nope"); toApp({ type: "nope" }); }
+    else { toApp({ type: "error", code: e.code || "" }); show("nope"); $("nopeT") && ($("nopeT").textContent = friendly(e)); }
+  } finally { appJoining = false; }
+}
+async function appParty() {
+  if (!APP || !guest) return;
+  try { const p = await rpc("guest_party", { p_guest: guest.id }); if (p) { $("appName").textContent = p.name || ""; toApp({ type: "party", info: p }); } } catch {}
+}
+window.appCmd = async (c, arg) => {
+  if (!guest) return;
+  if (c === "hype" || c === "skip") return react(c);
+  if (c === "search") { $("searchBtn").onclick(); return; }
+  if (c === "queue") { $("nextBtn").onclick(); return; }
+  if (c === "refresh") return refresh();
+  if (c === "vol" && state && state.guest_volume) {
+    const v = Math.max(0, Math.min(state.max_volume ?? 100, (state.volume ?? 0) + Number(arg || 0)));
+    state.volume = v; $("vol").value = v; volFill(); $("volVal").textContent = `${v}%`; pushApp();
+    try { const got = await rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: v }); state.volume = got; $("volVal").textContent = `${got}%`; pushApp(); } catch (e) { handleErr(e); }
+  }
+};
+if (APP) {
+  $("appLeave").onclick = () => toApp({ type: "leave" });
+  $("appGrab").onclick = () => toApp({ type: "minimize" });
+}
 partyAuthReady.then(async () => {
   paintAcct();
+  if (APP) {
+    if ((guest = loadGuest())) { start(); appParty(); }
+    else if (code) appJoin();
+    else show("nocode");
+    return;
+  }
   if (window.partyAuthError) toast(t("acct.failed"), true);
   if ((guest = loadGuest())) {
     if (window.partyAuthJustSignedIn) { try { await rpc("link_account", { p_guest: guest.id }); } catch {} toast(t("acct.welcome", { name: partyAuth.firstName() })); }
