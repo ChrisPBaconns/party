@@ -101,13 +101,94 @@
     .mvol svg, .mvol output { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { #nav { transition: none; } }
+
+  /* update 19: host sign-in, host code sheet, AI DJ card, Server page */
+  .hs h2.hs-t { font-size: 22px; font-weight: 800; text-transform: none; letter-spacing: -.01em; color: var(--text); margin: 0 0 6px; }
+  .hs p { color: var(--dim); margin: 0 0 12px; }
+  .sbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; border-radius: 14px; font-weight: 700; font-size: 15px; margin: 0 0 10px; cursor: pointer; }
+  .sbtn.w { background: #fff; color: #16161a; border: 1px solid #e4e2dc; }
+  .sbtn.k { background: #000; color: #fff; border: 1px solid #ffffff30; }
+  .sbtn.o { background: transparent; color: var(--text); border: 2px solid var(--line); }
+  .emailbox { display: flex; gap: 8px; margin: 0 0 10px; }
+  .emailbox input { flex: 1; min-width: 0; }
+  .linkb { display: block; margin: 8px auto 0; background: none; border: none; height: auto; min-height: 0; padding: 6px; color: var(--text); font-weight: 800; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .linkb.small { font-weight: 600; font-size: 13px; color: var(--dim); }
+  .hs-note { text-align: center; font-size: 13px; margin: 14px 0 0 !important; }
+  .hstat { background: var(--soft); border-radius: 14px; padding: 14px; margin: 4px 0 6px; }
+  .hstat b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .hstat p { margin: 0 0 10px; }
+  .sheetback { position: fixed; inset: 0; background: #0007; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
+  .sheetback .sheet { width: 100%; max-width: 480px; background: var(--card); border-radius: 24px 24px 0 0; padding: 10px 18px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px;
+                      animation: sheetUp .25s ease; }
+  .sheet .grip { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 4px; }
+  .sheet h2 { font-size: 20px; font-weight: 800; text-transform: none; letter-spacing: 0; color: var(--text); margin: 0; }
+  .sheet p { margin: 0; color: var(--dim); font-size: 14px; }
+  #hostCode { height: 52px; font-size: 18px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+  @media (min-width: 821px) { .sheetback { align-items: center; } .sheetback .sheet { border-radius: 24px; } }
+  .soon { background: var(--accent-soft); color: var(--text); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; margin: 0 0 14px; }
+  .aicard .top2 { display: flex; align-items: center; gap: 12px; }
+  .aicard .top2 > div { flex: 1; min-width: 0; }
+  .aicard b { font-size: 15px; }
+  .meter { height: 6px; border-radius: 9px; background: var(--soft); margin-top: 10px; overflow: hidden; }
+  .meter > i { display: block; height: 100%; background: var(--range); border-radius: 9px; }
+  .smallbtn { height: 36px; min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; flex: none; }
+  .smallbtn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .page[data-page="server"] { max-width: 1060px !important; }
+  .stats4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+  .stat { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .stat b { display: block; font-size: 22px; } .stat span { font-size: 12px; color: var(--dim); }
+  .prow { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,.6fr) minmax(0,1.5fr) 250px; gap: 10px; align-items: center; padding: 11px 4px; border-top: 1px solid var(--line); font-size: 14px; }
+  .prow:first-child { border-top: none; }
+  .prow.head { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .prow .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+  .livep { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #15803d; }
+  .livep::before { content: ""; width: 8px; height: 8px; border-radius: 9px; background: #22c55e; }
+  .idlep { color: var(--faint); font-weight: 600; }
+  .srvgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .rq { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .rq:first-of-type { border-top: none; }
+  .rq > div { flex: 1; min-width: 0; } .rq b { font-size: 14px; } .rq .muted { font-size: 12px; }
+  .codeb { letter-spacing: .1em; font-weight: 800; flex: 1; } .codeb.used { color: var(--faint); text-decoration: line-through; }
+  .modal .sheet { gap: 14px; }
+  .lim { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lim input[type=number] { width: 70px; min-height: 40px; }
+  .lim select { min-height: 40px; border-radius: 12px; padding: 0 10px; }
+  .lim .muted { font-size: 13px; }
+  @media (max-width: 820px) {
+    .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .srvgrid { grid-template-columns: minmax(0, 1fr); }
+    .prow { grid-template-columns: minmax(0,1fr) auto; }
+    .prow.head { display: none; }
+    .prow .c-music, .prow .c-ai { grid-column: 1 / -1; font-size: 13px; color: var(--dim); }
+    .prow > span:nth-child(2) { text-align: right; }
+    .prow .acts { grid-column: 1 / -1; justify-content: flex-start; }
+    .prow.head + .prow { border-top: none; }
+  }
 </style>
 </head>
 <body>
 <main id="loginMain">
   <div class="top"><h1>Party <span>Host</span></h1><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
 
-  <section id="login" class="card">
+  <section id="hostStart" class="card hs">
+    <h2 class="hs-t" data-i18n="hs.title">Host your own party</h2>
+    <p data-i18n="hs.text">Sign in so your party, your music account and your guests stay yours.</p>
+    <div id="hsOut">
+      <button type="button" class="sbtn w" data-hsign="google"><b style="color:#4285f4">G</b> <span data-i18n="acct.google">Continue with Google</span></button>
+      <button type="button" class="sbtn k" data-hsign="apple"><svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM10.9 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg> <span data-i18n="acct.apple">Continue with Apple</span></button>
+      <button type="button" class="sbtn o" id="hsEmailBtn">✉︎ <span data-i18n="acct.email">Email me a sign-in link</span></button>
+      <form id="hsEmail" class="emailbox hidden"><input type="email" id="hsEmailIn" autocomplete="email" placeholder="you@example.com" required><button type="submit" data-i18n="acct.send">Send</button></form>
+    </div>
+    <div id="hsIn" class="hidden">
+      <p class="muted" style="margin:0 0 10px"><span data-i18n="acct.as">Signed in as</span> <b id="hsWho"></b> · <a href="#" id="hsSignOut" data-i18n="acct.out">Sign out</a></p>
+      <div id="hsStatus"></div>
+    </div>
+    <p class="hs-note" id="hsNoCode" data-i18n="hs.nocode">No code? After signing in you can ask Alejandro to approve you.</p>
+    <button type="button" class="linkb" id="hsCodeLink" data-i18n="hs.havecode">Have a host code?</button>
+    <button type="button" class="linkb small" id="hsPwLink" data-i18n="hs.pwlink">Use the host password</button>
+  </section>
+  <section id="login" class="card hidden" style="margin-top:14px">
     <p style="margin-top:0" data-i18n="h.pwtext">Host password (the one you set in Supabase).</p>
     <div class="row">
       <label for="pw" class="sr" data-i18n="h.pw">Host password</label>
@@ -126,6 +207,7 @@
       <button type="button" class="nav" data-go="speakers"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7.5" r="1"/></svg><span data-i18n="h.sp">Speakers &amp; mixing</span></button>
       <button type="button" class="nav" data-go="tv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="h.tv">TV display</span></button>
       <button type="button" class="nav" data-go="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="h.settings">Settings</span></button>
+      <button type="button" class="nav hidden" data-go="server" id="navServer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span data-i18n="h.nav.server">Server</span><span class="nb hidden" id="srvBadge"></span></button>
       <div class="navsp"></div>
       <button type="button" class="nav end" data-go="end"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span data-i18n="h.nav.end">End party</span></button>
       <div class="langsw navlang" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div>
@@ -137,6 +219,8 @@
       <!-- Home: now playing, up next and the join QR -->
       <section class="page" data-page="home">
         <h2 class="ptitle" data-i18n="h.nav.home">Home</h2>
+        <div class="soon hidden" id="playerSoon" data-i18n="h.soon">Your private music player on the party server is coming in the next update. Everything else on this page already works.</div>
+        <div class="card aicard hidden" id="aiCard" style="margin:0 0 14px"></div>
         <div class="homegrid">
           <div class="hcol">
            <div class="hnow">
@@ -412,6 +496,27 @@
       </section>
 
       <!-- End party -->
+      <section class="page" data-page="server">
+        <h2 class="ptitle" data-i18n="h.nav.server">Server</h2>
+        <div class="stats4">
+          <div class="stat"><b id="stLive">0</b><span data-i18n="srv.live">parties live</span></div>
+          <div class="stat"><b id="stHosts">0</b><span data-i18n="srv.hosts">hosts</span></div>
+          <div class="stat"><b id="stCodes">0</b><span data-i18n="srv.codesleft">unused host codes</span></div>
+          <div class="stat"><b id="stAi">0</b><span data-i18n="srv.aion">AI DJ on now</span></div>
+        </div>
+        <div class="card" id="srvParties"></div>
+        <div class="srvgrid">
+          <div class="card"><h2 data-i18n="srv.requests">Requests</h2><div id="srvReq"></div></div>
+          <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 data-i18n="srv.codes">Host codes</h2><button type="button" class="smallbtn" id="newCode3" data-i18n="srv.newcode">+ New code</button></div>
+            <div id="srvCodes"></div>
+            <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="srv.codes.note">Each code works once and never expires until it's used.</p></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h2 data-i18n="srv.limits">Limits</h2>
+          <div class="lim" style="margin-top:8px"><span class="muted" data-i18n="srv.maxlive">At most</span><input type="number" id="maxLive" min="1" max="50"><span class="muted" data-i18n="srv.maxlive2">parties playing at once</span><button type="button" class="smallbtn" id="saveMaxLive" data-i18n="h.save">Save</button></div>
+          <p class="muted" style="font-size:12px;margin:8px 0 0" data-i18n="srv.limits.note">Used once other hosts' music players arrive (next update).</p>
+        </div>
+      </section>
       <section class="page" data-page="end">
         <h2 class="ptitle" data-i18n="h.nav.end">End party</h2>
         <div class="card">
@@ -433,9 +538,41 @@
   </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+
+<div id="codeBack" class="sheetback hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="codeH">
+    <div class="grip"></div>
+    <h2 id="codeH" data-i18n="hs.code.title">Enter your host code</h2>
+    <p data-i18n="hs.code.text">Alejandro gave you a code like HOST-7K2Q. It works once.</p>
+    <input id="hostCode" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="HOST-____">
+    <button type="button" id="useCode" data-i18n="hs.code.use">Use code</button>
+    <p style="font-size:12px;text-align:center" id="codeNote" data-i18n="hs.code.note">Next you'll sign in, so the party is saved to your account.</p>
+  </div>
+</div>
+<div id="aiBack" class="sheetback modal hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aiH">
+    <div class="grip"></div>
+    <h2 id="aiH"></h2>
+    <p id="aiSub"></p>
+    <label class="check" id="aiIncl" style="gap:10px;justify-content:flex-start"><input type="checkbox" id="aiInclCb"> <span data-i18n="srv.code.ai">Include the AI DJ</span></label>
+    <div id="aiLims">
+      <b style="font-size:13px" data-i18n="srv.ai.long">How long each party</b>
+      <div class="lim" style="margin:6px 0 12px"><input type="number" id="aiH1" min="0" max="24" value="2"><span class="muted" data-i18n="srv.ai.hours">hours</span><input type="number" id="aiM1" min="0" max="59" value="0"><span class="muted" data-i18n="srv.ai.min">min</span>
+        <label class="check" style="gap:6px;margin-left:auto"><input type="checkbox" id="aiNoTime"> <span class="muted" data-i18n="srv.ai.nolimit">No limit</span></label></div>
+      <b style="font-size:13px" data-i18n="srv.ai.often">How often</b>
+      <div class="lim" style="margin-top:6px"><input type="number" id="aiCnt" min="1" max="100" value="2"><span class="muted" data-i18n="srv.ai.per">parties per</span>
+        <select id="aiPer"><option value="day" data-i18n="srv.ai.day">day</option><option value="week" data-i18n="srv.ai.week" selected>week</option><option value="month" data-i18n="srv.ai.month">month</option></select>
+        <label class="check" style="gap:6px;margin-left:auto"><input type="checkbox" id="aiNoCnt"> <span class="muted" data-i18n="srv.ai.nolimit">No limit</span></label></div>
+      <label class="check" id="aiRemL" style="gap:10px;justify-content:flex-start;margin-top:12px"><input type="checkbox" id="aiRem" checked> <span id="aiRemT"></span></label>
+    </div>
+    <div class="row" style="gap:8px"><button type="button" id="aiOk" class="grow"></button><button type="button" id="aiNo" class="grow ghost" style="background:transparent;color:var(--text);border:2px solid var(--line)"></button></div>
+    <p class="muted" style="font-size:12px;margin:0" id="aiFoot"></p>
+  </div>
+</div>
 <script src="config.js"></script>
-<script src="i18n.js?v=17"></script>
-<script src="common.js?v=17"></script>
+<script src="auth.js?v=19"></script>
+<script src="i18n.js?v=19"></script>
+<script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 // If the browser still has an older translations file, show the page's built-in English
@@ -445,6 +582,8 @@ document.querySelectorAll("[data-i18n]").forEach((e) => { if (e.textContent.trim
 const tBase = t;
 t = (key, vars) => { const r = tBase(key, vars); return r === key && FB[key] ? FB[key] : r; };
 let pw = sessionStorage.getItem("party_host_pw") || "";
+let acct = sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
+const hostOn = () => !!(pw || acct);
 let lastCode = null;
 let volDragging = false;
 
@@ -475,11 +614,11 @@ async function act(action, item = null, value = null) {
     await rpc("host_action", { p_pin: pw, p_action: action, p_item: item, p_value: value });
     refresh();
     return true;
-  } catch (e) { toast(friendly(e), true); if (e.code === "wrong_password") logout(); return false; }
+  } catch (e) { toast(friendly(e), true); if (e.code === "wrong_password" || e.code === "not_a_host") logout(); return false; }
 }
 
 // ---------- update 16: pages and menu
-const PAGES = ["home", "invite", "guests", "speakers", "tv", "settings", "end"];
+const PAGES = ["home", "invite", "guests", "speakers", "tv", "settings", "server", "end"];
 let page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : (localStorage.getItem("party_host_page") || "home");
 if (!PAGES.includes(page)) page = "home";
 function setNav(open) {
@@ -498,6 +637,7 @@ function go(p, push = true) {
   if (push && location.hash !== "#" + p) history.pushState({ p }, "", "#" + p);
   setNav(false);
   if (lastState) renderMini(lastState);
+  if (p === "server") srvRefresh();
   window.scrollTo(0, 0);
 }
 addEventListener("popstate", () => go(PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home", false));
@@ -589,6 +729,9 @@ $("miniVol").addEventListener("change", async () => { await act("volume", null, 
 $("askFirst").onchange = () => act($("askFirst").checked ? "ask_first_on" : "ask_first_off");
 
 function render(s) {
+  $("navServer").classList.toggle("hidden", !s.is_admin);
+  $("playerSoon").classList.toggle("hidden", s.player_ready !== false);
+  renderAi(s);
   lastState = s;
   drawQR(s.code);
   for (const id of ["openClose", "openClose2"]) {
@@ -752,9 +895,9 @@ function sendLang() {
 }
 
 async function refresh() {
-  if (!pw) return;
+  if (!hostOn()) return;
   try { render(await rpc("host_state", { p_pin: pw })); sendLang(); }
-  catch (e) { if (e.code === "wrong_password") logout(); }
+  catch (e) { if (e.code === "wrong_password" || e.code === "not_a_host") logout(); }
 }
 
 async function login() {
@@ -770,7 +913,9 @@ async function login() {
 
 function logout() {
   pw = ""; sessionStorage.removeItem("party_host_pw");
+  acct = false; sessionStorage.removeItem("party_host_acct");
   $("host").classList.add("hidden"); $("loginMain").classList.remove("hidden");
+  checkAcct();
 }
 
 $("vol").addEventListener("input", () => { volDragging = true; $("volVal").textContent = `${$("vol").value}%`; });
@@ -861,10 +1006,248 @@ $("endParty").onclick = () => {
 };
 $("logout").onclick = (e) => { e.preventDefault(); logout(); };
 
+
+// ---------------------------------------------------------------- update 19: host accounts
+let meNow = null, mePoll = null;
+function enterAcct() {
+  acct = true; sessionStorage.setItem("party_host_acct", "1");
+  $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden");
+  go(page, false); refresh();
+}
+function paintHostStatus(me) {
+  const box = $("hsStatus");
+  $("hsNoCode").classList.add("hidden");
+  if (me.status === "pending") {
+    box.innerHTML = `<div class="hstat"><b>${esc(t("hs.pending"))}</b><p>${esc(t("hs.pending.text"))}</p></div>`;
+  } else if (me.status === "denied" || me.status === "removed") {
+    box.innerHTML = `<div class="hstat"><b>${esc(t("hs.denied"))}</b><p>${esc(t("hs.denied.text"))}</p><button type="button" id="hsAsk">${esc(t("hs.askagain"))}</button></div>`;
+  } else {
+    box.innerHTML = `<div class="hstat"><b>${esc(t("hs.notyet"))}</b><p>${esc(t("hs.notyet.text"))}</p><button type="button" id="hsAsk">${esc(t("hs.ask"))}</button></div>`;
+  }
+  const ask = $("hsAsk");
+  if (ask) ask.onclick = async () => { try { meNow = await rpc("host_ask", {}); paintHostStatus(meNow); } catch (e) { toast(friendly(e), true); } };
+  clearInterval(mePoll);
+  if (me.status === "pending") mePoll = setInterval(checkAcct, 10000);
+}
+async function checkAcct() {
+  if (hostOn()) return;
+  await window.partyAuthReady;
+  if (window.partyAuthError) { toast(window.partyAuthError, true); window.partyAuthError = null; }
+  const inn = window.partyAuth && window.partyAuth.signedIn();
+  $("hsOut").classList.toggle("hidden", !!inn);
+  $("hsIn").classList.toggle("hidden", !inn);
+  $("hsNoCode").classList.toggle("hidden", !!inn);
+  $("codeNote").classList.toggle("hidden", !!inn);
+  if (!inn) return;
+  $("hsWho").textContent = window.partyAuth.label();
+  try {
+    const code = sessionStorage.getItem("party_host_code");
+    if (code) {
+      sessionStorage.removeItem("party_host_code");
+      try { meNow = await rpc("host_use_code", { p_code: code }); toast(t("hs.code.ok")); }
+      catch (e) { toast(friendly(e), true); }
+    }
+    meNow = await rpc("host_me", {});
+    if (meNow.status === "approved") { clearInterval(mePoll); enterAcct(); return; }
+    paintHostStatus(meNow);
+  } catch (e) { toast(friendly(e), true); }
+}
+document.querySelectorAll("[data-hsign]").forEach((b) => b.onclick = () => window.partyAuth.signIn(b.dataset.hsign));
+$("hsEmailBtn").onclick = () => { $("hsEmail").classList.toggle("hidden"); $("hsEmailIn").focus(); };
+$("hsEmail").onsubmit = async (e) => {
+  e.preventDefault();
+  try { await window.partyAuth.emailLink($("hsEmailIn").value.trim()); toast(t("acct.sent", { email: $("hsEmailIn").value.trim() })); $("hsEmail").classList.add("hidden"); }
+  catch (err) { toast(err.message || t("err.other"), true); }
+};
+$("hsSignOut").onclick = async (e) => { e.preventDefault(); clearInterval(mePoll); await window.partyAuth.signOut(); checkAcct(); };
+$("hsPwLink").onclick = () => { $("login").classList.toggle("hidden"); if (!$("login").classList.contains("hidden")) $("pw").focus(); };
+function openSheet(id) { $(id).classList.remove("hidden"); }
+function closeSheet(id) { $(id).classList.add("hidden"); }
+["codeBack", "aiBack"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target.id === id) closeSheet(id); }));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet("codeBack"); closeSheet("aiBack"); } });
+$("hsCodeLink").onclick = () => { openSheet("codeBack"); setTimeout(() => $("hostCode").focus(), 50); };
+$("hostCode").addEventListener("input", () => {
+  let v = $("hostCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (v.startsWith("HOST")) v = v.slice(4);
+  $("hostCode").value = v ? "HOST-" + v.slice(0, 4) : "";
+});
+$("useCode").onclick = async () => {
+  const code = $("hostCode").value.trim();
+  if (!/^HOST-[A-Z0-9]{4}$/.test(code)) { toast(t("err.bad_host_code"), true); return; }
+  closeSheet("codeBack");
+  if (!(window.partyAuth && window.partyAuth.signedIn())) {
+    sessionStorage.setItem("party_host_code", code);       // used right after signing in
+    toast(t("hs.code.signin"));
+    $("hsOut").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  sessionStorage.setItem("party_host_code", code);
+  checkAcct();
+};
+
+// AI DJ card (other hosts; your party has no limits)
+function fmtMin(sec) { const m = Math.max(0, Math.round(sec / 60)); return m >= 60 ? t("ai.hm", { h: Math.floor(m / 60), m: m % 60 }) : t("ai.m", { m }); }
+function aiLimitText(a) {
+  const per = t("srv.ai." + (a.period || "week"));
+  const time = a.minutes ? t("ai.lim.time", { t: fmtMin(a.minutes * 60) }) : t("ai.lim.notime");
+  const often = a.count ? t("ai.lim.often", { n: a.count, per, left: Math.max(0, a.count - a.parties_used) }) : t("ai.lim.nocount");
+  return `${time} · ${often}`;
+}
+function renderAi(s) {
+  const a = s.ai || {}, card = $("aiCard");
+  if (!a.status || a.status === "unlimited") { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const on = s.ap_order === "ai" || !!s.dj_voice;
+  const usedUp = a.status === "approved" && a.minutes && a.used_sec >= a.minutes * 60;
+  const capped = a.status === "approved" && a.count && !a.this_party_counted && a.parties_used >= a.count;
+  let title = t("ai.title"), sub = t("ai.text"), right = "", extra = "";
+  if (a.status === "requested") { right = `<button type="button" class="smallbtn ghost" disabled>${esc(t("ai.requested"))}</button>`; sub = t("ai.requested.text"); }
+  else if (a.status === "approved" && usedUp) {
+    title = t("ai.usedup"); sub = t("ai.usedup.text");
+    right = `<button type="button" class="smallbtn ghost" data-aiask>${esc(t("ai.more"))}</button>`;
+  } else if (a.status === "approved" && capped) {
+    title = t("ai.capped"); sub = t("ai.capped.text", { date: new Date(a.next_reset * 1000).toLocaleDateString(LANG === "es" ? "es" : "en", { weekday: "long", month: "short", day: "numeric" }) });
+    right = `<button type="button" class="smallbtn ghost" data-aiask>${esc(t("ai.more"))}</button>`;
+  } else if (a.status === "approved") {
+    title = on ? t("ai.on") : t("ai.off");
+    sub = a.minutes ? t("ai.left", { t: fmtMin(a.minutes * 60 - a.used_sec) }) : t("ai.nolimit");
+    right = `<input type="checkbox" class="tog" id="aiTog" ${on ? "checked" : ""} aria-label="${esc(t("ai.title"))}">`;
+    if (a.minutes) extra += `<div class="meter"><i style="width:${Math.min(100, Math.round(100 * a.used_sec / (a.minutes * 60)))}%"></i></div>`;
+    extra += `<p class="muted" style="font-size:12px;margin:8px 0 0">${esc(t("ai.yourlimit"))} ${esc(aiLimitText(a))}</p>`;
+  } else {
+    if (a.status === "denied") sub = t("ai.denied");
+    right = `<button type="button" class="smallbtn" data-aiask>${esc(t("ai.request"))}</button>`;
+  }
+  card.innerHTML = `<div class="top2"><div><b>🎙 ${esc(title)}</b><div class="muted" style="font-size:13px">${esc(sub)}</div></div>${right}</div>${extra}`;
+  card.querySelectorAll("[data-aiask]").forEach((b) => b.onclick = async () => {
+    try { await rpc("host_ai_request", {}); toast(t("ai.sent")); refresh(); } catch (e) { toast(friendly(e), true); }
+  });
+  const tog = $("aiTog");
+  if (tog) tog.onchange = async () => {
+    if (tog.checked) { if (await act("dj_voice_on")) act("set_ap_order", null, "ai"); }
+    else { await act("dj_voice_off"); act("set_ap_order", null, "normal"); }
+  };
+}
+
+// ---------------------------------------------------------------- update 19: Server page (you only)
+let srv = null, aiMode = null, aiTarget = null;
+async function srvCall(action, target = null, value = null) {
+  try {
+    const r = await rpc("server_action", { p_pin: pw, p_action: action, p_target: target, p_value: value });
+    if (r && r.parties) { srv = r; paintServer(); }
+    if (r && r.code) { toast(t("srv.made", { code: r.code })); srvRefresh(); }
+    return r;
+  }
+  catch (e) { toast(friendly(e), true); return null; }
+}
+async function srvRefresh() {
+  if (!pw || page !== "server") return;
+  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
+}
+setInterval(srvRefresh, 5000);
+function aiLabel(a, on) {
+  if (!a) return "";
+  if (a.status === "unlimited") return t("srv.ai.always");
+  if (a.status === "requested") return t("srv.ai.asked");
+  if (a.status === "denied") return t("srv.ai.denied");
+  if (a.status !== "approved") return "—";
+  const lim = (a.minutes ? fmtMin(a.minutes * 60) + t("srv.ai.perparty") : t("srv.ai.notime")) + " · " +
+              (a.count ? t("srv.ai.nper", { n: a.count, per: t("srv.ai." + a.period) }) : t("srv.ai.anycount"));
+  return (on ? "🎙 " : "") + lim;
+}
+function paintServer() {
+  if (!srv) return;
+  const P = srv.parties || [];
+  $("stLive").textContent = P.filter((p) => p.live).length;
+  $("stHosts").textContent = P.filter((p) => !p.mine).length;
+  $("stCodes").textContent = (srv.codes || []).filter((c) => !c.used_name).length;
+  $("stAi").textContent = P.filter((p) => p.ai_on).length;
+  const nreq = (srv.host_requests || []).length + (srv.ai_requests || []).length;
+  $("srvBadge").textContent = nreq; $("srvBadge").classList.toggle("hidden", !nreq);
+  $("srvParties").innerHTML = `<div class="prow head"><span>${esc(t("srv.col.host"))}</span><span>${esc(t("srv.col.party"))}</span><span>${esc(t("srv.col.guests"))}</span><span>${esc(t("srv.col.ai"))}</span><span></span></div>` +
+    P.map((p) => `<div class="prow">
+      <span><b>${esc(p.mine ? t("srv.you") : p.host)}</b></span>
+      <span>${esc(p.name)} ${p.live ? `<span class="livep">${esc(t("srv.livep"))}</span>` : `<span class="idlep">${esc(p.open ? t("srv.idle") : t("srv.stopped"))}</span>`}</span>
+      <span class="c-music">${p.here} ${esc(t("srv.here"))}</span>
+      <span class="c-ai">${esc(aiLabel(p.ai, p.ai_on))}</span>
+      <span class="acts">${p.mine ? "" : `<button type="button" class="smallbtn ghost" data-aiedit="${esc(p.user_id)}">${esc(t("srv.ai.btn"))}</button>${p.live ? `<button type="button" class="smallbtn ghost" data-stop="${p.id}">${esc(t("srv.stop"))}</button>` : ""}<button type="button" class="smallbtn ghost" data-remove="${esc(p.user_id)}">${esc(t("srv.remove"))}</button>`}</span>
+    </div>`).join("");
+  const R = [];
+  (srv.host_requests || []).forEach((r) => R.push(`<div class="rq"><div><b>${esc(t("srv.wants.host", { name: r.name }))}</b><div class="muted">${esc(r.email || "")} · ${esc(t("h.seen.min", { n: r.min }))}</div></div>
+     <button type="button" class="smallbtn" data-happ="${esc(r.user_id)}">${esc(t("srv.approve"))}</button><button type="button" class="smallbtn ghost" data-hden="${esc(r.user_id)}">${esc(t("srv.deny"))}</button></div>`));
+  (srv.ai_requests || []).forEach((r) => R.push(`<div class="rq"><div><b>${esc(t("srv.wants.ai", { name: r.name }))}</b><div class="muted">${esc(r.party || "")}${r.live ? " · " + esc(t("srv.livenow")) : ""}</div></div>
+     <button type="button" class="smallbtn" data-aiapp="${esc(r.user_id)}">${esc(t("srv.approve"))}</button><button type="button" class="smallbtn ghost" data-aiden="${esc(r.user_id)}">${esc(t("srv.deny"))}</button></div>`));
+  $("srvReq").innerHTML = R.join("") || `<p class="muted" style="margin:8px 0 0">${esc(t("srv.noreq"))}</p>`;
+  $("srvCodes").innerHTML = (srv.codes || []).map((c) => c.used_name
+    ? `<div class="rq"><span class="codeb used">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(t("srv.usedby", { name: c.used_name, date: new Date(c.used_at * 1000).toLocaleDateString(LANG === "es" ? "es" : "en", { month: "short", day: "numeric" }) }))}</span></div>`
+    : `<div class="rq"><span class="codeb">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(c.ai ? t("srv.code.withai") : t("srv.notused"))}</span><button type="button" class="smallbtn ghost" data-copy="${esc(c.code)}">${esc(t("srv.copy"))}</button><button type="button" class="smallbtn ghost" data-delcode="${esc(c.code)}">${esc(t("srv.delete"))}</button></div>`).join("")
+    || `<p class="muted" style="margin:8px 0 0">${esc(t("srv.nocodes"))}</p>`;
+  if (document.activeElement !== $("maxLive")) $("maxLive").value = (srv.limits || {}).max_live || 8;
+  const byId = (id) => (srv.ai_requests || []).find((r) => r.user_id === id) || P.find((p) => p.user_id === id) || {};
+  document.querySelectorAll("[data-happ]").forEach((b) => b.onclick = () => srvCall("approve_host", b.dataset.happ));
+  document.querySelectorAll("[data-hden]").forEach((b) => b.onclick = () => srvCall("deny_host", b.dataset.hden));
+  document.querySelectorAll("[data-aiden]").forEach((b) => b.onclick = () => srvCall("ai_deny", b.dataset.aiden));
+  document.querySelectorAll("[data-aiapp]").forEach((b) => b.onclick = () => openAi("approve", b.dataset.aiapp, byId(b.dataset.aiapp)));
+  document.querySelectorAll("[data-aiedit]").forEach((b) => b.onclick = () => openAi("edit", b.dataset.aiedit, byId(b.dataset.aiedit)));
+  document.querySelectorAll("[data-stop]").forEach((b) => b.onclick = () => { if (confirm(t("srv.stop.confirm"))) srvCall("stop_party", b.dataset.stop); });
+  document.querySelectorAll("[data-remove]").forEach((b) => b.onclick = () => { if (confirm(t("srv.remove.confirm"))) srvCall("remove_host", b.dataset.remove); });
+  document.querySelectorAll("[data-delcode]").forEach((b) => b.onclick = () => srvCall("delete_code", b.dataset.delcode));
+  document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast(t("srv.copied")); } catch { toast(b.dataset.copy); } });
+}
+function openAi(mode, target, info) {
+  aiMode = mode; aiTarget = target;
+  const a = (info && (info.ai || info)) || {};
+  const name = (info && (info.name && info.host ? info.host : info.name)) || "";
+  const who = (info && (info.host || info.name)) || "";
+  $("aiIncl").classList.toggle("hidden", mode !== "code");
+  $("aiRemL").classList.toggle("hidden", mode === "code");
+  $("aiInclCb").checked = false;
+  $("aiLims").classList.toggle("hidden", mode === "code");
+  const mins = a.minutes, cnt = a.count;
+  $("aiNoTime").checked = mode !== "approve" && mode !== "code" ? !mins : false;
+  $("aiH1").value = mins ? Math.floor(mins / 60) : 2; $("aiM1").value = mins ? mins % 60 : 0;
+  $("aiNoCnt").checked = mode === "edit" ? !cnt : false;
+  $("aiCnt").value = cnt || 2; $("aiPer").value = a.period || "week";
+  $("aiRem").checked = a.remember !== false;
+  $("aiRemT").textContent = t("srv.ai.remember", { name: who.split(" ")[0] || "" });
+  if (mode === "approve") { $("aiH").textContent = t("srv.wants.ai", { name: who }); $("aiSub").textContent = (info.party || "") + (info.live ? " · " + t("srv.livenow") : ""); $("aiOk").textContent = t("srv.approve"); $("aiNo").textContent = t("srv.deny"); $("aiFoot").textContent = t("srv.ai.foot"); }
+  else if (mode === "edit") { $("aiH").textContent = t("srv.ai.edit", { name: who }); $("aiSub").textContent = aiLabel(info.ai, info.ai_on); $("aiOk").textContent = t("h.save"); $("aiNo").textContent = t("srv.ai.revoke"); $("aiFoot").textContent = ""; }
+  else { $("aiH").textContent = t("srv.newcode.title"); $("aiSub").textContent = t("srv.newcode.text"); $("aiOk").textContent = t("srv.newcode.make"); $("aiNo").textContent = t("cancel"); $("aiFoot").textContent = ""; }
+  paintAiInputs(); openSheet("aiBack");
+}
+function paintAiInputs() {
+  $("aiH1").disabled = $("aiM1").disabled = $("aiNoTime").checked;
+  $("aiCnt").disabled = $("aiPer").disabled = $("aiNoCnt").checked;
+}
+["aiNoTime", "aiNoCnt"].forEach((id) => $(id).onchange = paintAiInputs);
+$("aiInclCb").onchange = () => $("aiLims").classList.toggle("hidden", !$("aiInclCb").checked);
+function aiValue() {
+  const m = (+$("aiH1").value || 0) * 60 + (+$("aiM1").value || 0);
+  return { minutes: $("aiNoTime").checked ? null : Math.max(1, m), count: $("aiNoCnt").checked ? null : Math.max(1, +$("aiCnt").value || 1),
+           period: $("aiPer").value, remember: $("aiRem").checked };
+}
+$("aiOk").onclick = async () => {
+  if (aiMode === "code") {
+    const v = $("aiInclCb").checked ? { ai: true, ...aiValue() } : { ai: false };
+    const r = await srvCall("new_code", null, v);
+    if (r) closeSheet("aiBack");
+    return;
+  }
+  if (await srvCall("ai_approve", aiTarget, aiValue())) closeSheet("aiBack");
+};
+$("aiNo").onclick = async () => {
+  if (aiMode === "approve") await srvCall("ai_deny", aiTarget);
+  else if (aiMode === "edit") await srvCall("ai_revoke", aiTarget);
+  closeSheet("aiBack");
+};
+$("newCode3").onclick = () => openAi("code");
+$("saveMaxLive").onclick = () => srvCall("set_limits", null, { max_live: +$("maxLive").value }).then((r) => r && toast(t("h.saved")));
+
 applyI18n();
 let lastState = null;
-document.addEventListener("langchange", () => { if (lastState) render(lastState); sendLang(); });
-if (pw) { $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden"); go(page, false); refresh(); }
+document.addEventListener("langchange", () => { if (lastState) render(lastState); sendLang(); paintServer(); if (meNow && !hostOn()) paintHostStatus(meNow); });
+if (hostOn()) { $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden"); go(page, false); refresh(); }
+else checkAcct();
 setInterval(refresh, 3000);
 </script>
 </body>
