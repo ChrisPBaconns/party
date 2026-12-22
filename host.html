@@ -95,6 +95,7 @@
     .homegrid { display: flex; flex-direction: column; gap: 0; }
     .hcol { display: contents; }
     .hnow { order: 1; } .hqr { order: 2; margin-top: 14px; } .hnext { order: 3; }
+    .hnow, .hqr, .hnext { width: 100%; min-width: 0; }   /* a long song title must not widen the page */
     #mini { left: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
     .mvol { flex: 0 0 84px; width: 84px; min-width: 0; }
     .mvol svg, .mvol output { display: none; }
@@ -385,6 +386,8 @@
       <section class="page" data-page="settings">
         <h2 class="ptitle" data-i18n="h.settings">Settings</h2>
     <div class="card">
+      <label class="muted" for="partyName" data-i18n="h.pname">Party name (signed-in guests see it in “My parties”)</label>
+      <div class="row" style="margin:6px 0 12px"><input id="partyName" maxlength="40"><button class="small" id="savePartyName" data-i18n="save">Save</button></div>
       <label class="muted" for="maxW" data-i18n="h.max">Songs each person can have in line</label>
       <div class="row" style="margin:6px 0 12px"><input id="maxW" type="number" min="1" max="100"><button class="small" id="saveMax" data-i18n="save">Save</button></div>
       <label class="muted" for="votesR" data-i18n="h.votes">Upvotes needed to jump one round</label>
@@ -431,8 +434,8 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=16"></script>
-<script src="common.js?v=9"></script>
+<script src="i18n.js?v=17"></script>
+<script src="common.js?v=17"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 // If the browser still has an older translations file, show the page's built-in English
@@ -622,6 +625,7 @@ function render(s) {
 
   const busy = (el) => document.activeElement === el;
   if (!busy($("maxW"))) $("maxW").value = s.max_waiting;
+  if (!busy($("partyName")) && s.party_name != null) $("partyName").value = s.party_name;
   if (!busy($("votesR"))) $("votesR").value = s.votes_per_round;
   if (!busy($("maxVol"))) $("maxVol").value = s.max_volume;
   $("guestVol").checked = !!s.guest_volume;
@@ -848,6 +852,7 @@ document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
 $("newCode").onclick = $("newCode2").onclick = async () => {
   if (confirm(t("h.newcode2.confirm"))) act("new_code").then((ok) => ok && toast(t("h.newcode2.done")));
 };
+$("savePartyName").onclick = () => act("set_party_name", null, $("partyName").value).then((ok) => ok && toast(t("h.saved")));
 $("saveMax").onclick = () => act("set_max", null, $("maxW").value).then((ok) => ok && toast(t("h.saved")));
 $("saveVotes").onclick = () => act("set_votes", null, $("votesR").value).then((ok) => ok && toast(t("h.saved")));
 $("saveMaxVol").onclick = () => act("set_max_volume", null, $("maxVol").value).then((ok) => ok && toast(t("h.saved")));

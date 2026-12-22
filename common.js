@@ -3,11 +3,15 @@ const CFG = window.PARTY_CONFIG || {};
 
 // Call one of the party functions in Supabase.
 async function rpc(name, args) {
-  const res = await fetch(`${CFG.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${name}`, {
+  // update 17: a signed-in guest's calls carry their account (auth.js); everyone else stays anonymous
+  const tok = window.partyAuthToken ? await window.partyAuthToken() : null;
+  const call = (bearer) => fetch(`${CFG.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${name}`, {
     method: "POST",
-    headers: { apikey: CFG.SUPABASE_KEY, "Content-Type": "application/json" },
+    headers: { apikey: CFG.SUPABASE_KEY, "Content-Type": "application/json", ...(bearer ? { Authorization: "Bearer " + bearer } : {}) },
     body: JSON.stringify(args || {}),
   });
+  let res = await call(tok);
+  if (res.status === 401 && tok) res = await call(null);     // the sign-in ran out: carry on without it
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) {

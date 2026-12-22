@@ -1,0 +1,68 @@
+// Optional sign-in for guests (Google, Apple, or a link by email), using Supabase Auth directly.
+// The session is kept on this phone; every call to the party database sends it along, so the
+// database knows which account is asking (auth.uid()).
+(function () {
+  const CFGA = window.PARTY_CONFIG || {};
+  const BASE = (CFGA.SUPABASE_URL || "").replace(/\/$/, "");
+  const KEY = "party_auth";
+  let sess = null;
+  try { sess = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  const save = (s) => { sess = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch {} document.dispatchEvent(new Event("authchange")); };
+  const here = () => location.href.replace(/#.*$/, "");
+  async function api(path, opts = {}) {
+    const res = await fetch(BASE + "/auth/v1/" + path, { ...opts, headers: { apikey: CFGA.SUPABASE_KEY, "Content-Type": "application/json", ...(opts.headers || {}) } });
+    const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!res.ok) { const e = new Error((data && (data.msg || data.error_description || data.message)) || `HTTP ${res.status}`); e.status = res.status; throw e; }
+    return data;
+  }
+  async function loadUser(token) { return api("user", { headers: { Authorization: "Bearer " + token } }); }
+  async function refresh() {
+    if (!sess || !sess.refresh_token) return null;
+    try {
+      const d = await api("token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: sess.refresh_token }) });
+      save({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() / 1000 + (d.expires_in || 3600), user: d.user || sess.user });
+      return sess.access_token;
+    } catch (e) { if (e.status && e.status < 500) save(null); return null; }   // signed out elsewhere, or the session ended
+  }
+  let refreshing = null;
+  // a fresh token for database calls, or null when not signed in
+  window.partyAuthToken = async () => {
+    if (!sess) return null;
+    if (sess.expires_at - Date.now() / 1000 > 60) return sess.access_token;
+    refreshing = refreshing || refresh().finally(() => (refreshing = null));
+    return refreshing;
+  };
+  window.partyAuth = {
+    user: () => (sess ? sess.user : null),
+    signedIn: () => !!sess,
+    // a short display name: first name from Google/Apple, or the part before @ of the email
+    firstName: () => {
+      const u = sess && sess.user; if (!u) return "";
+      const m = u.user_metadata || {};
+      const n = (m.full_name || m.name || m.given_name || "").trim();
+      return (n ? n.split(/\s+/)[0] : (u.email || "").split("@")[0]).slice(0, 24);
+    },
+    label: () => { const u = sess && sess.user; return u ? (u.email || (u.user_metadata || {}).full_name || "") : ""; },
+    signIn: (provider) => { location.href = `${BASE}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(here())}`; },
+    emailLink: (email) => api(`otp?redirect_to=${encodeURIComponent(here())}`, { method: "POST", body: JSON.stringify({ email, create_user: true }) }),
+    signOut: async () => { const t = sess && sess.access_token; save(null); if (t) { try { await api("logout", { method: "POST", headers: { Authorization: "Bearer " + t } }); } catch {} } },
+  };
+  // back from Google / Apple / the email link: the session is in the address after "#"
+  const h = new URLSearchParams(location.hash.slice(1));
+  window.partyAuthReady = (async () => {
+    if (h.get("access_token")) {
+      const tok = h.get("access_token");
+      history.replaceState(null, "", here());
+      try {
+        const user = await loadUser(tok);
+        save({ access_token: tok, refresh_token: h.get("refresh_token"), expires_at: +(h.get("expires_at") || Date.now() / 1000 + +(h.get("expires_in") || 3600)), user });
+        window.partyAuthJustSignedIn = true;
+      } catch { save(null); }
+    } else if (h.get("error_description") || h.get("error")) {
+      window.partyAuthError = h.get("error_description") || h.get("error");
+      history.replaceState(null, "", here());
+    } else if (sess) {
+      await window.partyAuthToken();
+    }
+  })();
+})();

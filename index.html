@@ -29,6 +29,42 @@
 .invr { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .invr .solid { width: 100%; justify-content: center; }
 .invr .solid:disabled { opacity: .45; }
+/* update 17: sign-in and My parties */
+.join .or { display: flex; align-items: center; gap: 10px; width: 100%; color: #ffffff99; font-size: 13px; margin: 6px 0 -4px; }
+.join .or::before, .join .or::after { content: ""; flex: 1; height: 1px; background: #ffffff40; }
+.signin { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.join .sbtn, .sbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.join .sbtn.w, .sbtn.w { background: #fff; color: #16161a; border: none; }
+.join .sbtn.k, .sbtn.k { background: #000; color: #fff; border: 1px solid #ffffff40; }
+.join .sbtn.o, .sbtn.o { background: transparent; color: #fff; border: 2px solid #ffffff70; }
+.emailbox { display: flex; gap: 8px; width: 100%; }
+.emailbox input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 2px solid #ffffff80; background: #ffffff14; padding: 0 12px; font-size: 16px; color: #fff; }
+.join .emailbox button { height: 48px; padding: 0 16px; }
+.acctline { font-size: 14px; color: #ffffffcc; margin: 0; }
+.acctline button { background: none; border: none; color: #fff; text-decoration: underline; font: inherit; padding: 0; cursor: pointer; height: auto; }
+.small { font-size: 12px; }
+#mine { justify-content: flex-start; gap: 10px; }
+.mtop2 { display: flex; align-items: center; gap: 8px; }
+.mtop2 .backb { width: 40px; height: 40px; border-radius: 999px; border: none; background: #ffffff1f; color: #fff; font-size: 20px; display: grid; place-items: center; flex: none; }
+.mtop2 h2 { margin: 0; font-size: 22px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcard { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border-radius: 16px; background: #ffffff14; border: none; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.mcard.live { border: 1px solid #ffffff55; }
+.mcard .s, .srow .s { display: block; font-size: 12px; color: #ffffffa6; font-weight: 400; margin-top: 2px; }
+.livep { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: #22c55e; color: #04140a; flex: none; }
+.srow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ffffff1f; }
+.srow img { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; background: #ffffff1a; flex: none; }
+.srow b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iconb { width: 40px; height: 40px; border-radius: 999px; border: none; background: transparent; color: #fff; display: grid; place-items: center; flex: none; cursor: pointer; text-decoration: none; }
+.iconb.on { color: #ff6b81; }
+#mineList { display: flex; flex-direction: column; gap: 8px; }
+.mempty { color: #ffffffb3; text-align: center; margin: 30px 10px; font-size: 14px; }
+.pop .acct { display: flex; flex-direction: column; gap: 8px; }
+.pop .acct .sbtn.o { color: inherit; border-color: #d9d7d0; height: 44px; font-size: 14px; }
+.pop .acct .sbtn.w { border: 1px solid #e4e2dc; height: 44px; font-size: 14px; }
+.pop .acct .sbtn.k { height: 44px; font-size: 14px; }
+.pop .emailbox input { border-color: #e4e2dc; background: #fbfaf8; color: #16161a; height: 44px; }
+.pop .emailbox button { height: 44px; border-radius: 12px; border: none; background: var(--tint); color: #fff; font-weight: 700; padding: 0 14px; }
+#gSave.on { color: #e11d48; }
 @media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
 </style>
 </head>
@@ -36,7 +72,8 @@
 
 <!-- no party code in the link -->
 <main id="nocode" class="screen hidden">
-  <div class="join"><img src="icon-192.png" alt=""><h1>Party Queue</h1><p class="dim" data-i18n="nocode.msg">Scan the party's QR code to join.</p></div>
+  <div class="join"><img src="icon-192.png" alt=""><h1>Party Queue</h1><p class="dim" data-i18n="nocode.msg">Scan the party's QR code to join.</p>
+    <button type="button" class="sbtn o openMine hidden" id="nocodeMine" data-i18n="mine.title">My parties</button></div>
 </main>
 
 <!-- pick a name -->
@@ -50,6 +87,16 @@
       <input id="name" maxlength="24" placeholder="Your name" data-i18n-ph="join.name" autocomplete="nickname" enterkeyhint="go">
       <button id="joinBtn" data-i18n="join.btn">Join</button>
     </div>
+    <div class="or" id="orLine" data-i18n="acct.or">or sign in to keep your history</div>
+    <div id="joinSignIn" style="width:100%"><div class="signin">
+      <button type="button" class="sbtn w" data-signin="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-i18n="acct.google">Continue with Google</span></button>
+      <button type="button" class="sbtn k" data-signin="apple"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span data-i18n="acct.apple">Continue with Apple</span></button>
+      <button type="button" class="sbtn o" data-signin="email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-i18n="acct.email">Email me a link</span></button>
+      <form class="emailbox hidden"><label class="sr" data-i18n="acct.emailph">Your email</label><input type="email" autocomplete="email" required placeholder="you@email.com" data-i18n-ph="acct.emailph"><button type="submit" data-i18n="acct.send">Send</button></form>
+    </div>
+      <p class="dim small" style="margin:8px 0 0" data-i18n="acct.why">Signed in, you can save songs and see your past parties.</p></div>
+    <div id="joinAcct" class="hidden" style="width:100%"><p class="acctline"><span data-i18n="acct.as">Signed in as</span> <b class="acctName"></b> · <button type="button" class="signOut" data-i18n="acct.out">Sign out</button></p>
+      <button type="button" class="sbtn o openMine" style="margin-top:10px" data-i18n="mine.title">My parties</button></div>
     <div class="joinlang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
   </div>
 </main>
@@ -69,6 +116,14 @@
     <h1 style="font-size:24px" data-i18n="nope.title">You can't join this party</h1>
     <p class="dim" data-i18n="nope.msg">The host didn't let you in. If you think this is a mistake, talk to the host.</p>
     <button type="button" id="retryBtn" class="retry" data-i18n="nope.retry">Ask again</button></div>
+</main>
+
+<!-- update 17: My parties (signed-in guests) -->
+<main id="mine" class="screen hidden">
+  <div class="mtop2"><button type="button" class="backb" id="mineBack" aria-label="Back" data-i18n-aria="back">‹</button><h2 id="mineTitle" data-i18n="mine.title">My parties</h2></div>
+  <div class="chips" id="mineTabs" role="group"><button type="button" data-tab="parties" aria-pressed="true" data-i18n="mine.parties">Parties</button><button type="button" data-tab="saved" aria-pressed="false" data-i18n="mine.saved">Saved songs</button></div>
+  <p class="dim small hidden" id="mineSub" style="margin:0"></p>
+  <div id="mineList"></div>
 </main>
 
 <!-- the player -->
@@ -192,6 +247,7 @@
       <div style="min-width:0"><h2 id="gTitle" style="font-size:18px" data-i18n="get.title">Get this song</h2><div style="color:#55555f;font-size:14px" id="gSong"></div></div></div>
     <a class="opt" id="gApple" target="_blank" rel="noopener"><img class="appic" src="icons/apple-music.png" alt="" data-color="#fa2d48"><span style="flex:1"><span data-i18n="open.apple">Open in Apple Music</span><span class="s" data-i18n="save.lib">Save it to your library</span></span>↗</a>
     <a class="opt" id="gSpotify" target="_blank" rel="noopener"><img class="appic" src="icons/spotify.png" alt="" data-color="#1db954"><span style="flex:1"><span data-i18n="open.spotify">Open in Spotify</span><span class="s" data-i18n="save.lib">Save it to your library</span></span>↗</a>
+    <button class="opt hidden" id="gSave" type="button"><span style="font-size:22px;width:30px;text-align:center" id="gSaveIc">♡</span><span style="flex:1;text-align:left"><span id="gSaveTxt" data-i18n="save.mine">Save to my songs</span><span class="s" data-i18n="save.mine.s">Find it later in My parties</span></span></button>
     <button class="outline" id="gShare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span data-i18n="share.song">Share this song</span></button>
   </div>
 </div>
@@ -222,6 +278,18 @@
     <div style="height:1px;background:#efeeea"></div>
     <div class="row" style="justify-content:space-between"><span class="row" style="gap:8px;font-size:14px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span data-i18n="lang.label">Language</span></span><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
     <div style="height:1px;background:#efeeea"></div>
+    <div class="acct" id="popAcct">
+      <div id="popIn" class="hidden"><div style="font-size:13px;color:#55555f"><span data-i18n="acct.as">Signed in as</span> <b class="acctName"></b></div>
+        <button type="button" class="sbtn o openMine" style="margin-top:8px" data-i18n="mine.title">My parties</button>
+        <button class="out signOut" type="button" data-i18n="acct.out">Sign out</button></div>
+      <div id="popOut"><div style="font-size:13px;color:#55555f;margin-bottom:2px" data-i18n="acct.why">Signed in, you can save songs and see your past parties.</div><div class="signin">
+      <button type="button" class="sbtn w" data-signin="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-i18n="acct.google">Continue with Google</span></button>
+      <button type="button" class="sbtn k" data-signin="apple"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span data-i18n="acct.apple">Continue with Apple</span></button>
+      <button type="button" class="sbtn o" data-signin="email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-i18n="acct.email">Email me a link</span></button>
+      <form class="emailbox hidden"><label class="sr" data-i18n="acct.emailph">Your email</label><input type="email" autocomplete="email" required placeholder="you@email.com" data-i18n-ph="acct.emailph"><button type="submit" data-i18n="acct.send">Send</button></form>
+    </div></div>
+    </div>
+    <div style="height:1px;background:#efeeea"></div>
     <button class="out" id="leave" data-i18n="leave">Not you? Join as someone else</button>
   </div>
 </div>
@@ -230,8 +298,9 @@
 
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=16"></script>
-<script src="common.js?v=9"></script>
+<script src="i18n.js?v=17"></script>
+<script src="auth.js?v=17"></script>
+<script src="common.js?v=17"></script>
 <script>
 const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
 const INVITE = (new URLSearchParams(location.search).get("i") || "").trim();   // who sent this invite (only the host sees it)
@@ -252,7 +321,7 @@ let guest = null, state = null, volDragging = false, lastNoticeAt = null, lastRe
 const $ = (id) => document.getElementById(id);
 
 let screenNow = null;
-function show(id) { screenNow = id; for (const s of ["nocode", "join", "wait", "nope", "party"]) $(s).classList.toggle("hidden", s !== id); }
+function show(id) { screenNow = id; for (const s of ["nocode", "join", "wait", "nope", "mine", "party"]) $(s).classList.toggle("hidden", s !== id); }
 function loadGuest() { try { return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem(OLDKEY)); } catch { return null; } }
 function saveGuest(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
 function forgetGuest() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch {} guest = null; }
@@ -571,8 +640,98 @@ $("getBtn").onclick = () => {
   $("gSong").textContent = `${np.title || ""}${np.artist ? " · " + np.artist : ""}`;
   setImg($("gArt"), np.image);
   $("gApple").href = l.apple; $("gSpotify").href = l.spotify;
+  paintSave();
   open("getBack");
 };
+
+
+// ---------------- update 17: optional sign-in, My parties, saved songs
+const HEART = (on) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 5 6.4 5c2 0 3.3 1 4.1 2.3h3C14.3 6 15.6 5 17.6 5 21 5 22.8 8.3 21.2 11.4 19 15.6 12 20 12 20z"/></svg>`;
+const OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+function paintAcct() {
+  const on = partyAuth.signedIn();
+  document.querySelectorAll(".acctName").forEach((e) => (e.textContent = partyAuth.label()));
+  $("joinSignIn").classList.toggle("hidden", on); $("orLine").classList.toggle("hidden", on); $("joinAcct").classList.toggle("hidden", !on);
+  $("popIn").classList.toggle("hidden", !on); $("popOut").classList.toggle("hidden", on);
+  $("nocodeMine").classList.toggle("hidden", !on);
+  $("gSave").classList.toggle("hidden", !on);
+  if (on && !$("name").value) $("name").value = partyAuth.firstName();
+}
+document.querySelectorAll("[data-signin]").forEach((b) => b.onclick = () => {
+  if (b.dataset.signin !== "email") return partyAuth.signIn(b.dataset.signin);
+  const f = b.parentElement.querySelector(".emailbox"); f.classList.toggle("hidden"); if (!f.classList.contains("hidden")) f.querySelector("input").focus();
+});
+document.querySelectorAll(".emailbox").forEach((f) => f.onsubmit = async (e) => {
+  e.preventDefault();
+  const email = f.querySelector("input").value.trim(); if (!email) return;
+  const btn = f.querySelector("button"); btn.disabled = true;
+  try { await partyAuth.emailLink(email); toast(t("acct.sent", { email })); f.classList.add("hidden"); }
+  catch { toast(t("acct.sendfail"), true); }
+  finally { btn.disabled = false; }
+});
+document.querySelectorAll(".signOut").forEach((b) => b.onclick = async () => { await partyAuth.signOut(); toast(t("acct.signedout")); if (screenNow === "mine") closeMine(); });
+document.addEventListener("authchange", paintAcct);
+
+// My parties
+let mineFrom = null, mineTab = "parties", mineParty = null, mineSongs = [];
+function openMine() { if (!partyAuth.signedIn()) return; if (screenNow !== "mine") mineFrom = screenNow; if (!$("nameBack").classList.contains("hidden")) close("nameBack"); mineParty = null; setTab(mineTab); show("mine"); window.scrollTo(0, 0); }
+function closeMine() { if (mineParty) { mineParty = null; return setTab(mineTab); } show(mineFrom && mineFrom !== "mine" ? mineFrom : (guest ? "party" : code ? "join" : "nocode")); }
+document.querySelectorAll(".openMine").forEach((b) => b.onclick = openMine);
+$("mineBack").onclick = closeMine;
+$("mineTabs").querySelectorAll("button").forEach((b) => b.onclick = () => { mineParty = null; setTab(b.dataset.tab); });
+const day = (sec) => new Date(sec * 1000).toLocaleDateString(document.documentElement.lang || undefined, { month: "short", day: "numeric", year: new Date(sec * 1000).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+async function setTab(tab) {
+  mineTab = tab;
+  $("mineTabs").classList.remove("hidden"); $("mineSub").classList.add("hidden");
+  $("mineTabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $("mineTitle").textContent = t("mine.title");
+  $("mineList").innerHTML = `<p class="mempty">…</p>`;
+  try {
+    if (tab === "parties") {
+      const list = await rpc("my_parties");
+      $("mineList").innerHTML = list.length ? list.map((p) => `
+        <button type="button" class="mcard${p.live ? " live" : ""}" data-party="${p.id}">${p.live ? `<span class="livep">● ${t("mine.live")}</span>` : ""}
+          <span style="flex:1;min-width:0"><b>${esc(p.name)}</b><span class="s">${p.live ? t("mine.now") : day(p.started_at)} · ${t(p.songs === 1 ? "mine.song1" : "mine.songs", { n: p.songs })}${p.mine ? " · " + t("mine.youadded", { n: p.mine }) : ""}</span></span>›</button>`).join("")
+        : `<p class="mempty">${t("mine.none")}</p>`;
+      $("mineList").querySelectorAll("[data-party]").forEach((b) => b.onclick = () => openParty(+b.dataset.party));
+    } else {
+      mineSongs = await rpc("my_saved");
+      paintSongs(mineSongs, t("mine.nosaved"));
+    }
+  } catch (e) { $("mineList").innerHTML = `<p class="mempty">${esc(friendly(e))}</p>`; if (e.code === "sign_in_required") { await partyAuth.signOut(); closeMine(); } }
+}
+async function openParty(id) {
+  mineParty = id;
+  $("mineList").innerHTML = `<p class="mempty">…</p>`;
+  try {
+    const d = await rpc("party_songs", { p_session: id });
+    $("mineTabs").classList.add("hidden");
+    $("mineTitle").textContent = d.name;
+    $("mineSub").textContent = `${day(d.started_at)} · ${t(d.songs.length === 1 ? "mine.song1" : "mine.songs", { n: d.songs.length })}`; $("mineSub").classList.remove("hidden");
+    mineSongs = d.songs;
+    paintSongs(mineSongs, t("mine.nosongs"));
+  } catch (e) { toast(friendly(e), true); mineParty = null; setTab("parties"); }
+}
+function paintSongs(list, empty) {
+  $("mineList").innerHTML = list.length ? list.map((x, i) => `
+    <div class="srow">${img(x.image, "")}<span style="flex:1;min-width:0"><b>${esc(x.title || t("unknown.song"))}</b>
+      <span class="s">${esc(x.artist || "")}${x.autoplay ? " · " + t("mine.auto") : x.added_by ? " · " + t("mine.by", { x: esc(x.mine ? t("you") : x.added_by) }) : ""}</span></span>
+      <button type="button" class="iconb${x.saved ? " on" : ""}" data-save="${i}" aria-label="${esc(t(x.saved ? "save.remove" : "save.mine"))}">${HEART(x.saved)}</button>
+      <a class="iconb" href="${esc(songLink(x))}" target="_blank" rel="noopener" aria-label="${esc(t("mine.open"))}">${OPEN}</a></div>`).join("")
+    + `<p class="dim small" style="margin:10px 0 0">${t("mine.legend")}</p>` : `<p class="mempty">${empty}</p>`;
+  $("mineList").querySelectorAll("[data-save]").forEach((b) => b.onclick = () => toggleSave(list[+b.dataset.save], () => paintSongs(list, empty)));
+}
+async function toggleSave(x, after) {
+  try {
+    if (x.saved) { await rpc("unsave_song", { p_uri: x.uri }); x.saved = false; }
+    else { await rpc("save_song", { p_uri: x.uri, p_title: x.title, p_artist: x.artist, p_album: x.album || null, p_image: x.image || null, p_provider: x.provider || null }); x.saved = true; toast(t("save.done")); }
+    after && after();
+  } catch (e) { toast(friendly(e), true); }
+}
+// save the song that's playing (from "Get this song")
+let npSaved = {};
+function paintSave() { const np = state && state.now_playing; const on = !!(np && npSaved[np.uri]); $("gSave").classList.toggle("on", on); $("gSaveIc").textContent = on ? "♥" : "♡"; $("gSaveTxt").textContent = t(on ? "save.saved" : "save.mine"); }
+$("gSave").onclick = () => { const np = state && state.now_playing; if (!np || !np.uri) return; const x = { ...np, saved: !!npSaved[np.uri] }; toggleSave(x, () => { npSaved[np.uri] = x.saved; paintSave(); }); };
 
 // ---------------- share (invite with QR, or share the song)
 // The party code changes every 10 minutes, so the QR and the link always use the newest one,
@@ -754,8 +913,9 @@ async function refresh() {
   if (!guest) return;
   try {
     const s = await rpc("get_state", { p_guest: guest.id });
+    if (s.status === "waiting" && screenNow === "mine") return;
     if (s.status === "waiting") { $("waitHi").textContent = t("wait.hi", { name: guest.name }); show("wait"); return; }
-    if (screenNow !== "party") { const wasWaiting = screenNow === "wait"; show("party"); paintMe(); if (wasWaiting) toast(t("wait.in")); }
+    if (screenNow !== "party" && screenNow !== "mine") { const wasWaiting = screenNow === "wait"; show("party"); paintMe(); if (wasWaiting) toast(t("wait.in")); }
     render(s);
   }
   catch (e) {
@@ -773,6 +933,7 @@ document.addEventListener("langchange", () => {
   if (results.length && !$("resultsView").classList.contains("hidden")) renderResults();
   if (stack.length) showTop();
   if (!$("queueBack").classList.contains("hidden")) renderQueue();
+  paintAcct(); if (screenNow === "mine") { mineParty ? openParty(mineParty) : setTab(mineTab); }
   if (guest) { $("nTitle").textContent = t("name.you", { name: guest.name }); $("nStats").textContent = state ? t("name.stats", { w: state.my_waiting, p: state.my_parked }) : ""; }
   renderLimits();
 });
@@ -780,9 +941,17 @@ document.addEventListener("langchange", () => {
 $("joinBtn").onclick = join;
 $("retryBtn").onclick = () => { if (code) show("join"); else show("nocode"); };
 $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
-if ((guest = loadGuest())) start();     // a guest pass works even when the link's code is old
-else if (!code) show("nocode");
-else show("join");
+paintAcct();
+partyAuthReady.then(async () => {
+  paintAcct();
+  if (window.partyAuthError) toast(t("acct.failed"), true);
+  if ((guest = loadGuest())) {
+    if (window.partyAuthJustSignedIn) { try { await rpc("link_account", { p_guest: guest.id }); } catch {} toast(t("acct.welcome", { name: partyAuth.firstName() })); }
+    start();     // a guest pass works even when the link's code is old
+  }
+  else if (!code) show("nocode");
+  else show("join");
+});
 setInterval(refresh, 3000);
 setInterval(paintTime, 1000);
 </script>
