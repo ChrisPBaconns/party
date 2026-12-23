@@ -120,6 +120,29 @@ body.welcome .flow .fe { display: block; width: 70vmax; height: 70vmax; left: 10
   background: radial-gradient(closest-side, #60a5fa 0%, #60a5fa 15%, transparent 100%); animation: flowB 27s ease-in-out infinite alternate-reverse; }
 body.welcome .flow::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #0e0a1840; }
 @media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
+/* update 36: our own slider, so the filled part always follows the knob (iPhone doesn't redraw its built-in one), with a pill knob */
+input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 30px; --p: 50%; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--range, #fff) 0 var(--p), rgba(127,127,127,.35) var(--p) 100%); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 38px; height: 24px; border-radius: 12px; margin-top: -9px; border: 0;
+  background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .15s; }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.08); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(127,127,127,.35); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--range, #fff); }
+input[type=range]::-moz-range-thumb { width: 38px; height: 24px; border-radius: 12px; border: 0; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+/* update 36: the add button is just a + (no circle); it turns into a check, then back into a + */
+#searchBack .add, .add { width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: currentColor; display: grid; place-items: center; padding: 0; }
+.add svg { width: 26px; height: 26px; }
+.add.done { background: transparent; border: 0; color: currentColor; }
+.add.pop svg { animation: addPop .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes addPop { from { transform: scale(.3) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* update 36: "Your party ended" card with the time left to continue */
+.endcard { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 24px; background: rgba(255,255,255,.16); border: 1px solid rgba(253,230,138,.6); color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.endcard .ecic { width: 54px; height: 54px; border-radius: 16px; flex: none; display: grid; place-items: center; font-size: 28px; overflow: hidden; background: #ec4899; }
+.endcard .ecic img { width: 100%; height: 100%; object-fit: cover; }
+.endcard .ectx { flex: 1; min-width: 0; display: block; } .endcard .ectop { display: flex; align-items: baseline; gap: 8px; } .endcard .ectop b { font-size: 16px; }
+.endcard #ecLeft { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
+.endcard .ecbar { display: block; height: 6px; border-radius: 6px; background: rgba(255,255,255,.22); overflow: hidden; margin: 7px 0; } .endcard .ecbar i { display: block; height: 100%; background: #fb923c; border-radius: 6px; }
+.endcard .ecsub { display: block; font-size: 13px; opacity: .85; line-height: 1.3; }
 </style>
 <style>
 /* update 22: the iPhone app shows this page inside the app ("app mode") */
@@ -330,14 +353,52 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 @keyframes polIn { from { transform: rotate(-24deg) scale(.4); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
 /* your song: record, hype pile-up, or gold glow */
 #bye .cvw { position: relative; display: grid; place-items: center; }
-#bye .cvw .art { position: relative; z-index: 2; }
+#bye .cvw .art { position: relative; z-index: 2; width: min(50vw, 200px); }
 #bye .sc.on .cvw .art { animation: covIn .7s cubic-bezier(.2, .8, .3, 1) both, covZoom 6s 0.7s ease-out both; }
 @keyframes covIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes covZoom { to { transform: scale(1.06); } }
-#bye .cvw .rec { position: absolute; z-index: 1; width: 92%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--ring, #f59e0b) 0 15%, #111 16% 17%, transparent 17.5%), repeating-radial-gradient(#111 0 3px, #262626 3px 5px); box-shadow: 0 14px 40px #0009; }
+#bye .cvw .rec, #bye .pcw .rec { position: absolute; z-index: 1; width: 84%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--ring, #f59e0b) 0 15%, #111 16% 17%, transparent 17.5%), repeating-radial-gradient(#111 0 3px, #262626 3px 5px); box-shadow: 0 14px 40px #0009; }
 #bye .sc.on .cvw .rec { animation: recOut .9s .5s cubic-bezier(.2, .8, .3, 1) both, recSpin 3s 1.4s linear infinite; }
-@keyframes recOut { from { transform: translateX(0) rotate(0deg); } to { transform: translateX(38%) rotate(180deg); } }
-@keyframes recSpin { from { transform: translateX(38%) rotate(180deg); } to { transform: translateX(38%) rotate(540deg); } }
+@keyframes recOut { from { transform: translateX(0) rotate(0deg); } to { transform: translateX(62%) rotate(180deg); } }
+@keyframes recSpin { from { transform: translateX(62%) rotate(180deg); } to { transform: translateX(62%) rotate(540deg); } }
+/* update 36: the record's round center label is the album art, with the hole in the middle */
+#bye .rec .lbl { position: absolute; left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%; background: center / cover no-repeat; box-shadow: 0 0 0 3px #111; }
+#bye .rec .lbl::after { content: ""; position: absolute; left: 44%; top: 44%; width: 12%; height: 12%; border-radius: 50%; background: #111; }
+/* update 36: top song of the party. Albums fly by diagonally, slow down, one flips into the exact middle, its vinyl spins out */
+#bye .sc[data-k="ptop"] { overflow: hidden; }
+#bye .pwall { position: absolute; left: 50%; top: 50%; width: 1000px; height: 1500px; margin: -750px 0 0 -500px; transform: rotate(-18deg); z-index: 0; pointer-events: none; }
+#bye .pwg { display: grid; grid-template-columns: repeat(7, 118px); gap: 14px; justify-content: center; align-content: center; width: 100%; height: 100%; }
+#bye .pwg img, #bye .pwg i { width: 118px; height: 118px; border-radius: 7px; object-fit: cover; box-shadow: 0 8px 22px #0007; display: block; }
+#bye .sc.on .pwall { animation: pwBlur 2.6s ease-out both; }
+#bye .sc.on .pwg { animation: pwRun 2.4s cubic-bezier(.12, .7, .25, 1) both, pwDrift 30s 2.4s linear both; }
+@keyframes pwRun { from { transform: translate(-260px, 560px); } to { transform: none; } }
+@keyframes pwDrift { to { transform: translate(-40px, 90px); } }
+@keyframes pwBlur { 0% { filter: blur(3px); } 40% { filter: blur(0); opacity: 1; } 62% { filter: blur(0); opacity: .55; } 100% { filter: blur(6px); opacity: .45; } }
+#bye .pshade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(#0000, #0005 60%, #0007); opacity: 0; }
+#bye .sc.on .pshade { animation: fadeIn .6s 1.9s both; }
+#bye .pcw { position: absolute; left: 50%; top: 50%; width: min(48vw, 190px); aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; perspective: 800px; }
+#bye .pcw .art { width: 100%; position: relative; z-index: 2; }
+#bye .sc.on .pcw .art { animation: pcFlip 1.5s .9s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes pcFlip { 0% { opacity: 0; transform: translate(-70px, 90px) rotate(-18deg) scale(.6); }
+  20% { opacity: 1; transform: translate(-70px, 90px) rotate(-18deg) scale(.6); }
+  45% { transform: translate(-70px, 90px) rotate(-18deg) scale(.66); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0deg) rotateY(360deg) scale(1); } }
+#bye .pspot { position: absolute; z-index: 3; inset: 0; border-radius: 16px; box-shadow: 0 0 0 4px #fde68a, 0 0 60px #fde68a; opacity: 0; }
+#bye .sc.on .pspot { animation: pcSpot 1.5s .9s both; }
+@keyframes pcSpot { 0% { opacity: 0; transform: translate(-70px, 90px) rotate(-18deg) scale(.6); } 25%, 45% { opacity: 1; transform: translate(-70px, 90px) rotate(-18deg) scale(.66); } 70%, 100% { opacity: 0; transform: none; } }
+#bye .pcw .rec { opacity: 0; }
+#bye .sc.on .pcw .rec { animation: pvOut .9s 2.8s cubic-bezier(.2, .8, .3, 1) both, recSpin 3s 3.7s linear infinite; }
+@keyframes pvOut { 0% { opacity: 0; transform: translateX(0) rotate(0deg); } 1% { opacity: 1; transform: translateX(0) rotate(0deg); } 100% { opacity: 1; transform: translateX(62%) rotate(180deg); } }
+#bye .plab { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 90%; bottom: calc(50% + min(24vw, 95px) + 20px); background: #0003; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: .1em; color: #fde68a; text-transform: uppercase; }
+#bye .pinfo { position: absolute; left: 0; right: 0; top: calc(50% + min(24vw, 95px) + 22px); display: flex; flex-direction: column; align-items: center; padding: 0 20px; }
+#bye .pti { font-size: 28px; font-weight: 900; line-height: 1.1; } #bye .par { font-size: 16px; opacity: .85; margin-top: 4px; }
+#bye .pst { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+#bye .pst span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 7px 11px; font-size: 13px; font-weight: 700; }
+#bye .pby { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+#bye .pby span.fc { position: static; width: 28px; height: 28px; opacity: 1; border-width: 2px; }
+#bye .sc.on .plab, #bye .sc.on .pinfo > * { animation: awUp .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: 2.5s; }
+#bye .sc.on .pinfo > :nth-child(2) { animation-delay: 2.65s; } #bye .sc.on .pinfo > :nth-child(3) { animation-delay: 2.8s; } #bye .sc.on .pinfo > :nth-child(4) { animation-delay: 2.95s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 #bye .cvw .gold { position: absolute; z-index: 1; inset: -30%; border-radius: 50%; background: radial-gradient(circle, #fde68acc 0, #fbbf2466 35%, transparent 65%); }
 #bye .sc.on .cvw .gold { animation: goldPulse 2.2s ease-in-out infinite alternate; }
 @keyframes goldPulse { from { transform: scale(.85); opacity: .7; } to { transform: scale(1.1); opacity: 1; } }
@@ -345,6 +406,11 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye .sc.on .cvw .fx { animation: fxPopIn .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 /* finale: everything on one card-like slide (also what Share photo sends) */
 #bye .sc.end { justify-content: flex-start; gap: 8px; padding-top: max(28px, calc(env(safe-area-inset-top) + 10px)); }
+#bye .sc.end .chipgap { height: 44px; flex: none; }
+#bye .song { transition: top .5s cubic-bezier(.2, .8, .3, 1); }
+#bye.fin .song { top: calc(max(28px, calc(env(safe-area-inset-top) + 10px)) + 64px); }
+#bye .sc.end .mew { position: relative; align-self: stretch; display: flex; justify-content: center; margin: 10px 0 8px; }
+#bye .sc.end .mew .fls { inset: 0; }
 #bye .ftop { align-self: stretch; display: flex; align-items: center; gap: 10px; text-align: left; margin-bottom: 4px; }
 #bye .ftop .ic.sm { width: 42px; height: 42px; border-radius: 12px; font-size: 24px; flex: none; box-shadow: none; }
 #bye .ftop b { display: block; font-size: 17px; font-weight: 800; } #bye .ftop span { font-size: 12.5px; opacity: .8; }
@@ -373,8 +439,8 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye.shot *, #bye.shot { animation-play-state: paused !important; }
 #bye.rec .fbtm { display: none; }
 #bye.rec .brand { display: block; }
-#bye.rec .sc.end, #bye.shot .sc.end { padding-top: calc(max(28px, env(safe-area-inset-top) + 10px) + 9vh); }
-#bye.rec .sc.end .fls, #bye.shot .sc.end .fls { transform: translateY(9vh); }
+#bye.rec .sc.end, #bye.shot .sc.end { padding-top: calc(max(28px, env(safe-area-inset-top) + 10px) + 5vh); }
+#bye.rec.fin .song { top: calc(max(28px, env(safe-area-inset-top) + 10px) + 5vh + 64px); }
 #bye.rec .sc.end > .brand, #bye.shot .sc.end > .brand { position: absolute; left: 0; right: 0; bottom: max(30px, env(safe-area-inset-bottom)); margin: 0; }
 @media (max-height: 720px) { #bye .sc.end span.fc.me { width: 84px; height: 84px; } #bye .fhl { font-size: 23px; } #bye .s3 b { font-size: 20px; } #bye .sc.end { gap: 6px; } }
 #bye .tap { position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 13px; opacity: .5; z-index: 2; }
@@ -434,6 +500,9 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
     <p class="dim small" style="margin:0" data-i18n="start.scan">📷 Or scan the party's QR code with your camera</p>
     <div class="or" data-i18n="start.or">or</div>
     <button type="button" class="sbtn o" id="startHost">🎧 <span data-i18n="start.host">Host a party</span></button>
+    <!-- update 36: for 30 minutes after a host ends their party, this replaces Host a party -->
+    <button type="button" class="endcard hidden" id="endCard"><span class="ecic" id="ecIc"></span><span class="ectx"><span class="ectop"><b data-i18n="hs.ended">Your party ended</b><span id="ecLeft"></span></span>
+      <span class="ecbar"><i id="ecBar"></i></span><span class="ecsub" id="ecSub"></span></span></button>
     <button type="button" class="sbtn o openMine hidden" id="nocodeMine" data-i18n="mine.title">My parties</button>
     <a class="mainhost" href="host.html?pw=1" data-i18n="start.main">Main host</a>
     <div class="joinlang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
@@ -695,6 +764,18 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script>
+// update 36: keep each slider's filled part in step with its knob, however the value changes (drag, or the page setting it)
+(() => {
+  const paint = (el) => { const lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, v = +el.value; el.style.setProperty("--p", `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`); };
+  const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(HTMLInputElement.prototype, "value", { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); if (this.type === "range") paint(this); } });
+  document.addEventListener("input", (e) => { if (e.target.type === "range") paint(e.target); }, true);
+  const all = (root) => root.querySelectorAll && root.querySelectorAll("input[type=range]").forEach(paint);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.matches("input[type=range]")) paint(n); all(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
+  all(document);
+})();
+</script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
 <script src="i18n.js?v=23"></script>
@@ -945,8 +1026,8 @@ $("newName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("save
 $("leave").onclick = () => { forgetGuest(); close("nameBack"); show("join"); };
 
 // ---------------- search / add (the search sheet stays open; swipe it down when you're done)
-const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
-const PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>';
+const PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const KIND = (k) => t("kind." + k);
 let results = [], filter = "top", addedUris = new Set(), artistData = null;
 function looksLikeLink(s) { return /^(https?:\/\/|music\.apple\.com|open\.spotify\.com)/i.test(s) || /^[a-z_]+:\/\/(track|album|playlist|artist)\//.test(s); }
@@ -981,8 +1062,7 @@ function setFilter(f) {
 }
 $("chips").querySelectorAll("button").forEach((b) => b.onclick = () => setFilter(b.dataset.f));
 function addBtn(r) {
-  const done = addedUris.has(r.uri);
-  return `<button class="add ${done ? "done" : ""}" data-uri="${esc(r.uri)}" ${done ? "disabled" : ""} aria-label="${esc(t(done ? "added" : "add") + ": " + (r.title || ""))}">${done ? CHECK : PLUS}</button>`;
+  return `<button class="add" data-uri="${esc(r.uri)}" aria-label="${esc(t("add") + ": " + (r.title || ""))}">${PLUS}</button>`;
 }
 function rowHtml(r) {
   if (r.kind !== "track") return `<button class="item artist ${r.kind === "artist" ? "round" : ""}" data-open="${esc(r.uri)}" aria-label="${esc(t("open.x", { x: r.title || "" }))}">${img(r.image, "art")}
@@ -1013,11 +1093,13 @@ function renderResults() {
 function wireRows(box, list) {
   box.querySelectorAll(".add").forEach((b) => b.onclick = async () => {
     const r = list.find((x) => x.uri === b.dataset.uri);
-    if (!r || addedUris.has(r.uri)) return;
+    if (!r || b.disabled) return;
     b.disabled = true;
     if (await add(r.uri, r.title)) {
       addedUris.add(r.uri);
-      b.classList.add("done"); b.innerHTML = CHECK; b.setAttribute("aria-label", t("added") + ": " + (r.title || ""));
+      const swap = (html, label) => { b.classList.remove("pop"); void b.offsetWidth; b.innerHTML = html; b.classList.add("pop"); b.setAttribute("aria-label", label + ": " + (r.title || "")); };
+      swap(CHECK, t("added")); b.classList.add("done");
+      setTimeout(() => { b.classList.remove("done"); swap(PLUS, t("add")); b.disabled = false; }, 1600);
     } else b.disabled = false;
   });
   box.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openPage(list.find((x) => x.uri === b.dataset.open)));
@@ -1571,6 +1653,8 @@ function playBye(d) {   // update 28: the new film
   byeShown = true;
   document.querySelectorAll(".back:not(.hidden)").forEach((b) => b.classList.add("hidden"));
   const host = d.host === true, name = d.name || t("party");
+  // update 36: "tonight" only if the party ended at night (6 PM to 5 AM where you are); otherwise "today"
+  try { const hr = new Date(d.at || Date.now()).getHours(); window.__byeDay = hr >= 5 && hr < 18; } catch { window.__byeDay = false; }
   // a few versions of each funny line. Update 31: the same film always picks the same ones, so the server's video matches
   const pick = (k) => {
     const a = t(k).split("|");
@@ -1654,17 +1738,51 @@ function playBye(d) {   // update 28: the new film
   if (awCards.length) scenes.push({ k: "awards", h: `${decAwards()}<div class="big" style="font-size:28px">${esc(t("bye.a.title"))}</div><div class="trophy"><span class="vin"></span><span class="tro">🏆</span></div>${awCards.join("")}` });
   else if (people.length) scenes.push({ k: "awards", h: `${decAwards()}<div class="big" style="font-size:28px">${esc(t("bye.noaw1"))}</div>
     <div class="polaroid">${people.slice(0, 9).map((p) => face(p)).join("")}</div><div class="q" style="font-size:21px">${esc(t("bye.noaw2"))}</div>` });
-  // 4. their song: a record slides out, hype icons pile up, or a gold glow
+  // 4. the song slides (update 36): your top song (vinyl) and the song you hyped hardest (flames), each only if it's a
+  // different song, then the party's top song (albums fly by, one flips into the middle, its vinyl spins out).
+  // A song that wins two spots gets one slide with both titles.
   const kind = top ? (top.kind || (host ? "party" : d.top_mine ? "mine" : "party")) : "";
   const songLabel = host ? t("bye.fav") : kind === "mine" ? t("bye.top") : kind === "hyped" ? t("bye.tophyped") : t("bye.topparty");
-  if (top) {
-    const roast = !host && kind === "party" && !+d.songs && !+d.hypes ? pick("bye.r.song") : kind === "mine" ? pick("bye.p.mine") : kind === "hyped" ? pick("bye.p.hyped") : "";
-    const pile = kind === "hyped" ? [[-18, -10], [78, -14], [-22, 60], [84, 58], [30, -26], [36, 92]].map(([x, y], k) =>
-      `<i class="fx" style="left:${x}%;top:${y}%;animation-delay:${(0.6 + k * 0.18).toFixed(2)}s">${k % 2 ? "❤️‍🔥" : "🔥"}</i>`).join("") : "";
-    scenes.push({ k: "song", h: `<div class="pn">${esc(songLabel)}</div><div class="cvw">${kind === "mine" ? `<span class="rec"></span>` : ""}${kind !== "mine" && kind !== "hyped" ? `<span class="gold"></span>` : ""}${art(top.image)}${pile}</div>
-      <div style="font-size:24px;font-weight:800">${esc(top.title || "")}</div>
-      <div class="pn" style="margin-top:-8px">${esc(top.artist || "")}${top.hype ? " · " + num(t("bye.hyped", { n: "§" }), top.hype) : ""}</div>
-      ${roast ? `<div class="pn" style="font-size:15px;max-width:320px">${esc(roast)}</div>` : ""}` });
+  const sk = (x) => x ? String(x.uri || "").toLowerCase() || `${x.title || ""}|${x.artist || ""}`.toLowerCase() : "";
+  const mineS = host ? null : (d.mine !== undefined ? d.mine : kind === "mine" ? top : null);
+  const hypedS = host ? null : (d.hyped !== undefined ? d.hyped : kind === "hyped" ? top : null);
+  const ptop = d.party_top && d.party_top.title ? d.party_top : (host && top && top.title ? top : null);
+  const mySongs = [];
+  if (mineS && mineS.title) mySongs.push({ s: mineS, k: "mine", label: t("bye.top") });
+  if (hypedS && hypedS.title && sk(hypedS) !== sk(mineS)) mySongs.push({ s: hypedS, k: "hyped", label: t("bye.tophyped") });
+  const ptopLabels = [];
+  if (ptop) for (let n = mySongs.length - 1; n >= 0; n--) if (sk(mySongs[n].s) === sk(ptop)) { ptopLabels.unshift(mySongs[n].label); mySongs.splice(n, 1); }
+  ptopLabels.push(host ? t("bye.fav") : t("bye.ptop"));
+  const vinyl = (img) => `<span class="rec">${img ? `<i class="lbl" style="background-image:url('${esc(img)}')"></i>` : ""}</span>`;
+  for (const m of mySongs) {
+    const x = m.s, line = m.k === "mine" ? pick("bye.p.mine") : pick("bye.p.hyped");
+    const pile = m.k === "hyped" ? [[-20, 6], [86, 2], [-24, 58], [88, 54], [18, 96], [66, 98]].map(([px, py], k) =>
+      `<i class="fx" style="left:${px}%;top:${py}%;animation-delay:${(0.6 + k * 0.18).toFixed(2)}s">${k % 2 ? "❤️‍🔥" : "🔥"}</i>`).join("") : "";
+    const stat = m.k === "mine" ? (x.hype ? num(t("bye.hyped", { n: "§" }), x.hype) : "") : (x.mine_n ? num(t("bye.hypedyou", { n: "§" }), x.mine_n) : (x.hype ? num(t("bye.hyped", { n: "§" }), x.hype) : ""));
+    scenes.push({ k: "song", h: `<div class="pn">${esc(m.label)}</div><div class="cvw">${m.k === "mine" ? vinyl(x.image) : ""}${art(x.image)}${pile}</div>
+      <div style="font-size:24px;font-weight:800">${esc(x.title || "")}</div>
+      <div class="pn" style="margin-top:-8px">${esc(x.artist || "")}${stat ? " · " + stat : ""}</div>
+      <div class="pn" style="font-size:15px;max-width:320px">${esc(line)}</div>` });
+  }
+  if (ptop) {
+    const roast = !host && !mineS && !hypedS ? pick("bye.r.song") : "";
+    // the albums from the party (at least a screenful, repeated if needed)
+    let cov = (Array.isArray(d.covers) ? d.covers : []).filter((u) => typeof u === "string" && /^https?:|^[\w./-]+$/.test(u)).slice(0, 40);
+    if (ptop.image && !cov.includes(ptop.image)) cov.push(ptop.image);
+    const r = rng(seed0 ^ 0x51ed27);
+    const tiles = Array.from({ length: 77 }, (_, k) => cov.length ? cov[(k * 7 + Math.floor(r() * 3)) % cov.length] : "");
+    const hue = (k) => `hsl(${(k * 47) % 360} 70% 55%)`;
+    const wall = `<div class="pwall" aria-hidden="true"><div class="pwg">${tiles.map((u, k) => u ? `<img alt="" src="${esc(u)}">` : `<i style="background:linear-gradient(135deg,${hue(k)},${hue(k + 3)})"></i>`).join("")}</div></div>`;
+    let at = "";
+    try { if (ptop.at) at = new Date(ptop.at).toLocaleTimeString(LANG === "es" ? "es-MX" : "en-US", { hour: "numeric", minute: "2-digit" }); } catch {}
+    const chips = [ptop.hype ? num(t("bye.hypesn", { n: "§" }), ptop.hype) : "", +ptop.plays > 1 ? esc(t("bye.ptop.plays", { n: ptop.plays })) : +ptop.plays === 1 ? esc(t("bye.ptop.once")) : "", at ? esc(t("bye.ptop.at", { x: at })) : ""].filter(Boolean);
+    const by = ptop.by ? `<div class="pby">${face({ name: ptop.by, photo: ptop.by_photo || null })}<span>${esc(t("bye.ptop.by", { x: ptop.by }))}</span></div>` : "";
+    scenes.push({ k: "ptop", h: `${wall}<div class="pshade" aria-hidden="true"></div>
+      <div class="pn plab">${esc(ptopLabels.join(" · "))}</div>
+      <div class="pcw">${vinyl(ptop.image)}<span class="pspot" aria-hidden="true"></span>${art(ptop.image)}</div>
+      <div class="pinfo"><div class="pti">${esc(ptop.title || "")}</div><div class="par">${esc(ptop.artist || "")}</div>
+        ${chips.length ? `<div class="pst">${chips.map((c) => `<span>${c}</span>`).join("")}</div>` : ""}${by}
+        ${roast ? `<div class="pn" style="font-size:15px;max-width:320px;margin-top:10px">${esc(roast)}</div>` : ""}</div>` });
   }
   // 5. the finale: everything on one slide (also what Share photo sends); camera flashes until they tap the button
   const canShare = APP || !!navigator.share;
@@ -1682,10 +1800,10 @@ function playBye(d) {   // update 28: the new film
   const ams = [am(aw.dj, t("bye.a.dj")), am(aw.song, t("bye.a.songs")), am(aw.hyper, t("bye.a.hyper"))].filter(Boolean);
   const note = d.replay ? t("bye.relive") : host && d.reopen ? t("bye.reopen") : "";
   // the finale's faces stay around your photo, clear of the words and cards
-  const FIN = [[6, 11], [80, 10], [14, 18], [72, 17], [2, 4], [86, 3], [22, 7], [62, 6]];
-  scenes.push({ k: "end", h: `<div class="fls" aria-hidden="true">${floatsAt(1, FIN)}</div>
-    <div class="ftop">${icon("sm")}<div><b>${esc(name)}</b><span>${esc(meta)}</span></div></div>
-    ${me ? face(me, "me") : icon("sm")}<div class="fhl">${esc(headline)}</div><div class="fsub">${esc(subl)}</div>
+  // update 35: they sit beside your photo (left and right of it), so they never cover the party name, the song or the words
+  const FIN = [[0, -72], [87, -76], [1, -6], [89, -12], [19, 24], [68, 20], [0, 60], [86, 58], [21, -14], [67, -16]];
+  scenes.push({ k: "end", h: `<div class="ftop">${icon("sm")}<div><b>${esc(name)}</b><span>${esc(meta)}</span></div></div>
+    <div class="chipgap"></div><div class="mew"><div class="fls" aria-hidden="true">${floatsAt(1, FIN)}</div>${me ? face(me, "me") : icon("sm")}</div><div class="fhl">${esc(headline)}</div><div class="fsub">${esc(subl)}</div>
     <div class="s3 rise" style="--dl:.4s">${s3}</div>
     ${top && top.title ? `<div class="scard rise" style="--dl:.65s">${top.image ? `<img alt="" src="${esc(top.image)}">` : `<div class="ph0"></div>`}<div><small>${esc(songLabel)}</small><b>${esc(top.title)}</b><span>${esc([top.artist, top.hype ? t("bye.hyped", { n: top.hype }) : ""].filter(Boolean).join(" · "))}</span></div></div>` : ""}
     ${ams.length ? `<div class="a3 rise" style="--dl:.9s;--n:${ams.length}">${ams.join("")}</div>` : ""}
@@ -1712,7 +1830,7 @@ function playBye(d) {   // update 28: the new film
   if (APP && !d.replay && !FILM) toApp({ type: "bye" });   // update 26: the app stops slide-down and the mini player until the button is tapped
   const els = [...wrap.children], bars = [...dots.querySelectorAll("b")];
   // update 33: each scene has its own length (live in the app, and the 20-second video: finale 4 s, the rest share 16 s)
-  const LIVE = { open: 4500, night: 6500, awards: 6500, song: 7000 }, VID = { open: 3000, night: 4000, awards: 4000, song: 5000 };
+  const LIVE = { open: 4500, night: 6500, awards: 6500, song: 7000, ptop: 8000 }, VID = { open: 3000, night: 4000, awards: 4000, song: 4500, ptop: 5500 };
   const STEP = (n) => LIVE[kinds[n]] || 5000;
   let i = -1, timer = null, popper = null;
   let sentFilm = false;
@@ -1747,7 +1865,7 @@ function playBye(d) {   // update 28: the new film
       ? Array.from({ length: 34 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${-(k * 0.83) % 9}s;animation-duration:${7 + (k % 5)}s;width:${3 + (k % 4)}px;height:${3 + (k % 4)}px"></i>`).join("") : "";
   };
   // update 33: how each scene comes in. The song's genre gets one of its own; the rest vary per guest, never twice in a row.
-  const POOL = { night: ["facezoom", "zoom", "stripes", "split"], awards: ["whip", "glitch", "wipe", "pixel"], song: ["flash", "circle", "split", "zoom"], end: ["ink", "circle", "stripes", "frost"] };
+  const POOL = { night: ["facezoom", "zoom", "stripes", "split"], awards: ["whip", "glitch", "wipe", "pixel"], song: ["flash", "circle", "split", "zoom"], ptop: ["flash", "zoom", "split", "pixel"], end: ["ink", "circle", "stripes", "frost"] };
   const GENRE = { latin: "circle", soul: "ink", pop: "stripes", holiday: "frost", edm: "glitch", hiphop: "zoom", rock: "wipe" };
   const FXD = { facezoom: ".75s", zoom: ".45s", stripes: ".8s", split: ".6s", whip: ".4s", glitch: ".5s", wipe: ".6s", pixel: ".6s", flash: ".3s", circle: ".75s", ink: "1.1s", frost: ".9s" };
   let trans = [];
@@ -1798,6 +1916,7 @@ function playBye(d) {   // update 28: the new film
     countUp(els[n]);
     i = n;
     $("byeTap").classList.toggle("hidden", n === els.length - 1);
+    box.classList.toggle("fin", n === els.length - 1);
     finale(n === els.length - 1);
     if (n === els.length - 1 && APP && !V && !FILM && !sentFilm && !serverFilm) { sentFilm = true; toApp({ type: "byeFinale", film: JSON.stringify({ ...d, __preview: preview }) }); }
     if (V) return;
@@ -1828,6 +1947,13 @@ function playBye(d) {   // update 28: the new film
     else if (audio.fading && audio.currentTime < 1) { audio.fading = false; fadeTo(0.8, 1500); }
   };
   audio.onplay = () => { audio.fading = false; };
+  // update 36: leaving the app (Home Screen or another app) pauses the film's song; coming back resumes it
+  let pausedByHide = false;
+  window.__byePause = (hide) => {
+    if (hide) { if (!audio.paused && !V) { audio.pause(); pausedByHide = true; } }
+    else if (pausedByHide) { pausedByHide = false; if (!$("bye").classList.contains("hidden")) audio.play().catch(() => {}); }
+  };
+  if (!window.__byeVisHooked) { window.__byeVisHooked = true; document.addEventListener("visibilitychange", () => window.__byePause && window.__byePause(document.visibilityState === "hidden")); }
   if (FILM) {
     if (d.__preview) { setFx(d.__preview.genre); audio.src = d.__preview.url; }
   } else if (song && song.title) {
@@ -1885,7 +2011,8 @@ function playBye(d) {   // update 28: the new film
     if (opt.nativeBg) { document.documentElement.style.background = "transparent"; document.body.style.background = "transparent"; document.body.classList.add("byeonly"); }
     document.getAnimations().forEach((a) => { delete a.__v0; });
     const fin = 4000, raw = kinds.slice(0, -1).map((k) => VID[k] || 4000), sum = raw.reduce((a, b) => a + b, 0) || 1;
-    const at = [0]; raw.forEach((ms) => at.push(at[at.length - 1] + ms * 16000 / sum));
+    const k16 = Math.max(1, 16000 / sum);   // update 36: each slide keeps its own length (25 to 30 s in all), never under 20 s
+    const at = [0]; raw.forEach((ms) => at.push(at[at.length - 1] + ms * k16));
     V = { t: 0, pop: 0, at, fin, sceneAt: 0, total: (at[at.length - 1] + fin) / 1000 }; i = -1;
     return { seconds: V.total, audio: audio.currentSrc || audio.src || "", colors: grad };
   };
@@ -1997,8 +2124,32 @@ if (APP) {
   $("appLeave").onclick = () => toApp({ type: "leave" });
   $("appGrab").onclick = () => toApp({ type: "minimize" });
 }
+// update 36: a host who just ended their party can continue it or start a new one (30 minutes)
+async function paintEndCard() {
+  const card = $("endCard"); if (!card || APP) return;
+  let me = null;
+  try { if (partyAuth.signedIn()) me = await rpc("host_me", {}); } catch {}
+  const on = !!(me && me.status === "ended" && me.can_reopen && me.ended_at);
+  card.classList.toggle("hidden", !on); $("startHost").classList.toggle("hidden", on);
+  clearInterval(window.__ecT);
+  if (!on) return;
+  const ic = me.icon || {};
+  $("ecIc").innerHTML = ic.url ? `<img alt="" src="${esc(ic.url)}">` : esc(ic.emoji || "🎉");
+  $("ecIc").style.background = ic.url ? "none" : (ic.color || "#ec4899");
+  $("ecSub").textContent = t("hs.card.sub", { x: me.party_name || t("party") });
+  const end = me.ended_at + 1800;
+  const tick = () => {
+    const left = Math.max(0, end - Date.now() / 1000);
+    $("ecLeft").textContent = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}`;
+    $("ecBar").style.width = `${(left / 1800) * 100}%`;
+    if (left <= 0) { clearInterval(window.__ecT); paintEndCard(); }
+  };
+  tick(); window.__ecT = setInterval(tick, 1000);
+  card.onclick = () => { location.href = "host.html"; };
+}
 partyAuthReady.then(async () => {
   paintAcct();
+  paintEndCard();
   if (APP && window.__filmData) {   // update 30: the app's hidden copy that makes the video ahead of time
     const go = () => { playBye(window.__filmData); toApp({ type: "filmReady" }); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go, { once: true }); else go();   // update 31: after the page is built

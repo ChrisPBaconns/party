@@ -11,6 +11,18 @@
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<script>
+// update 36: keep each slider's filled part in step with its knob, however the value changes (drag, or the page setting it)
+(() => {
+  const paint = (el) => { const lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, v = +el.value; el.style.setProperty("--p", `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`); };
+  const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(HTMLInputElement.prototype, "value", { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); if (this.type === "range") paint(this); } });
+  document.addEventListener("input", (e) => { if (e.target.type === "range") paint(e.target); }, true);
+  const all = (root) => root.querySelectorAll && root.querySelectorAll("input[type=range]").forEach(paint);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.matches("input[type=range]")) paint(n); all(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
+  all(document);
+})();
+</script>
 <script src="qrcode.js"></script>
 <style>
   .seg { display: flex; width: 100%; box-sizing: border-box; padding: 3px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
@@ -151,6 +163,28 @@
   .aicard b { font-size: 15px; }
   .meter { height: 6px; border-radius: 9px; background: var(--soft); margin-top: 10px; overflow: hidden; }
   .meter > i { display: block; height: 100%; background: var(--range); border-radius: 9px; }
+  /* update 36: the Server tab's computer card */
+  .pchead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .pcbar { margin-top: 12px; } .pcbar .lb { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; } .pcbar .lb span { font-weight: 600; color: var(--dim); }
+  .pcbar .tr { height: 9px; border-radius: 9px; background: var(--soft); margin-top: 7px; overflow: hidden; } .pcbar .tr i { display: block; height: 100%; border-radius: 9px; background: #4ade80; transition: width .6s; }
+  .pcbar .tr i.warn { background: #facc15; } .pcbar .tr i.hot { background: #fb923c; }
+  .svc { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); } .svc:first-child { border-top: none; }
+  .svc .nm { flex: 1; min-width: 0; } .svc .nm b { display: block; } .svc .nm span { font-size: 13px; color: var(--dim); }
+  .pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(74,222,128,.18); color: #86efac; flex: none; }
+  .pill.off { background: rgba(248,113,113,.18); color: #fca5a5; }
+  .pcback { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.5); display: grid; place-items: center; padding: 20px; }
+  .pcdlg { width: min(420px, 100%); background: rgba(40,28,64,.92); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border: 1px solid var(--line); border-radius: 26px; padding: 22px; }
+  .pcdlg h3 { margin: 0 0 8px; font-size: 21px; } .pcdlg p { margin: 0; color: var(--dim); line-height: 1.45; }
+  .hpen { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--soft); border: 0; padding: 0; margin-left: 6px; vertical-align: -6px; min-height: 0; color: var(--text); cursor: pointer; }
+  .hname { display: flex; gap: 6px; margin-top: 6px; } .hname input { flex: 1; min-width: 0; height: 36px; }
+  .rcbar { margin: 8px 0 4px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rcopt { display: flex; align-items: center; gap: 12px; width: 100%; height: auto; min-height: 0; text-align: left; margin-top: 10px; padding: 14px;
+           border-radius: 20px; background: var(--soft); color: var(--text); border: 1px solid var(--line); font-weight: 400; }
+  .rcopt.pri { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.2); }
+  .rcopt b { display: block; font-size: 16px; margin-bottom: 2px; } .rcopt > span > span { font-size: 13px; opacity: .8; line-height: 1.35; display: block; }
+  .rcic { width: 52px; height: 52px; border-radius: 15px; flex: none; display: grid; place-items: center; font-size: 28px; overflow: hidden; }
+  .rcic img { width: 100%; height: 100%; object-fit: cover; } .rcic.plus { background: rgba(255,255,255,.16); font-size: 26px; font-weight: 300; }
+  #setupIcon #iconCard { background: transparent; border: 0; padding: 0; box-shadow: none; margin: 0; }
   .smallbtn { height: 36px; min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; flex: none; }
   .smallbtn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   .page[data-page="server"] { max-width: 1060px !important; }
@@ -184,6 +218,15 @@
     .prow .acts { grid-column: 1 / -1; justify-content: flex-start; }
     .prow.head + .prow { border-top: none; }
   }
+/* update 36: our own slider, so the filled part always follows the knob (iPhone doesn't redraw its built-in one), with a pill knob */
+input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 30px; --p: 50%; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--range, #fff) 0 var(--p), rgba(127,127,127,.35) var(--p) 100%); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 38px; height: 24px; border-radius: 12px; margin-top: -9px; border: 0;
+  background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .15s; }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.08); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(127,127,127,.35); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--range, #fff); }
+input[type=range]::-moz-range-thumb { width: 38px; height: 24px; border-radius: 12px; border: 0; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
 </style>
 <style>
 html.appauth #hsSignOut, html.appauth main > .top .langsw { display: none !important; }
@@ -578,6 +621,13 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <!-- End party -->
       <section class="page" data-page="server">
         <h2 class="ptitle" data-i18n="h.nav.server">Server</h2>
+        <!-- update 36: the HP itself -->
+        <div class="card" id="pcCard"><div class="pchead"><h2 data-i18n="pc.title">This computer</h2><span class="muted" id="pcAge"></span></div><div id="pcBars"></div>
+          <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="pc.note">Bars turn yellow above 70% (temperature: 75°C) and orange above 90% (85°C).</p></div>
+        <div class="card" style="margin-top:14px"><div class="pchead"><h2 data-i18n="pc.services">Services</h2><span class="muted" id="svcCount"></span></div><div id="svcList"></div>
+          <button type="button" class="ghost" id="svcAll" style="width:100%;margin-top:12px" data-i18n="pc.restartall">Restart all services</button></div>
+        <div class="card" style="margin:14px 0"><h2 data-i18n="pc.power">Power</h2><p class="muted" style="margin:6px 0 12px" data-i18n="pc.power.text">Restarting takes about 2 minutes. Live parties pause until it's back.</p>
+          <button type="button" class="danger" id="pcReboot" style="width:100%" data-i18n="pc.reboot">Restart computer</button></div>
         <div class="stats4">
           <div class="stat"><b id="stLive">0</b><span data-i18n="srv.live">parties live</span></div>
           <div class="stat"><b id="stHosts">0</b><span data-i18n="srv.hosts">hosts</span></div>
@@ -617,8 +667,24 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
     </div>
   </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- update 36: asks before restarting -->
+<div id="pcAsk" class="pcback hidden" role="dialog" aria-modal="true" aria-labelledby="pcAskT"><div class="pcdlg">
+  <h3 id="pcAskT"></h3><p id="pcAskP"></p>
+  <div class="row" id="pcAskBtns" style="gap:10px;margin-top:16px"><button type="button" class="ghost" id="pcNo" style="flex:1" data-i18n="cancel">Cancel</button><button type="button" class="danger" id="pcYes" style="flex:1"></button></div>
+</div></div>
 
 
+<div id="setupBack" class="sheetback hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setupH">
+    <div class="grip"></div>
+    <h2 id="setupH" style="text-align:center" data-i18n="setup.title">Start your party</h2>
+    <div id="setupIcon"></div>
+    <label class="muted" for="setupName" style="font-size:12px;font-weight:800;letter-spacing:.1em" data-i18n="setup.name">PARTY NAME</label>
+    <input id="setupName" maxlength="40" autocomplete="off">
+    <button type="button" id="setupGo" data-i18n="setup.go">Start hosting</button>
+    <p style="font-size:12px;text-align:center;margin:0" data-i18n="setup.note">You can change these later in Settings.</p>
+  </div>
+</div>
 <div id="codeBack" class="sheetback hidden">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="codeH">
     <div class="grip"></div>
@@ -1187,6 +1253,26 @@ function enterAcct() {
   acct = true; sessionStorage.setItem("party_host_acct", "1");
   $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden");
   go(page, false); refresh();
+  if (meNow && meNow.needs_setup && !APPH) openSetup();
+}
+// update 36: before a new party starts, pick its name and photo (same as the app)
+function openSetup() {
+  const card = $("iconCard"), home = card.parentElement, next = card.nextSibling;
+  $("setupIcon").appendChild(card);
+  $("setupName").value = (meNow && meNow.party_name) || $("partyName").value || "";
+  openSheet("setupBack");
+  $("setupGo").onclick = async () => {
+    const v = $("setupName").value.trim();
+    if (!v) { $("setupName").focus(); return; }
+    $("setupGo").disabled = true;
+    const ok = await act("set_party_name", null, v);
+    $("setupGo").disabled = false;
+    if (!ok) return;
+    home.insertBefore(card, next);
+    closeSheet("setupBack");
+    if (meNow) meNow.needs_setup = false;
+    refresh();
+  };
 }
 function paintHostStatus(me) {
   const box = $("hsStatus");
@@ -1194,7 +1280,27 @@ function paintHostStatus(me) {
   if (me.status === "pending") {
     box.innerHTML = `<div class="hstat"><b>${esc(t("hs.pending"))}</b><p>${esc(t("hs.pending.text"))}</p></div>`;
   } else if (me.status === "ended" && me.can_reopen) {
-    box.innerHTML = `<div class="hstat"><b>${esc(t("hs.ended"))}</b><p>${esc(t("hs.ended.text"))}</p><button type="button" id="hsReopen">${esc(t("hs.reopen"))}</button></div>`;
+    // update 36: continue the same party (it comes back in guests' Recents) or start a new one, with the time left
+    const ic = me.icon || {}, pn = me.party_name || t("party");
+    const pic = ic.url ? `<span class="rcic"><img alt="" src="${esc(ic.url)}"></span>` : `<span class="rcic" style="background:${esc(ic.color || "#ec4899")}">${esc(ic.emoji || "🎉")}</span>`;
+    box.innerHTML = `<div class="hstat"><b>${esc(t("hs.ended"))}</b><div class="rcbar"><span id="hsLeft"></span><div class="cbar" style="max-width:none;margin:6px 0 0"><div id="hsLeftBar"></div></div></div>
+      <button type="button" class="rcopt pri" id="hsContinue">${pic}<span><b>${esc(t("hs.continue", { x: pn }))}</b><span>${esc(t("hs.continue.text"))}</span></span></button>
+      <button type="button" class="rcopt" id="hsNew"><span class="rcic plus">+</span><span><b>${esc(t("hs.new"))}</b><span>${esc(t("hs.new.text"))}</span></span></button>
+      <p style="font-size:12.5px;margin-top:10px">${esc(t("hs.ended.text2"))}</p></div>`;
+    const end = (me.ended_at || Date.now() / 1000) + 1800;
+    const tickLeft = () => {
+      const left = Math.max(0, end - Date.now() / 1000);
+      if (!$("hsLeft")) { clearInterval(window.__hsLeftT); return; }
+      $("hsLeft").textContent = t("hs.left", { x: `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}` });
+      $("hsLeftBar").style.width = `${(left / 1800) * 100}%`;
+      if (left <= 0) { clearInterval(window.__hsLeftT); checkAcct(); }
+    };
+    clearInterval(window.__hsLeftT); tickLeft(); window.__hsLeftT = setInterval(tickLeft, 1000);
+    const again = (cont) => async () => {
+      try { meNow = await rpc("host_reopen", { p_continue: cont }); if (meNow.status === "approved") enterAcct(); else paintHostStatus(meNow); }
+      catch (e) { toast(friendly(e), true); }
+    };
+    $("hsContinue").onclick = again(true); $("hsNew").onclick = again(false);
   } else if (me.status === "ended") {
     box.innerHTML = `<div class="hstat"><b>${esc(t("hs.ended"))}</b><p>${esc(t("hs.ended.late"))}</p><button type="button" id="hsAsk">${esc(t("hs.askagain"))}</button></div>`;
   } else if (me.status === "denied" || me.status === "removed") {
@@ -1383,6 +1489,16 @@ function renderSpk(s) {
   $("spDevNote").classList.add("hidden");
   $("castBox").classList.toggle("hidden", s.party_id !== 1);
   if (dev) spkLoad().catch(() => {});
+  // update 36: hosting from this phone or computer plays the music here by itself (once per visit, unless another device is playing)
+  if (dev && !SPK.autoTried && !SPK.p && !SPK.busy && info.state !== "on") {
+    SPK.autoTried = true;
+    if (APPH) setTimeout(() => { if (!SPK.p && !SPK.busy) spkStart(); }, 300);
+    else {
+      const once = () => { document.removeEventListener("pointerdown", once, true); if (!SPK.p && !SPK.busy) spkStart(); };
+      document.addEventListener("pointerdown", once, true);
+      SPK.tapHint = true;
+    }
+  }
   if (newKey && SPK.p) spkStart();                      // the key changed: reconnect with the new one
   if (!dev && SPK.p) spkStop();
   if (s.volume != null && s.volume !== SPK.vol && !SPK.dragging) {
@@ -1417,7 +1533,7 @@ function paintSpk() {
       <div class="sprow"><button type="button" class="ghost" style="flex:1" id="spkStop">${esc(t("spk.stop"))}</button></div>`;
   } else if (!lost) {
     if (info.state === "on" && !SPK.p) h += `<div class="splive" style="margin-bottom:12px"><div class="eq on" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><b>${esc(t("spk.other", { device: info.device || "?" }))}</b><span>${esc(t("spk.othersub"))}</span></div></div>`;
-    h += `<button type="button" class="spbig" data-spgo="1"${SPK.busy ? " disabled" : ""}>${esc(t(SPK.busy ? "spk.connecting" : "spk.play"))}</button>
+    h += `<button type="button" class="spbig" data-spgo="1"${SPK.busy ? " disabled" : ""}>${esc(t(SPK.busy ? "spk.connecting" : SPK.tapHint ? "spk.tapplay" : "spk.play"))}</button>
       <p class="tip">${esc(t("spk.keep"))}</p>`;
   }
   box.innerHTML = h;
@@ -1506,9 +1622,75 @@ async function srvCall(action, target = null, value = null) {
 }
 async function srvRefresh() {
   if (!pw || page !== "server") return;
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
   try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
 }
 setInterval(srvRefresh, 5000);
+// update 36: the HP's processor, memory, storage, temperature and services, and the restart buttons
+const GB = (b) => (b / 1073741824).toFixed(b >= 100 * 1073741824 ? 0 : 1);
+function upFor(sec) {
+  if (sec == null) return "";
+  const d = Math.floor(sec / 86400), h = Math.floor(sec / 3600), m = Math.floor(sec / 60);
+  return d >= 1 ? t(d === 1 ? "pc.d1" : "pc.d", { n: d }) : h >= 1 ? t(h === 1 ? "pc.h1" : "pc.h", { n: h }) : t("pc.m", { n: Math.max(1, m) });
+}
+function paintPc() {
+  const c = srv && srv.computer;
+  if (!c) { $("pcBars").innerHTML = `<p class="muted" style="margin:8px 0 0">${esc(t("pc.none"))}</p>`; $("pcAge").textContent = ""; $("svcList").innerHTML = ""; $("svcCount").textContent = ""; return; }
+  const old = c.age > 30;
+  $("pcAge").textContent = old ? t("pc.offline", { x: upFor(c.age) }) : [t("pc.age", { n: c.age }), c.uptime ? t("pc.on", { x: upFor(c.uptime) }) : ""].filter(Boolean).join(" · ");
+  const bar = (label, val, pct, warn, hot) => `<div class="pcbar"><div class="lb">${esc(label)}<span>${esc(val)}</span></div><div class="tr"><i class="${pct >= hot ? "hot" : pct >= warn ? "warn" : ""}" style="width:${Math.max(2, Math.min(100, pct))}%"></i></div></div>`;
+  const tc = c.temp;
+  $("pcBars").innerHTML = [
+    c.cpu != null ? bar(t("pc.cpu"), `${Math.round(c.cpu)}%`, c.cpu, 70, 90) : "",
+    c.mem_total ? bar(t("pc.mem"), t("pc.of", { a: GB(c.mem_used), b: GB(c.mem_total) }), 100 * c.mem_used / c.mem_total, 70, 90) : "",
+    c.disk_total ? bar(t("pc.disk"), t("pc.of", { a: GB(c.disk_used), b: GB(c.disk_total) }), 100 * c.disk_used / c.disk_total, 70, 90) : "",
+    tc != null ? bar(t("pc.temp"), `${Math.round(tc)}°C · ${t(tc >= 85 ? "pc.t.hot" : tc >= 75 ? "pc.t.warm" : "pc.t.ok")}`, tc, 75, 85) : `<div class="pcbar"><div class="lb">${esc(t("pc.temp"))}<span>${esc(t("pc.t.none"))}</span></div></div>`,
+  ].join("");
+  const S = c.services || [], on = S.filter((x) => x.state === "running").length;
+  $("svcCount").textContent = S.length ? t("pc.running", { a: on, b: S.length }) : "";
+  $("svcList").innerHTML = S.map((x) => {
+    const run = x.state === "running", since = x.since ? (Date.now() - new Date(x.since).getTime()) / 1000 : null;
+    const sub = run ? [since != null && since > 0 ? t("pc.up", { x: upFor(since) }) : "", x.cpu != null ? `${Math.round(x.cpu)}% ${t("pc.cpushort")}` : "", x.mem_mb != null ? `${x.mem_mb} MB` : ""].filter(Boolean).join(" · ")
+                    : since != null && since > 0 && since < 3e8 ? t("pc.stopped", { x: upFor(since) }) : t("pc.stoppedx");
+    return `<div class="svc"><div class="nm"><b>${esc(x.name)}</b><span>${esc(sub)}</span></div><span class="pill${run ? "" : " off"}">${esc(t(run ? "pc.on.pill" : "pc.off.pill"))}</span>
+      <button type="button" class="smallbtn ghost" data-svc="${esc(x.service)}" data-svcname="${esc(x.name)}" data-svcrun="${run ? 1 : 0}">${esc(t(run ? "pc.restart" : "pc.start"))}</button></div>`;
+  }).join("");
+  document.querySelectorAll("[data-svc]").forEach((b) => b.onclick = () => {
+    const run = b.dataset.svcrun === "1";
+    if (!run) { srvCall("start_service", b.dataset.svc).then((r) => r && toast(t("pc.sent"))); return; }
+    pcAsk(t("pc.ask.svc", { x: b.dataset.svcname }), t("pc.ask.svc.text"), t("pc.restart"), () => srvCall("restart_service", b.dataset.svc).then((r) => r && toast(t("pc.sent"))));
+  });
+}
+function livePartiesText() {
+  const n = ((srv && srv.parties) || []).filter((p) => p.live).length;
+  return n ? t(n === 1 ? "pc.live1" : "pc.live", { n }) + " " : "";
+}
+function pcAsk(title, text, yes, go) {
+  $("pcAskT").textContent = title; $("pcAskP").textContent = text;
+  $("pcYes").textContent = yes; $("pcAskBtns").classList.remove("hidden");
+  $("pcAsk").classList.remove("hidden");
+  $("pcNo").onclick = () => $("pcAsk").classList.add("hidden");
+  $("pcYes").onclick = async () => {
+    const r = await go();
+    if (r === "reboot") return;
+    $("pcAsk").classList.add("hidden");
+  };
+}
+$("pcAsk").addEventListener("click", (e) => { if (e.target.id === "pcAsk") $("pcAsk").classList.add("hidden"); });
+$("svcAll").onclick = () => pcAsk(t("pc.ask.all"), livePartiesText() + t("pc.ask.all.text"), t("pc.restart"), () => srvCall("restart_all").then((r) => r && toast(t("pc.sent"))));
+$("pcReboot").onclick = () => pcAsk(t("pc.ask.reboot"), livePartiesText() + t("pc.ask.reboot.text"), t("pc.restart"), async () => {
+  const r = await srvCall("reboot");
+  if (!r) return null;
+  // "Restarting…": waits for the computer to come back, then refreshes
+  $("pcAskT").textContent = t("pc.rebooting"); $("pcAskP").textContent = t("pc.rebooting.text"); $("pcAskBtns").classList.add("hidden");
+  const t0 = Date.now(); let seenOff = false;
+  const wait = setInterval(async () => {
+    try { const s = await rpc("server_state", { p_pin: pw }); const age = s.computer ? s.computer.age : 999;
+      if (age > 20) seenOff = true;
+      if ((seenOff && age < 10) || Date.now() - t0 > 6 * 60000) { clearInterval(wait); location.reload(); } } catch {}
+  }, 5000);
+  return "reboot";
+});
 function aiLabel(a, on) {
   if (!a) return "";
   if (a.status === "unlimited") return t("srv.ai.always");
@@ -1530,7 +1712,7 @@ function paintServer() {
   $("srvBadge").textContent = nreq; $("srvBadge").classList.toggle("hidden", !nreq);
   $("srvParties").innerHTML = `<div class="prow head"><span>${esc(t("srv.col.host"))}</span><span>${esc(t("srv.col.party"))}</span><span>${esc(t("srv.col.guests"))}</span><span>${esc(t("srv.col.ai"))}</span><span></span></div>` +
     P.map((p) => `<div class="prow">
-      <span><b>${esc(p.mine ? t("srv.you") : p.host)}</b></span>
+      <span><b>${esc(p.mine ? t("srv.you") : p.host)}</b>${p.mine ? "" : `<button type="button" class="hpen" data-hren="${esc(p.user_id)}" data-hname="${esc(p.host || "")}" aria-label="${esc(t("srv.rename"))}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}${p.account && p.account !== p.host ? `<div class="muted" style="font-size:12px">${esc(t("srv.account", { x: p.account }))}</div>` : ""}</span>
       <span>${esc(p.name)} ${p.live ? `<span class="livep">${esc(t("srv.livep"))}</span>` : `<span class="idlep">${esc(p.open ? t("srv.idle") : t("srv.stopped"))}</span>`}</span>
       <span class="c-music">${p.here} ${esc(t("srv.here"))}</span>
       <span class="c-ai">${esc(aiLabel(p.ai, p.ai_on))}</span>
@@ -1543,7 +1725,7 @@ function paintServer() {
      <button type="button" class="smallbtn" data-aiapp="${esc(r.user_id)}">${esc(t("srv.approve"))}</button><button type="button" class="smallbtn ghost" data-aiden="${esc(r.user_id)}">${esc(t("srv.deny"))}</button></div>`));
   $("srvReq").innerHTML = R.join("") || `<p class="muted" style="margin:8px 0 0">${esc(t("srv.noreq"))}</p>`;
   $("srvCodes").innerHTML = (srv.codes || []).map((c) => c.used_name
-    ? `<div class="rq"><span class="codeb used">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(t("srv.usedby", { name: c.used_name, date: new Date(c.used_at * 1000).toLocaleDateString(LANG === "es" ? "es" : "en", { month: "short", day: "numeric" }) }))}</span></div>`
+    ? `<div class="rq"><span class="codeb used">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(t("srv.usedby", { name: c.used_name, date: new Date(c.used_at * 1000).toLocaleDateString(LANG === "es" ? "es" : "en", { month: "short", day: "numeric" }) }))}${c.hides_in != null ? " · " + esc(c.hides_in <= 1 ? t("srv.hides1") : t("srv.hides", { n: c.hides_in })) : ""}</span></div>`
     : `<div class="rq"><span class="codeb">${esc(c.code)}</span><span class="muted" style="font-size:12px">${esc(c.ai ? t("srv.code.withai") : t("srv.notused"))}</span><button type="button" class="smallbtn ghost" data-qrcode="${esc(c.code)}">${esc(t("srv.qr"))}</button><button type="button" class="smallbtn ghost" data-sharecode="${esc(c.code)}">${esc(t("share"))}</button><button type="button" class="smallbtn ghost" data-delcode="${esc(c.code)}">${esc(t("srv.delete"))}</button></div>`).join("")
     || `<p class="muted" style="margin:8px 0 0">${esc(t("srv.nocodes"))}</p>`;
   if (document.activeElement !== $("maxLive")) $("maxLive").value = (srv.limits || {}).max_live || 8;
@@ -1555,6 +1737,18 @@ function paintServer() {
   document.querySelectorAll("[data-aiedit]").forEach((b) => b.onclick = () => openAi("edit", b.dataset.aiedit, byId(b.dataset.aiedit)));
   document.querySelectorAll("[data-stop]").forEach((b) => b.onclick = () => { if (confirm(t("srv.stop.confirm"))) srvCall("stop_party", b.dataset.stop); });
   document.querySelectorAll("[data-remove]").forEach((b) => b.onclick = () => { if (confirm(t("srv.remove.confirm"))) srvCall("remove_host", b.dataset.remove); });
+  document.querySelectorAll("[data-hren]").forEach((b) => b.onclick = () => {
+    const cell = b.parentElement;
+    if (cell.querySelector(".hname")) return;
+    const box = document.createElement("div"); box.className = "hname";
+    box.innerHTML = `<input maxlength="40" aria-label="${esc(t("srv.rename"))}"><button type="button" class="smallbtn">${esc(t("save"))}</button>`;
+    cell.appendChild(box);
+    const inp = box.querySelector("input"); inp.value = b.dataset.hname; inp.focus(); inp.select();
+    const save = () => { const v = inp.value.trim(); if (v) srvCall("rename_host", b.dataset.hren, { name: v }).then((r) => r && toast(t("h.saved"))); else box.remove(); };
+    box.querySelector("button").onclick = save;
+    inp.onkeydown = (e) => { if (e.key === "Enter") save(); if (e.key === "Escape") box.remove(); };
+  });
+  paintPc();
   document.querySelectorAll("[data-delcode]").forEach((b) => b.onclick = () => srvCall("delete_code", b.dataset.delcode));
   document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast(t("srv.copied")); } catch { toast(b.dataset.copy); } });
   document.querySelectorAll("[data-sharecode]").forEach((b) => b.onclick = () => shareLink(hostInviteLink(b.dataset.sharecode), t("srv.invite.share")));
