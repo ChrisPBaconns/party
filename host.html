@@ -283,6 +283,17 @@ html.appauth .picon-emo button[aria-pressed="true"] { background: rgba(255,255,2
 #iconCard .btnlike.busy { opacity: .5; pointer-events: none; }
 #iconCard .ghostb { flex: 1; }
 /* update 23b: one section inside the app's Host screen */
+/* update 38: the app's Music page */
+html.musiconly .hcol + .hcol, html.musiconly #aiCard, html.musiconly #spkCard, html.musiconly #playerSoon, html.musiconly #liveStats { display: none !important; }
+html.musiconly .homegrid { display: block; }
+html.musiconly .np .label { display: none; }
+html.musiconly .np .row.big { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+html.musiconly .np .cover.big { width: min(60vw, 230px); height: min(60vw, 230px); border-radius: 16px; }
+html.musiconly .np .title { font-size: 22px; }
+html.musiconly .grid3 { grid-template-columns: 1fr 1fr; }
+html.musiconly [data-cmd="resume"], html.musiconly.mpaused [data-cmd="pause"] { display: none; }
+html.musiconly.mpaused [data-cmd="resume"] { display: block; }
+.wbtn { white-space: nowrap; font-size: 13px; }
 html.appsec #nav, html.appsec .mtop, html.appsec #scrim, html.appsec #mini, html.appsec .ptitle { display: none !important; }
 html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 </style>
@@ -642,6 +653,9 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="pc.note">Bars turn yellow above 70% (temperature: 75°C) and orange above 90% (85°C).</p></div>
         <div class="card" style="margin-top:14px"><div class="pchead"><h2 data-i18n="pc.services">Services</h2><span class="muted" id="svcCount"></span></div><div id="svcList"></div>
           <button type="button" class="ghost" id="svcAll" style="width:100%;margin-top:12px" data-i18n="pc.restartall">Restart all services</button></div>
+        <div class="card" style="margin:14px 0">
+          <label class="sw"><span class="grow"><b data-i18n="srv.webwrap">Party wrap for web browser guests</b><span class="muted" style="display:block;font-size:13px" data-i18n="srv.webwrap.text">Guests without the app get the end-of-party video in their browser. Guests with the app always get it.</span></span>
+            <input type="checkbox" class="tog" id="webWrap" checked></label></div>
         <div class="card" style="margin:14px 0"><h2 data-i18n="pc.power">Power</h2><p class="muted" style="margin:6px 0 12px" data-i18n="pc.power.text">Restarting takes about 2 minutes. Live parties pause until it's back.</p>
           <button type="button" class="danger" id="pcReboot" style="width:100%" data-i18n="pc.reboot">Restart computer</button></div>
         <div class="stats4">
@@ -807,7 +821,9 @@ async function act(action, item = null, value = null) {
 
 // ---------- update 16: pages and menu
 const PAGES = ["home", "invite", "guests", "speakers", "tv", "settings", "server", "end"];
-let page = APPSEC && PAGES.includes(APPSEC) ? APPSEC
+// update 38: the app's "Music" row: just what's playing, Pause/Resume, Skip, volume and Up next (the Home page, trimmed)
+const MUSIC = (p) => { if (p === "music") document.documentElement.classList.add("musiconly"); else if (p !== "home") document.documentElement.classList.remove("musiconly"); return p === "music" ? "home" : p; };
+let page = APPSEC && (PAGES.includes(APPSEC) || APPSEC === "music") ? MUSIC(APPSEC)
   : PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : (localStorage.getItem("party_host_page") || "home");
 if (!PAGES.includes(page)) page = "home";
 function setNav(open) {
@@ -818,6 +834,7 @@ function setNav(open) {
   if (open && phone) document.querySelector("#nav .nav[aria-current=page]")?.focus();
 }
 function go(p, push = true) {
+  if (APPSEC) p = MUSIC(p);
   if (!PAGES.includes(p)) p = "home";
   page = p;
   document.querySelectorAll(".page").forEach((el) => el.classList.toggle("off", el.dataset.page !== p));
@@ -910,7 +927,7 @@ function renderMini(s) {
 }
 $("miniPlay").onclick = async () => {
   const cmd = lastPlayCmd === "pause" ? "resume" : "pause";
-  if (await act(cmd)) { lastPlayCmd = cmd; $("mini").classList.toggle("paused", cmd === "pause"); toast(t(cmd === "pause" ? "h.pausing" : "h.resuming")); }
+  if (await act(cmd)) { lastPlayCmd = cmd; $("mini").classList.toggle("paused", cmd === "pause"); document.documentElement.classList.toggle("mpaused", cmd === "pause"); toast(t(cmd === "pause" ? "h.pausing" : "h.resuming")); }
 };
 $("miniSkip").onclick = async () => { if (await act("skip")) toast(t("h.skipping")); };
 $("miniVol").addEventListener("input", () => { volDragging = true; $("miniVolVal").textContent = `${$("miniVol").value}%`; });
@@ -950,8 +967,8 @@ function render(s) {
         <div class="title">${esc(u.title)}${u.bumped ? `<span class="badge kind">${t("h.top")}</span>` : ""}</div>
         <div class="sub">${esc(u.artist || "")} · <b style="color:var(--text)">${esc(u.added_by)}</b> · ▲${u.votes}</div>
       </div>
-      <button class="ghost small" data-act="${u.bumped ? "unbump" : "bump"}" data-id="${u.id}" aria-label="${t(u.bumped ? "h.undo" : "h.movetop")}">${u.bumped ? "↺" : "⬆"}</button>
-      <button class="ghost small" data-act="remove" data-id="${u.id}" aria-label="${t("h.remove")}">✕</button>
+      <button class="ghost small wbtn" data-act="${u.bumped ? "unbump" : "bump"}" data-id="${u.id}" aria-label="${t(u.bumped ? "h.undo" : "h.movetop")}">${t(u.bumped ? "h.undo.b" : "h.movetop")}</button>
+      <button class="ghost small wbtn" data-act="remove" data-id="${u.id}" aria-label="${t("h.remove")}">${t("h.remove.b")}</button>
     </div>`).join("") : `<p class="muted">${t("h.empty")}</p>`;
   $("upcoming").querySelectorAll("button").forEach((b) => b.onclick = () => act(b.dataset.act, +b.dataset.id));
 
@@ -1185,7 +1202,7 @@ $("tvCopy").onclick = async () => {
 $("loginBtn").onclick = login;
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
-  if (b.dataset.cmd !== "skip") { lastPlayCmd = b.dataset.cmd; $("mini").classList.toggle("paused", b.dataset.cmd === "pause"); }
+  if (b.dataset.cmd !== "skip") { lastPlayCmd = b.dataset.cmd; $("mini").classList.toggle("paused", b.dataset.cmd === "pause"); document.documentElement.classList.toggle("mpaused", b.dataset.cmd === "pause"); }
   if (await act(b.dataset.cmd)) toast(t({ skip: "h.skipping", pause: "h.pausing", resume: "h.resuming" }[b.dataset.cmd]));
 });
 $("newCode").onclick = $("newCode2").onclick = async () => {
@@ -1274,6 +1291,10 @@ function enterAcct() {
   if (meNow && meNow.needs_setup && !APPH) openSetup();
 }
 // update 36: before a new party starts, pick its name and photo (same as the app)
+// update 38: Server tab: the party wrap for guests in a web browser
+let webWrapRead = false;
+async function readWebWrap() { if (webWrapRead) return; webWrapRead = true; try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "" })) !== false; } catch { webWrapRead = false; } }
+$("webWrap").onchange = async () => { try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "", p_on: $("webWrap").checked })) !== false; toast(t("h.saved")); } catch (e) { toast(friendly(e), true); } };
 // update 37: party wrap on or off (when starting the party, and in Settings)
 async function setWrap(on) { try { const v = await rpc("host_wrap", { p_pin: pw || "", p_on: on }); $("wrapOn").checked = v !== false; return true; } catch (e) { toast(friendly(e), true); return false; } }
 let wrapRead = false;
@@ -1647,7 +1668,7 @@ async function srvCall(action, target = null, value = null) {
 async function srvRefresh() {
   if (!pw || page !== "server") return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
 }
 setInterval(srvRefresh, 5000);
 // update 36: the HP's processor, memory, storage, temperature and services, and the restart buttons
