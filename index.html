@@ -1833,7 +1833,8 @@ function playBye(d) {   // update 28: the new film
   } else if (song && song.title) {
     $("byeSongArt").src = song.image || "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
     $("byeSongName").textContent = song.title;
-    previewUrl(song).then((u) => {
+    // update 33: the party server already found the preview while the song played; the phone only looks it up if not
+    (song.preview ? Promise.resolve({ url: song.preview, genre: song.genre || "" }) : previewUrl(song)).then((u) => {
       if (!u || !byeShown) return;
       setFx(u.genre); preview = u;
       audio.src = u.url; chip.classList.remove("hidden");
@@ -1902,9 +1903,8 @@ function playBye(d) {   // update 28: the new film
     tick();
     document.getAnimations().forEach((a) => { if (a.__v0 === undefined) a.__v0 = T; a.pause(); a.currentTime = (T - a.__v0) * 1000; });
     // still: a middle slide that has finished coming in and counting, and no snow
-    // background motion on a settled scene moves at 12 fps (every other frame reuses the last picture)
-    V.f = (V.f || 0) + 1;
-    const still = !last && T - V.sceneAt > 1.6 && V.prevN === n && (V.f % 2 === 0) && box.dataset.g !== "holiday";
+    // update 35: every frame is drawn fresh (smooth motion); only a scene with nothing moving reuses its picture
+    const still = false;
     V.prevN = n;
     return still ? "still" : true;
   };
@@ -1933,12 +1933,16 @@ function playBye(d) {   // update 28: the new film
 }
 let byeRecord = null;
 // Apple's free 30-second previews (no account needed). JSONP so it works from any page.
-function previewUrl(s) {
+function previewUrl(s) {   // update 33: if the first lookup finds nothing, try again with just the title
+  return previewOnce(s, false).then((u) => u || (s.title ? previewOnce(s, true) : null));
+}
+function previewOnce(s, titleOnly) {
   return new Promise((done) => {
     const cb = "__pv" + Math.random().toString(36).slice(2);
     const [prov, rest] = String(s.uri || "").split("://");
-    const id = prov && prov.startsWith("apple") ? (rest || "").split("/")[1] : null;
-    const q = id ? `lookup?id=${encodeURIComponent(id)}` : `search?media=music&entity=song&limit=1&term=${encodeURIComponent(`${s.title || ""} ${s.artist || ""}`.trim())}`;
+    const id = !titleOnly && prov && prov.startsWith("apple") ? (rest || "").split("/")[1] : null;
+    const term = titleOnly ? String(s.title || "").replace(/\s*[([].*?[)\]]\s*/g, " ").trim() : `${s.title || ""} ${String(s.artist || "").split(",")[0]}`.trim();
+    const q = id ? `lookup?id=${encodeURIComponent(id)}` : `search?media=music&entity=song&limit=1&term=${encodeURIComponent(term)}`;
     const el = document.createElement("script");
     const end = (u) => { if (!window[cb]) return; delete window[cb]; el.remove(); done(u || null); };
     window[cb] = (r) => { const x = r && r.results && r.results[0]; end(x && x.previewUrl ? { url: x.previewUrl, genre: x.primaryGenreName || "" } : null); };
