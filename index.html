@@ -120,15 +120,16 @@ body.welcome .flow .fe { display: block; width: 70vmax; height: 70vmax; left: 10
   background: radial-gradient(closest-side, #60a5fa 0%, #60a5fa 15%, transparent 100%); animation: flowB 27s ease-in-out infinite alternate-reverse; }
 body.welcome .flow::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #0e0a1840; }
 @media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
-/* update 36: our own slider, so the filled part always follows the knob (iPhone doesn't redraw its built-in one), with a pill knob */
-input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 30px; --p: 50%; cursor: pointer; touch-action: pan-y; }
-input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--range, #fff) 0 var(--p), rgba(127,127,127,.35) var(--p) 100%); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 38px; height: 24px; border-radius: 12px; margin-top: -9px; border: 0;
-  background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .15s; }
-input[type=range]:active::-webkit-slider-thumb { transform: scale(1.08); }
-input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(127,127,127,.35); }
-input[type=range]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--range, #fff); }
-input[type=range]::-moz-range-thumb { width: 38px; height: 24px; border-radius: 12px; border: 0; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+/* update 37: Apple-style slider: just the bar (no knob); it gets thicker while you hold it, and drags from anywhere */
+input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 30px; --fill: 50%; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 7px; border-radius: 8px; transition: height .18s ease;
+  background: linear-gradient(to right, var(--range, #fff) 0 var(--fill), rgba(127,127,127,.35) var(--fill) 100%); }
+input[type=range].held::-webkit-slider-runnable-track { height: 14px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1px; height: 14px; border: 0; background: transparent; box-shadow: none; }
+input[type=range]::-moz-range-track { height: 7px; border-radius: 8px; background: rgba(127,127,127,.35); transition: height .18s ease; }
+input[type=range]::-moz-range-progress { height: 7px; border-radius: 8px; background: var(--range, #fff); transition: height .18s ease; }
+input[type=range].held::-moz-range-track, input[type=range].held::-moz-range-progress { height: 14px; }
+input[type=range]::-moz-range-thumb { width: 1px; height: 14px; border: 0; background: transparent; }
 /* update 36: the add button is just a + (no circle); it turns into a check, then back into a + */
 #searchBack .add, .add { width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: currentColor; display: grid; place-items: center; padding: 0; }
 .add svg { width: 26px; height: 26px; }
@@ -366,28 +367,31 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye .rec .lbl::after { content: ""; position: absolute; left: 44%; top: 44%; width: 12%; height: 12%; border-radius: 50%; background: #111; }
 /* update 36: top song of the party. Albums fly by diagonally, slow down, one flips into the exact middle, its vinyl spins out */
 #bye .sc[data-k="ptop"] { overflow: hidden; }
-#bye .pwall { position: absolute; left: 50%; top: 50%; width: 1000px; height: 1500px; margin: -750px 0 0 -500px; transform: rotate(-18deg); z-index: 0; pointer-events: none; }
-#bye .pwg { display: grid; grid-template-columns: repeat(7, 118px); gap: 14px; justify-content: center; align-content: center; width: 100%; height: 100%; }
-#bye .pwg img, #bye .pwg i { width: 118px; height: 118px; border-radius: 7px; object-fit: cover; box-shadow: 0 8px 22px #0007; display: block; }
-#bye .sc.on .pwall { animation: pwBlur 2.6s ease-out both; }
-#bye .sc.on .pwg { animation: pwRun 2.4s cubic-bezier(.12, .7, .25, 1) both, pwDrift 30s 2.4s linear both; }
-@keyframes pwRun { from { transform: translate(-260px, 560px); } to { transform: none; } }
-@keyframes pwDrift { to { transform: translate(-40px, 90px); } }
-@keyframes pwBlur { 0% { filter: blur(3px); } 40% { filter: blur(0); opacity: 1; } 62% { filter: blur(0); opacity: .55; } 100% { filter: blur(6px); opacity: .45; } }
+/* update 37: the album wall: diagonal lanes, neighbours sliding opposite ways; they rush in, slow down, and never stop */
+#bye .pwall { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(-45deg); z-index: 0; pointer-events: none; }
+#bye .pwl { position: absolute; left: 0; height: 112px; will-change: transform; }
+#bye .pws { position: absolute; left: 0; top: 0; height: 112px; will-change: transform; }
+#bye .pws img, #bye .pws i { position: absolute; top: 0; width: 112px; height: 112px; border-radius: 8px; object-fit: cover; display: block; }
+#bye .sc.on .pwl { animation: pwIn 1.5s cubic-bezier(.1, .8, .2, 1) both; }
+#bye .sc.on .pws { animation: pwGo 20s linear both; }
+@keyframes pwIn { from { transform: translateX(var(--from)); } to { transform: none; } }
+@keyframes pwGo { from { transform: none; } to { transform: translateX(var(--go)); } }
+#bye .sc.on .pwall { animation: pwBlur .5s 2.1s both; }
+@keyframes pwBlur { from { filter: blur(0); opacity: 1; } to { filter: blur(5px); opacity: .6; } }
+#bye .pws .pg { z-index: 2; }
+#bye .sc.on .pws .pg { animation: pgGlow .5s 1.3s both, pgHide .01s 2.1s both; }
+@keyframes pgGlow { from { box-shadow: 0 0 0 0 #fde68a00; } to { box-shadow: 0 0 0 4px #fde68a, 0 0 34px 10px #fcd34dcc, 0 0 70px 24px #f59e0b66; } }
+@keyframes pgHide { to { opacity: 0; } }
 #bye .pshade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(#0000, #0005 60%, #0007); opacity: 0; }
-#bye .sc.on .pshade { animation: fadeIn .6s 1.9s both; }
+#bye .sc.on .pshade { animation: fadeIn .5s 2.1s both; }
 #bye .pcw { position: absolute; left: 50%; top: 50%; width: min(48vw, 190px); aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; perspective: 800px; }
-#bye .pcw .art { width: 100%; position: relative; z-index: 2; }
-#bye .sc.on .pcw .art { animation: pcFlip 1.5s .9s cubic-bezier(.3, .7, .3, 1) both; }
-@keyframes pcFlip { 0% { opacity: 0; transform: translate(-70px, 90px) rotate(-18deg) scale(.6); }
-  20% { opacity: 1; transform: translate(-70px, 90px) rotate(-18deg) scale(.6); }
-  45% { transform: translate(-70px, 90px) rotate(-18deg) scale(.66); }
-  100% { opacity: 1; transform: translate(0, 0) rotate(0deg) rotateY(360deg) scale(1); } }
-#bye .pspot { position: absolute; z-index: 3; inset: 0; border-radius: 16px; box-shadow: 0 0 0 4px #fde68a, 0 0 60px #fde68a; opacity: 0; }
-#bye .sc.on .pspot { animation: pcSpot 1.5s .9s both; }
-@keyframes pcSpot { 0% { opacity: 0; transform: translate(-70px, 90px) rotate(-18deg) scale(.6); } 25%, 45% { opacity: 1; transform: translate(-70px, 90px) rotate(-18deg) scale(.66); } 70%, 100% { opacity: 0; transform: none; } }
+#bye .pcw .art { width: 100%; position: relative; z-index: 2; opacity: 0; }
+/* the gold cover lifts out of its lane (same spot, same tilt) and flips to the exact center */
+#bye .sc.on .pcw .art { animation: pcFlip .9s 2.1s cubic-bezier(.3, .7, .3, 1) forwards; }
+@keyframes pcFlip { 0% { opacity: 1; transform: rotate(-45deg) scale(var(--s0, .6)); box-shadow: 0 0 0 4px #fde68a, 0 0 34px 10px #fcd34dcc, 0 0 70px 24px #f59e0b66; }
+  100% { opacity: 1; transform: rotate(0deg) rotateY(360deg) scale(1); box-shadow: 0 0 0 0 #fde68a00, 0 0 30px 6px #fcd34d55, 0 20px 60px #0009; } }
 #bye .pcw .rec { opacity: 0; }
-#bye .sc.on .pcw .rec { animation: pvOut .9s 2.8s cubic-bezier(.2, .8, .3, 1) both, recSpin 3s 3.7s linear infinite; }
+#bye .sc.on .pcw .rec { animation: pvOut .9s 3s cubic-bezier(.2, .8, .3, 1) both, recSpin 3s 3.9s linear infinite; }
 @keyframes pvOut { 0% { opacity: 0; transform: translateX(0) rotate(0deg); } 1% { opacity: 1; transform: translateX(0) rotate(0deg); } 100% { opacity: 1; transform: translateX(62%) rotate(180deg); } }
 #bye .plab { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 90%; bottom: calc(50% + min(24vw, 95px) + 20px); background: #0003; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: .1em; color: #fde68a; text-transform: uppercase; }
 #bye .pinfo { position: absolute; left: 0; right: 0; top: calc(50% + min(24vw, 95px) + 22px); display: flex; flex-direction: column; align-items: center; padding: 0 20px; }
@@ -396,7 +400,7 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye .pst span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 7px 11px; font-size: 13px; font-weight: 700; }
 #bye .pby { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
 #bye .pby span.fc { position: static; width: 28px; height: 28px; opacity: 1; border-width: 2px; }
-#bye .sc.on .plab, #bye .sc.on .pinfo > * { animation: awUp .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: 2.5s; }
+#bye .sc.on .plab, #bye .sc.on .pinfo > * { animation: awUp .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: 2.7s; }
 #bye .sc.on .pinfo > :nth-child(2) { animation-delay: 2.65s; } #bye .sc.on .pinfo > :nth-child(3) { animation-delay: 2.8s; } #bye .sc.on .pinfo > :nth-child(4) { animation-delay: 2.95s; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 #bye .cvw .gold { position: absolute; z-index: 1; inset: -30%; border-radius: 50%; background: radial-gradient(circle, #fde68acc 0, #fbbf2466 35%, transparent 65%); }
@@ -767,12 +771,26 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
 <script>
 // update 36: keep each slider's filled part in step with its knob, however the value changes (drag, or the page setting it)
 (() => {
-  const paint = (el) => { const lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, v = +el.value; el.style.setProperty("--p", `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`); };
+  const paint = (el) => { const lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, v = +el.value; el.style.setProperty("--fill", `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`); };
   const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   Object.defineProperty(HTMLInputElement.prototype, "value", { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); if (this.type === "range") paint(this); } });
   document.addEventListener("input", (e) => { if (e.target.type === "range") paint(e.target); }, true);
   const all = (root) => root.querySelectorAll && root.querySelectorAll("input[type=range]").forEach(paint);
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.matches("input[type=range]")) paint(n); all(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
+  // update 37: like Apple's slider: touch anywhere on the bar and slide (it follows your finger from where it is), the bar grows while held
+  let drag = null;
+  const setFrom = (x) => { const el = drag.el, lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, st = +el.step || 1;
+    let v = drag.v + (x - drag.x) / Math.max(1, drag.w) * (hi - lo);
+    v = Math.min(hi, Math.max(lo, Math.round(v / st) * st));
+    if (+el.value !== v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); } };
+  const start = (el, x) => { if (el.disabled) return; drag = { el, x, v: +el.value, w: el.getBoundingClientRect().width, moved: false }; el.classList.add("held"); };
+  const stop = () => { if (!drag) return; const el = drag.el; el.classList.remove("held"); if (drag.moved) el.dispatchEvent(new Event("change", { bubbles: true })); drag = null; };
+  document.addEventListener("touchstart", (e) => { const el = e.target.closest && e.target.closest("input[type=range]"); if (el && e.touches.length === 1) start(el, e.touches[0].clientX); }, { passive: true, capture: true });
+  document.addEventListener("touchmove", (e) => { if (!drag) return; e.preventDefault(); drag.moved = true; setFrom(e.touches[0].clientX); }, { passive: false, capture: true });
+  document.addEventListener("touchend", stop, true); document.addEventListener("touchcancel", stop, true);
+  document.addEventListener("mousedown", (e) => { const el = e.target.closest && e.target.closest("input[type=range]"); if (!el) return; e.preventDefault(); start(el, e.clientX); });
+  document.addEventListener("mousemove", (e) => { if (drag) { drag.moved = true; setFrom(e.clientX); } });
+  document.addEventListener("mouseup", stop);
   all(document);
 })();
 </script>
@@ -849,6 +867,7 @@ function close(id, moved) {
   const done = () => { delete back.dataset.closing; back.classList.add("hidden"); back.classList.remove("closing");
                        if (sheet) { sheet.classList.remove("leaving"); sheet.style.transform = ""; } lastFocus?.focus?.({ preventScroll: true }); };
   if (REDUCE.matches || !sheet) return done();
+  if (moved && id !== "searchBack") return done();   // update 37: slid down already: hide it now (no jump back for a frame)
   back.dataset.closing = "1";
   if (id === "searchBack") { morphSearch(false, moved).then(done); return; }
   if (SHEET_FROM[id] && !moved) { shrinkTo(sheet, $(SHEET_FROM[id])).then(done); back.classList.add("closing"); return; }
@@ -1098,7 +1117,7 @@ function wireRows(box, list) {
     if (await add(r.uri, r.title)) {
       addedUris.add(r.uri);
       const swap = (html, label) => { b.classList.remove("pop"); void b.offsetWidth; b.innerHTML = html; b.classList.add("pop"); b.setAttribute("aria-label", label + ": " + (r.title || "")); };
-      swap(CHECK, t("added")); b.classList.add("done");
+      swap(CHECK, t("added")); b.classList.add("done"); toApp({ type: "haptic" });   // update 37: a little tap on the phone
       setTimeout(() => { b.classList.remove("done"); swap(PLUS, t("add")); b.disabled = false; }, 1600);
     } else b.disabled = false;
   });
@@ -1509,7 +1528,7 @@ function renderQueue() {
 }
 
 // ---------------- volume
-function volFill() { const v = $("vol"); v.style.setProperty("--p", `${(v.value - v.min) / ((v.max - v.min) || 1) * 100}%`); }
+function volFill() { const v = $("vol"); v.style.setProperty("--fill", `${(v.value - v.min) / ((v.max - v.min) || 1) * 100}%`); }
 $("vol").addEventListener("input", () => { volDragging = true; $("volVal").textContent = `${$("vol").value}%`; volFill(); });
 $("vol").addEventListener("change", async () => {
   try { $("volVal").textContent = `${await rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: +$("vol").value })}%`; }
@@ -1671,7 +1690,9 @@ function playBye(d) {   // update 28: the new film
     ? `<span class="fc ${cls}" style="background:${colorFor(p.name)}" data-l="${esc((String(p.name || "?").trim()[0] || "?").toUpperCase())}"><img alt="" src="${esc(p.photo)}" onerror="this.parentNode.textContent=this.parentNode.dataset.l"></span>`
     : `<span class="fc ${cls}" style="background:${colorFor(p && p.name)}">${esc((String((p && p.name) || "?").trim()[0] || "?").toUpperCase())}</span>`;
   const top = d.top || null;
-  const art = (u) => u ? `<img class="art" alt="" src="${esc(u)}">` : `<div class="art"></div>`;
+  // update 37: the big covers use the sharpest version of the picture (Apple Music and Spotify both have larger ones)
+  const hi = (u) => typeof u === "string" ? u.replace(/\/(\d{2,4})x(\d{2,4})(bb|cc)?(\.\w+)$/, (m, w, h, b, e) => `/1000x1000${b || ""}${e}`).replace("ab67616d00001e02", "ab67616d0000b273").replace("ab67616d00004851", "ab67616d0000b273") : u;
+  const art = (u) => u ? `<img class="art" alt="" src="${esc(hi(u))}">` : `<div class="art"></div>`;
   const hrs = (m) => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? " " + (m % 60) + "m" : ""}` : `${m}m`;
   const tile = (n, label, roast) => `<div class="tl"><div class="stat" data-n="${+n || 0}">0</div><div class="stl">${esc(!+n && roast ? roast : label)}</div></div>`;
   const people = Array.isArray(d.people) ? d.people.slice(0, 14) : [];
@@ -1753,7 +1774,7 @@ function playBye(d) {   // update 28: the new film
   const ptopLabels = [];
   if (ptop) for (let n = mySongs.length - 1; n >= 0; n--) if (sk(mySongs[n].s) === sk(ptop)) { ptopLabels.unshift(mySongs[n].label); mySongs.splice(n, 1); }
   ptopLabels.push(host ? t("bye.fav") : t("bye.ptop"));
-  const vinyl = (img) => `<span class="rec">${img ? `<i class="lbl" style="background-image:url('${esc(img)}')"></i>` : ""}</span>`;
+  const vinyl = (img) => `<span class="rec">${img ? `<i class="lbl" style="background-image:url('${esc(hi(img))}')"></i>` : ""}</span>`;
   for (const m of mySongs) {
     const x = m.s, line = m.k === "mine" ? pick("bye.p.mine") : pick("bye.p.hyped");
     const pile = m.k === "hyped" ? [[-20, 6], [86, 2], [-24, 58], [88, 54], [18, 96], [66, 98]].map(([px, py], k) =>
@@ -1770,16 +1791,34 @@ function playBye(d) {   // update 28: the new film
     let cov = (Array.isArray(d.covers) ? d.covers : []).filter((u) => typeof u === "string" && /^https?:|^[\w./-]+$/.test(u)).slice(0, 40);
     if (ptop.image && !cov.includes(ptop.image)) cov.push(ptop.image);
     const r = rng(seed0 ^ 0x51ed27);
-    const tiles = Array.from({ length: 77 }, (_, k) => cov.length ? cov[(k * 7 + Math.floor(r() * 3)) % cov.length] : "");
+    // update 37: diagonal lanes (the wall is turned 45°); each lane slides one way, its neighbours the other way.
+    // A lane is long enough that it never runs out while the slide plays, so nothing ever turns around.
     const hue = (k) => `hsl(${(k * 47) % 360} 70% 55%)`;
-    const wall = `<div class="pwall" aria-hidden="true"><div class="pwg">${tiles.map((u, k) => u ? `<img alt="" src="${esc(u)}">` : `<i style="background:linear-gradient(135deg,${hue(k)},${hue(k + 3)})"></i>`).join("")}</div></div>`;
+    const T = 112, P = 126, LIFT = 2.1, DRIFT = 55;               // px, px, seconds, px per second
+    let n = 0;
+    const tile = (u, x, k, cls) => u ? `<img alt=""${cls ? ` class="${cls}"` : ""} style="left:${x}px" src="${esc(u)}">`
+                                     : `<i${cls ? ` class="${cls}"` : ""} style="left:${x}px;background:linear-gradient(135deg,${hue(k)},${hue(k + 3)})"></i>`;
+    let lanes = "";
+    for (let j = -4; j <= 4; j++) {
+      const dir = (j & 1) ? -1 : 1, mid = j === 0;
+      // the middle lane's gold cover reaches the exact center when it lifts out
+      const base = mid ? -DRIFT * LIFT - T / 2 : -T / 2 + (r() - 0.5) * P;
+      const lo = dir > 0 ? -1200 : -760, hi = dir > 0 ? 760 : 1200;
+      let row = "";
+      for (let k = Math.floor((lo - base) / P); base + k * P <= hi; k++) {
+        const x = Math.round(base + k * P), u = cov.length ? cov[(n++ * 7 + Math.floor(r() * 3)) % cov.length] : "";
+        row += mid && k === 0 ? tile(ptop.image || u, x, n, "pg") : tile(u, x, n);
+      }
+      lanes += `<div class="pwl" style="top:${j * P - T / 2}px;--from:${-dir * 1300}px"><div class="pws" style="--go:${dir * DRIFT * 20}px">${row}</div></div>`;
+    }
+    const wall = `<div class="pwall" aria-hidden="true">${lanes}</div>`;
     let at = "";
     try { if (ptop.at) at = new Date(ptop.at).toLocaleTimeString(LANG === "es" ? "es-MX" : "en-US", { hour: "numeric", minute: "2-digit" }); } catch {}
     const chips = [ptop.hype ? num(t("bye.hypesn", { n: "§" }), ptop.hype) : "", +ptop.plays > 1 ? esc(t("bye.ptop.plays", { n: ptop.plays })) : +ptop.plays === 1 ? esc(t("bye.ptop.once")) : "", at ? esc(t("bye.ptop.at", { x: at })) : ""].filter(Boolean);
     const by = ptop.by ? `<div class="pby">${face({ name: ptop.by, photo: ptop.by_photo || null })}<span>${esc(t("bye.ptop.by", { x: ptop.by }))}</span></div>` : "";
     scenes.push({ k: "ptop", h: `${wall}<div class="pshade" aria-hidden="true"></div>
       <div class="pn plab">${esc(ptopLabels.join(" · "))}</div>
-      <div class="pcw">${vinyl(ptop.image)}<span class="pspot" aria-hidden="true"></span>${art(ptop.image)}</div>
+      <div class="pcw" style="--s0:${(112 / Math.min(innerWidth * 0.48, 190)).toFixed(3)}">${vinyl(ptop.image)}${art(ptop.image)}</div>
       <div class="pinfo"><div class="pti">${esc(ptop.title || "")}</div><div class="par">${esc(ptop.artist || "")}</div>
         ${chips.length ? `<div class="pst">${chips.map((c) => `<span>${c}</span>`).join("")}</div>` : ""}${by}
         ${roast ? `<div class="pn" style="font-size:15px;max-width:320px;margin-top:10px">${esc(roast)}</div>` : ""}</div>` });

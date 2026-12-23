@@ -14,12 +14,26 @@
 <script>
 // update 36: keep each slider's filled part in step with its knob, however the value changes (drag, or the page setting it)
 (() => {
-  const paint = (el) => { const lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, v = +el.value; el.style.setProperty("--p", `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`); };
+  const paint = (el) => { const lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, v = +el.value; el.style.setProperty("--fill", `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`); };
   const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   Object.defineProperty(HTMLInputElement.prototype, "value", { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); if (this.type === "range") paint(this); } });
   document.addEventListener("input", (e) => { if (e.target.type === "range") paint(e.target); }, true);
   const all = (root) => root.querySelectorAll && root.querySelectorAll("input[type=range]").forEach(paint);
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.matches("input[type=range]")) paint(n); all(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
+  // update 37: like Apple's slider: touch anywhere on the bar and slide (it follows your finger from where it is), the bar grows while held
+  let drag = null;
+  const setFrom = (x) => { const el = drag.el, lo = +el.min || 0, hi = el.max === "" ? 100 : +el.max, st = +el.step || 1;
+    let v = drag.v + (x - drag.x) / Math.max(1, drag.w) * (hi - lo);
+    v = Math.min(hi, Math.max(lo, Math.round(v / st) * st));
+    if (+el.value !== v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); } };
+  const start = (el, x) => { if (el.disabled) return; drag = { el, x, v: +el.value, w: el.getBoundingClientRect().width, moved: false }; el.classList.add("held"); };
+  const stop = () => { if (!drag) return; const el = drag.el; el.classList.remove("held"); if (drag.moved) el.dispatchEvent(new Event("change", { bubbles: true })); drag = null; };
+  document.addEventListener("touchstart", (e) => { const el = e.target.closest && e.target.closest("input[type=range]"); if (el && e.touches.length === 1) start(el, e.touches[0].clientX); }, { passive: true, capture: true });
+  document.addEventListener("touchmove", (e) => { if (!drag) return; e.preventDefault(); drag.moved = true; setFrom(e.touches[0].clientX); }, { passive: false, capture: true });
+  document.addEventListener("touchend", stop, true); document.addEventListener("touchcancel", stop, true);
+  document.addEventListener("mousedown", (e) => { const el = e.target.closest && e.target.closest("input[type=range]"); if (!el) return; e.preventDefault(); start(el, e.clientX); });
+  document.addEventListener("mousemove", (e) => { if (drag) { drag.moved = true; setFrom(e.clientX); } });
+  document.addEventListener("mouseup", stop);
   all(document);
 })();
 </script>
@@ -218,15 +232,16 @@
     .prow .acts { grid-column: 1 / -1; justify-content: flex-start; }
     .prow.head + .prow { border-top: none; }
   }
-/* update 36: our own slider, so the filled part always follows the knob (iPhone doesn't redraw its built-in one), with a pill knob */
-input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 30px; --p: 50%; cursor: pointer; touch-action: pan-y; }
-input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--range, #fff) 0 var(--p), rgba(127,127,127,.35) var(--p) 100%); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 38px; height: 24px; border-radius: 12px; margin-top: -9px; border: 0;
-  background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .15s; }
-input[type=range]:active::-webkit-slider-thumb { transform: scale(1.08); }
-input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(127,127,127,.35); }
-input[type=range]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--range, #fff); }
-input[type=range]::-moz-range-thumb { width: 38px; height: 24px; border-radius: 12px; border: 0; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+/* update 37: Apple-style slider: just the bar (no knob); it gets thicker while you hold it, and drags from anywhere */
+input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 30px; --fill: 50%; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 7px; border-radius: 8px; transition: height .18s ease;
+  background: linear-gradient(to right, var(--range, #fff) 0 var(--fill), rgba(127,127,127,.35) var(--fill) 100%); }
+input[type=range].held::-webkit-slider-runnable-track { height: 14px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1px; height: 14px; border: 0; background: transparent; box-shadow: none; }
+input[type=range]::-moz-range-track { height: 7px; border-radius: 8px; background: rgba(127,127,127,.35); transition: height .18s ease; }
+input[type=range]::-moz-range-progress { height: 7px; border-radius: 8px; background: var(--range, #fff); transition: height .18s ease; }
+input[type=range].held::-moz-range-track, input[type=range].held::-moz-range-progress { height: 14px; }
+input[type=range]::-moz-range-thumb { width: 1px; height: 14px; border: 0; background: transparent; }
 </style>
 <style>
 html.appauth #hsSignOut, html.appauth main > .top .langsw { display: none !important; }
@@ -603,6 +618,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <label class="check"><input type="checkbox" id="lyricsOn"> <span data-i18n="h.lyrics">Show live lyrics on guests' phones (when a song has them)</span></label>
       <label class="check"><input type="checkbox" id="guestVol"> <span data-i18n="h.guestvol">Guests can change the volume</span></label>
       <label class="check"><input type="checkbox" id="skipVotes"> <span data-i18n="h.skipvotes">Guests can vote to skip</span></label>
+      <label class="check"><input type="checkbox" id="wrapOn"> <span data-i18n="h.wrap">Party wrap: everyone gets a short video of the party when it ends</span></label>
       <label class="muted" for="skipPct" data-i18n="h.skippct">Share of people here needed to skip (%)</label>
       <div class="row" style="margin:6px 0 12px"><input id="skipPct" type="number" min="10" max="100"><button class="small" id="saveSkipPct" data-i18n="save">Save</button></div>
       <label class="muted" for="skipMin" data-i18n="h.skipmin">But never fewer than this many votes</label>
@@ -681,6 +697,8 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
     <div id="setupIcon"></div>
     <label class="muted" for="setupName" style="font-size:12px;font-weight:800;letter-spacing:.1em" data-i18n="setup.name">PARTY NAME</label>
     <input id="setupName" maxlength="40" autocomplete="off">
+    <label class="sw"><span class="grow"><b data-i18n="setup.wrap">Party wrap</b><span class="muted" style="display:block;font-size:13px" data-i18n="setup.wrap.text">When the party ends, everyone gets a short video of it.</span></span>
+      <input type="checkbox" class="tog" id="setupWrap" checked></label>
     <button type="button" id="setupGo" data-i18n="setup.go">Start hosting</button>
     <p style="font-size:12px;text-align:center;margin:0" data-i18n="setup.note">You can change these later in Settings.</p>
   </div>
@@ -1070,7 +1088,7 @@ function sendLang() {
 
 async function refresh() {
   if (!hostOn()) return;
-  try { render(await rpc("host_state", { p_pin: pw })); sendLang(); }
+  try { render(await rpc("host_state", { p_pin: pw })); sendLang(); readWrap(); }
   catch (e) { if (e.code === "wrong_password" || e.code === "not_a_host") logout(); }
 }
 
@@ -1256,6 +1274,11 @@ function enterAcct() {
   if (meNow && meNow.needs_setup && !APPH) openSetup();
 }
 // update 36: before a new party starts, pick its name and photo (same as the app)
+// update 37: party wrap on or off (when starting the party, and in Settings)
+async function setWrap(on) { try { const v = await rpc("host_wrap", { p_pin: pw || "", p_on: on }); $("wrapOn").checked = v !== false; return true; } catch (e) { toast(friendly(e), true); return false; } }
+let wrapRead = false;
+async function readWrap() { if (wrapRead) return; wrapRead = true; try { $("wrapOn").checked = (await rpc("host_wrap", { p_pin: pw || "" })) !== false; } catch { wrapRead = false; } }
+$("wrapOn").onchange = () => setWrap($("wrapOn").checked);
 function openSetup() {
   const card = $("iconCard"), home = card.parentElement, next = card.nextSibling;
   $("setupIcon").appendChild(card);
@@ -1266,6 +1289,7 @@ function openSetup() {
     if (!v) { $("setupName").focus(); return; }
     $("setupGo").disabled = true;
     const ok = await act("set_party_name", null, v);
+    if (ok) await setWrap($("setupWrap").checked);   // update 37: party wrap on or off
     $("setupGo").disabled = false;
     if (!ok) return;
     home.insertBefore(card, next);
