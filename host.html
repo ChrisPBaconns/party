@@ -656,6 +656,18 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
         <div class="card" style="margin:14px 0">
           <label class="sw"><span class="grow"><b data-i18n="srv.webwrap">Party wrap for web browser guests</b><span class="muted" style="display:block;font-size:13px" data-i18n="srv.webwrap.text">Guests without the app get the end-of-party video in their browser. Guests with the app always get it.</span></span>
             <input type="checkbox" class="tog" id="webWrap" checked></label></div>
+        <!-- update 40: share video settings -->
+        <div class="card" style="margin:14px 0" id="vidCard"><div class="pchead"><h2 data-i18n="vid.title">Share videos</h2><span class="muted" id="vidState"></span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="vid.text">Made on this computer only when someone taps Share video, one at a time.</p>
+          <b style="display:block;margin:0 0 6px" data-i18n="vid.size">Size</b>
+          <div class="seg" role="group" id="vidW"><button type="button" data-v="1080" aria-pressed="true">1080</button><button type="button" data-v="1440" aria-pressed="false">1440</button></div>
+          <p class="muted" style="font-size:12px;margin:4px 0 12px" data-i18n="vid.size.text">1440 is sharper on big screens but takes about twice as long.</p>
+          <b style="display:block;margin:0 0 6px" data-i18n="vid.comp">Compression</b>
+          <div class="seg" role="group" id="vidP"><button type="button" data-v="fast" aria-pressed="true" data-i18n="vid.fast">Fast</button><button type="button" data-v="best" aria-pressed="false" data-i18n="vid.best">Best</button></div>
+          <p class="muted" style="font-size:12px;margin:4px 0 12px" data-i18n="vid.comp.text">Best makes slightly smaller files and takes longer.</p>
+          <b style="display:block;margin:0 0 6px" data-i18n="vid.photo">Photo detail</b>
+          <div class="seg" role="group" id="vidPh"><button type="button" data-v="standard" aria-pressed="true" data-i18n="vid.std">Standard</button><button type="button" data-v="sharp" aria-pressed="false" data-i18n="vid.sharp">Extra sharp</button></div>
+          <p class="muted" style="font-size:12px;margin:4px 0 0" data-i18n="vid.photo.text">Extra sharp keeps photos and small text crisper but takes about twice as long.</p></div>
         <div class="card" style="margin:14px 0"><h2 data-i18n="pc.power">Power</h2><p class="muted" style="margin:6px 0 12px" data-i18n="pc.power.text">Restarting takes about 2 minutes. Live parties pause until it's back.</p>
           <button type="button" class="danger" id="pcReboot" style="width:100%" data-i18n="pc.reboot">Restart computer</button></div>
         <div class="stats4">
@@ -759,7 +771,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 </div>
 <script src="config.js"></script>
 <script src="auth.js?v=23"></script>
-<script src="i18n.js?v=23"></script>
+<script src="i18n.js?v=40"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1292,6 +1304,19 @@ function enterAcct() {
 }
 // update 36: before a new party starts, pick its name and photo (same as the app)
 // update 38: Server tab: the party wrap for guests in a web browser
+// update 40: share video settings
+const paintVid = (v) => {
+  if (!v) return;
+  [["vidW", String(v.w)], ["vidP", v.preset], ["vidPh", v.photo]].forEach(([id, val]) =>
+    $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === val))));
+  $("vidState").textContent = !v.on ? t("vid.off") : v.making ? t("vid.making", { n: v.queued }) : t("vid.idle");
+};
+async function readVid(change) {
+  try { paintVid(await rpc("server_film", { p_pin: pw || "", ...(change || {}) })); if (change) toast(t("h.saved")); }
+  catch (e) { if (change) toast(friendly(e), true); }
+}
+[["vidW", "p_w", Number], ["vidP", "p_preset", String], ["vidPh", "p_photo", String]].forEach(([id, key, cast]) =>
+  $(id).querySelectorAll("button").forEach((b) => (b.onclick = () => readVid({ [key]: cast(b.dataset.v) }))));
 let webWrapRead = false;
 async function readWebWrap() { if (webWrapRead) return; webWrapRead = true; try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "" })) !== false; } catch { webWrapRead = false; } }
 $("webWrap").onchange = async () => { try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "", p_on: $("webWrap").checked })) !== false; toast(t("h.saved")); } catch (e) { toast(friendly(e), true); } };
@@ -1668,7 +1693,7 @@ async function srvCall(action, target = null, value = null) {
 async function srvRefresh() {
   if (!pw || page !== "server") return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
 }
 setInterval(srvRefresh, 5000);
 // update 36: the HP's processor, memory, storage, temperature and services, and the restart buttons

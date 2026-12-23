@@ -379,7 +379,10 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye .sc.on .pws { animation: pwGo 20s linear both; }
 @keyframes pwIn { from { transform: translateX(var(--from)); } to { transform: none; } }
 @keyframes pwGo { from { transform: none; } to { transform: translateX(var(--go)); } }
-#bye .sc.on .pwall { animation: pwBlur .5s 2.1s both; }
+/* update 40: the blur goes on a box the size of the screen, not on the whole turned wall (most of it is off screen),
+   so blurring costs far less. Same look; the share video's top song slide is made about 4 times faster. */
+#bye .pwbox { position: absolute; inset: -16px; overflow: hidden; z-index: 0; pointer-events: none; }
+#bye .sc.on .pwbox { animation: pwBlur .5s 2.1s both; }
 @keyframes pwBlur { from { filter: blur(0); opacity: 1; } to { filter: blur(5px); opacity: .6; } }
 #bye .pws .pg { z-index: 2; }
 #bye .sc.on .pws .pg { animation: pgGlow .5s 1.3s both, pgHide .01s 2.1s both; }
@@ -821,7 +824,7 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=23"></script>
+<script src="i18n.js?v=40"></script>
 <script src="auth.js?v=23"></script>
 <script src="common.js?v=18"></script>
 <script>
@@ -1848,7 +1851,7 @@ function playBye(d) {   // update 28: the new film
       }
       lanes += `<div class="pwl" style="top:${j * P - T / 2}px;--from:${-dir * 1300}px"><div class="pws" style="--go:${dir * DRIFT * 20}px">${row}</div></div>`;
     }
-    const wall = `<div class="pwall" aria-hidden="true">${lanes}</div>`;
+    const wall = `<div class="pwbox" aria-hidden="true"><div class="pwall">${lanes}</div></div>`;
     let at = "";
     try { if (ptop.at) at = new Date(ptop.at).toLocaleTimeString(LANG === "es" ? "es-MX" : "en-US", { hour: "numeric", minute: "2-digit" }); } catch {}
     const chips = [ptop.hype ? num(t("bye.hypesn", { n: "§" }), ptop.hype) : "", +ptop.plays > 1 ? esc(t("bye.ptop.plays", { n: ptop.plays })) : +ptop.plays === 1 ? esc(t("bye.ptop.once")) : "", at ? esc(t("bye.ptop.at", { x: at })) : ""].filter(Boolean);
@@ -1863,7 +1866,7 @@ function playBye(d) {   // update 28: the new film
         ${roast ? `<div class="pn" style="font-size:15px;max-width:320px;margin-top:10px">${esc(roast)}</div>` : ""}</div>` });
   }
   // 5. the finale: everything on one slide (also what Share photo sends); camera flashes until they tap the button
-  const canShare = APP || !!navigator.share;
+  const canShare = APP || !!navigator.share || !!d.gid;   // update 40: computers can download the video
   const me = d.me || null;
   let when = "";
   try { when = d.at ? new Date(d.at).toLocaleDateString(LANG === "es" ? "es-MX" : "en-US", { weekday: "short", month: "short", day: "numeric" }) : ""; } catch {}
@@ -1885,7 +1888,7 @@ function playBye(d) {   // update 28: the new film
     <div class="s3 rise" style="--dl:.4s">${s3}</div>
     ${top && top.title ? `<div class="scard rise" style="--dl:.65s">${top.image ? `<img alt="" src="${esc(top.image)}">` : `<div class="ph0"></div>`}<div><small>${esc(songLabel)}</small><b>${esc(top.title)}</b><span>${esc([top.artist, top.hype ? t("bye.hyped", { n: top.hype }) : ""].filter(Boolean).join(" · "))}</span></div></div>` : ""}
     ${ams.length ? `<div class="a3 rise" style="--dl:.9s;--n:${ams.length}">${ams.join("")}</div>` : ""}
-    <div class="fbtm"><div class="row3">${canShare ? `<button type="button" id="byeShare">${esc(t(APP ? "bye.sharevid" : "bye.share"))}</button>` : ""}${APP ? `<button type="button" id="byePhoto">${esc(t("bye.sharephoto"))}</button>` : ""}</div>
+    <div class="fbtm"><div class="row3">${canShare ? `<button type="button" id="byeShare">${esc(t("bye.sharevid"))}</button>` : ""}${APP ? `<button type="button" id="byePhoto">${esc(t("bye.sharephoto"))}</button>` : ""}</div>
       <button type="button" class="go" id="byeGo">${esc(t("bye.btn"))}</button>${note ? `<div class="note">${esc(note)}</div>` : ""}</div>
     <div class="brand">Queue Up!</div>` });
   const kinds = scenes.map((s) => s.k);
@@ -1921,11 +1924,11 @@ function playBye(d) {   // update 28: the new film
   const STEP = (n) => LIVE[kinds[n]] || 5000;
   let i = -1, timer = null, popper = null;
   let sentFilm = false;
-  // update 31: the HP server makes the share video while the film plays; the phone only makes one if the server can't
+  // update 31: the HP server makes the share video; the phone only makes one if the server can't
+  // update 40: only when someone taps Share video (it used to start every time a wrap opened)
   let serverFilm = false;
   let tz = null; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch {}
   const askServer = () => d.gid ? rpc("request_film", { p_gid: d.gid, p_guest: d.__guest || null, p_lang: LANG, p_tz: tz }).then(() => (serverFilm = true), () => false) : Promise.resolve(false);
-  if (APP && !FILM) askServer();
   let V = null;                                   // update 29: the app's video maker steps a virtual clock
   const now = () => V ? V.t * 1000 : performance.now();
   const tick = () => els[i] && els[i].querySelectorAll("[data-n]").forEach((el) => {
@@ -2011,7 +2014,6 @@ function playBye(d) {   // update 28: the new film
     $("byeTap").classList.toggle("hidden", n === els.length - 1);
     box.classList.toggle("fin", n === els.length - 1);
     finale(n === els.length - 1);
-    if (n === els.length - 1 && APP && !V && !FILM && !sentFilm && !serverFilm) { sentFilm = true; toApp({ type: "byeFinale", film: JSON.stringify({ ...d, __preview: preview }) }); }
     if (!V && swapSong) swapSong(kinds[n] === "ptop");
     if (V) return;
     stepAt = performance.now(); stepLeft = STEP(n);
@@ -2126,27 +2128,68 @@ function playBye(d) {   // update 28: the new film
   if (sh) sh.onclick = (e) => {
     e.stopPropagation();
     if (APP) { shareVideo(); return; }   // the app shares the film as a video
-    navigator.share({ title: name, text: t("bye.sharetext", { p: name }), url: location.origin + location.pathname }).catch(() => {});
+    webVideo();                          // update 40: a web browser shares (or downloads) the video file itself
+  };
+  const shareLink = () => { if (navigator.share) navigator.share({ title: name, text: t("bye.sharetext", { p: name }), url: location.origin + location.pathname }).catch(() => {}); };
+  // update 40: in a web browser, Share video asks the server for the video and shows its progress on the button.
+  // Browsers only open the share sheet right after a tap, so when the video is ready the button says so and the next
+  // tap shares the file (phones) or downloads it (computers). No server: it shares the link like before.
+  let webFile = null, webBusy = false, linkOnly = false;
+  const webVideo = async () => {
+    const label = (k, x) => { if (sh) sh.textContent = t(k, x); };
+    if (linkOnly) { shareLink(); return; }
+    if (webFile) {
+      const ok = navigator.canShare && navigator.canShare({ files: [webFile] });
+      if (ok) { navigator.share({ files: [webFile], title: name, text: t("bye.sharetext", { p: name }) }).catch(() => {}); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(webFile); a.download = webFile.name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      return;
+    }
+    if (webBusy) return;
+    webBusy = true;
+    try {
+      const url = await waitVideo((p) => label("bye.making", { n: Math.round(p * 100) }));
+      if (!url) { linkOnly = true; label("bye.share"); return; }   // the next tap shares the link
+      label("bye.making", { n: 100 });
+      const blob = await (await fetch(url)).blob();
+      webFile = new File([blob], "Queue Up! " + (name || "party").replace(/[\\/:*?"<>|]+/g, "") + ".mp4", { type: "video/mp4" });
+      const files = navigator.canShare && navigator.canShare({ files: [webFile] });
+      label(files ? "bye.vidshare" : "bye.viddown");
+      sh.classList.add("ready");
+    } catch { linkOnly = true; label("bye.share"); }
+    finally { webBusy = false; }
   };
   // update 33: Share photo: the last slide as a picture (no buttons, no flashes, just "Queue Up!")
   const ph = $("byePhoto");
   if (ph) ph.onclick = (e) => { e.stopPropagation(); toApp({ type: "byeSharePhoto" }); };
   window.__byeShot = (on) => { box.classList.toggle("shot", !!on); return true; };
   // update 31: wait for the server's video (with a progress bar in the app); the phone makes it if the server is off
+  // update 40: no 2-minute limit any more. It waits as long as the server is on and working on it, and the phone
+  // only makes the video itself if the server is off, the video failed, or nothing moved for 3 minutes.
+  const waitVideo = async (onP) => {
+    if (!d.gid || !(await askServer())) return null;
+    let lastP = -1, moved = Date.now(), errs = 0;
+    while (byeShown) {
+      let r = null; try { r = await rpc("film_video", { p_gid: d.gid, p_guest: d.__guest || null }); errs = 0; } catch { if (++errs > 20) return null; }
+      if (r && r.state === "done" && r.url) return r.url;
+      if (r && (!r.state || r.state === "failed" || r.state === "gone" || !r.server)) return null;
+      if (r) {
+        if (r.p !== lastP) { lastP = r.p; moved = Date.now(); }
+        if (Date.now() - moved > 180000) return null;
+        onP((r.p || 0) / 100, r.state, r.ahead || 0);
+      }
+      await new Promise((ok) => setTimeout(ok, 1000));
+    }
+    return null;
+  };
   let waiting = false;
   const shareVideo = async () => {
     if (waiting) return;
     waiting = true;
     try {
-      if (!d.gid || !(await askServer())) { toApp({ type: "byeShare" }); return; }
-      const t0 = Date.now();
-      while (byeShown) {
-        let r = null; try { r = await rpc("film_video", { p_gid: d.gid, p_guest: d.__guest || null }); } catch {}
-        if (r && r.state === "done" && r.url) { toApp({ type: "byeShare", video: r.url }); return; }
-        if (!r || !r.state || r.state === "failed" || r.state === "gone" || (r.state === "queued" && !r.server) || Date.now() - t0 > 120000) { toApp({ type: "byeShare" }); return; }
-        toApp({ type: "byeWait", p: (r.p || 0) / 100 });
-        await new Promise((ok) => setTimeout(ok, 1000));
-      }
+      const url = await waitVideo((p, state, ahead) => toApp({ type: "byeWait", p, state, ahead }));
+      if (url) toApp({ type: "byeShare", video: url });
+      else if (byeShown) toApp({ type: "byeShare" });
     } finally { waiting = false; }
   };
   // update 29: the app makes the video itself, one frame at a time (sharper, and with the song)
@@ -2166,7 +2209,8 @@ function playBye(d) {   // update 28: the new film
     // update 39: where the party's top song slide starts and ends, so the video can switch songs there
     const pi = kinds.indexOf("ptop");
     return { seconds: V.total, audio: audio.currentSrc || audio.src || "", colors: grad,
-             ptop: pi >= 0 ? [at[pi] / 1000, at[pi + 1] / 1000] : null, twoSongs };
+             ptop: pi >= 0 ? [at[pi] / 1000, at[pi + 1] / 1000] : null, twoSongs,
+             scenes: at };   // update 40: where each slide starts, in ms (the server splits the video there)
   };
   window.__byeFrame = (T) => {
     if (!V) return false;
