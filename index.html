@@ -397,6 +397,17 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye .sc.on .pcw .rec { animation: pvOut .9s 3s cubic-bezier(.2, .8, .3, 1) both, recSpin 3s 3.9s linear infinite; }
 @keyframes pvOut { 0% { opacity: 0; transform: translateX(0) rotate(0deg); } 1% { opacity: 1; transform: translateX(0) rotate(0deg); } 100% { opacity: 1; transform: translateX(62%) rotate(180deg); } }
 #bye .plab { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 90%; bottom: calc(50% + min(24vw, 95px) + 20px); background: #0003; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: .1em; color: #fde68a; text-transform: uppercase; }
+/* update 39: your song was also the night's #1: a crown and a bigger gold glow */
+#bye .pcw .p1glow { position: absolute; z-index: 0; inset: -45%; border-radius: 50%; background: radial-gradient(circle, #fde68aee 0, #fbbf2488 30%, transparent 64%); opacity: 0; }
+#bye .sc.on .pcw .p1glow { animation: p1Glow 1.2s ease-out 3s forwards, goldPulse 2.2s ease-in-out 4.2s infinite alternate; }
+#bye .plab.up { bottom: calc(50% + min(24vw, 95px) + 62px); }
+#bye .pcw .crown { position: absolute; z-index: 4; top: -27%; left: 50%; font-size: 58px; font-style: normal; line-height: 1; transform: translate(-50%, -40px) rotate(-12deg) scale(.4); opacity: 0; filter: drop-shadow(0 6px 14px #0008); }
+#bye .sc.on .pcw .crown { animation: crownDrop .8s cubic-bezier(.2, 1.6, .4, 1) 3.4s forwards; }
+#bye .p1 { position: absolute; left: 0; right: 0; top: max(70px, calc(env(safe-area-inset-top) + 56px)); margin: 0 auto; width: max-content; max-width: 88%; padding: 8px 16px; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #fde68a, #f59e0b); color: #3b2300; font-weight: 900; font-size: 15px; opacity: 0; transform: translateY(-14px); }
+#bye .sc.on .p1 { animation: p1In .7s cubic-bezier(.2, .9, .3, 1) 4s forwards; }
+@keyframes p1Glow { to { opacity: 1; } }
+@keyframes crownDrop { to { opacity: 1; transform: translate(-50%, 0) rotate(-8deg) scale(1); } }
+@keyframes p1In { to { opacity: 1; transform: none; } }
 #bye .pinfo { position: absolute; left: 0; right: 0; top: calc(50% + min(24vw, 95px) + 22px); display: flex; flex-direction: column; align-items: center; padding: 0 20px; }
 #bye .pti { font-size: 28px; font-weight: 900; line-height: 1.1; } #bye .par { font-size: 16px; opacity: .85; margin-top: 4px; }
 #bye .pst { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
@@ -594,7 +605,7 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
 <main id="nope" class="screen hidden">
   <div class="join"><div style="font-size:56px" aria-hidden="true">🚪</div>
     <h1 style="font-size:24px" data-i18n="nope.title">You can't join this party</h1>
-    <p class="dim" data-i18n="nope.msg">The host didn't let you in. If you think this is a mistake, talk to the host.</p>
+    <p class="dim" id="nopeT" data-i18n="nope.msg">The host didn't let you in. If you think this is a mistake, talk to the host.</p>
     <button type="button" id="retryBtn" class="retry" data-i18n="nope.retry">Ask again</button>
     <button type="button" id="nopeBack" class="out" data-i18n="nope.back">Go back</button></div>
 </main>
@@ -1042,7 +1053,7 @@ async function join() {
     guest = { id: await rpc("join_party", { p_code: code, p_name: name, p_device: deviceId(), p_invite: INVITE || null }), name };
     saveGuest(guest); paintMe(); await refresh();
   }
-  catch (e) { if (e.code === "not_allowed") show("nope"); else toast(friendly(e), true); }
+  catch (e) { if (e.code === "not_allowed") { nopeDefault(); show("nope"); } else toast(friendly(e), true); }
   finally { $("joinBtn").disabled = false; }
 }
 function paintMe() { $("meName").textContent = guest.name; avatar($("meAv"), guest.name); }
@@ -1615,7 +1626,8 @@ function render(s) {
   pushApp();
 }
 function pushApp() { if (APP && guest && state) toApp({ type: "state", guest: guest.id, state }); }
-function turnedAway() { forgetGuest(); show("nope"); toApp({ type: "nope" }); }
+function nopeDefault() { $("nope").querySelector("h1").textContent = t("nope.title"); $("nopeT").textContent = t("nope.msg"); }
+function turnedAway() { forgetGuest(); nopeDefault(); show("nope"); toApp({ type: "nope" }); }
 function handleErr(e) {
   if (e.code === "not_allowed") return turnedAway();
   if (e.code === "waiting_for_host") return refresh();
@@ -1663,8 +1675,8 @@ async function appJoin() {
     guest = { id: await rpc("join_party", { p_code: code, p_name: APPNAME || "Guest", p_device: deviceId(), p_invite: INVITE || null }), name: APPNAME || "Guest" };
     saveGuest(guest); paintMe(); await refresh(); appParty();
   } catch (e) {
-    if (e.code === "not_allowed") { show("nope"); toApp({ type: "nope" }); }
-    else { toApp({ type: "error", code: e.code || "" }); show("nope"); $("nopeT") && ($("nopeT").textContent = friendly(e)); }
+    if (e.code === "not_allowed") { nopeDefault(); show("nope"); toApp({ type: "nope" }); }
+    else { toApp({ type: "error", code: e.code || "" }); show("nope"); $("nopeT").textContent = friendly(e); $("nope").querySelector("h1").textContent = t("party.cantjoin"); }   // update 38: the real reason
   } finally { appJoining = false; }
 }
 // update 38: the party's name on the website player (asked once a minute, in case the host renames it)
@@ -1753,8 +1765,8 @@ function playBye(d) {   // update 28: the new film
   scenes.push({ k: "open", h: `${decOpen()}<div class="fls" aria-hidden="true">${floats}</div>${icon("hero")}<div class="big ttl" style="font-size:38px">${esc(name)}</div>
     <div class="pn ttl2">${esc(t("bye.wrap"))}${d.guests ? " · " + num(t("bye.nguests", { n: "§" }), d.guests) : ""}</div>` });
   // 2. the numbers, one at a time from alternating sides
-  const row = (n, label, line, k, timeTxt) => `<div class="srow${k % 2 ? " rt" : ""}" style="--dl:${(0.15 + k * 0.4).toFixed(2)}s">${timeTxt
-    ? `<b class="tm">${esc(timeTxt)}</b>` : `<b data-n="${+n || 0}" data-dl="${(0.15 + k * 0.4 + 0.25).toFixed(2)}">0</b>`}<div><div class="l">${esc(label)}</div>${line ? `<div class="r">${esc(line)}</div>` : ""}</div></div>`;
+  const row = (n, label, line, k, timeTxt) => `<div class="srow${k % 2 ? " rt" : ""}" style="--dl:${(0.3 + k * 0.8).toFixed(2)}s">${timeTxt
+    ? `<b class="tm">${esc(timeTxt)}</b>` : `<b data-n="${+n || 0}" data-dl="${(0.3 + k * 0.8 + 0.25).toFixed(2)}">0</b>`}<div><div class="l">${esc(label)}</div>${line ? `<div class="r">${esc(line)}</div>` : ""}</div></div>`;
   if (host) {
     scenes.push({ k: "night", h: `${decNight()}<div class="pn">${esc(t("bye.yourparty"))}</div><div class="rows">
       ${row(d.guests, t("bye.guests"), "", 0)}${row(d.played, t("bye.played"), "", 1)}${row(d.hypes, t("bye.hypesall"), "", 2)}${row(0, t("bye.music"), "", 3, hrs(+d.minutes || 0))}</div>` });
@@ -1777,9 +1789,9 @@ function playBye(d) {   // update 28: the new film
   const bolts = () => around("⚡", [2, 56, -2, 58], [-4, -6, 50, 48], [[-70, -40], [80, -50], [-60, 50], [90, 40]]);
   const flames = () => around("🔥", [0, 54, 26], [-8, -8, 54]);
   const awCards = [];
-  if (aw.dj) awCards.push(`<div class="aw aw-dj" style="--dl:${awCards.length * 0.55 + 0.9}s">${face(aw.dj, "lg")}<i class="md">#1</i><div><small>${esc(t("bye.a.dj"))}</small><b>${esc(aw.dj.name || "?")}</b><span>${esc(t("bye.a.djl", { n: aw.dj.n }))}</span></div></div>`);
-  if (aw.song) { const im = songImg(aw.song.title); awCards.push(`<div class="aw aw-song" style="--dl:${awCards.length * 0.55 + 0.9}s">${im ? `<img class="acov" alt="" src="${esc(im)}">` : face(aw.song, "lg")}${flames()}<div><small>${esc(t("bye.a.song"))}</small><b>${esc(aw.song.name || "?")}</b><span>${esc(t("bye.a.songl", { x: aw.song.title || "", n: aw.song.n }))}</span></div></div>`); }
-  if (aw.hyper) awCards.push(`<div class="aw aw-hyper" style="--dl:${awCards.length * 0.55 + 0.9}s">${face(aw.hyper, "lg")}${bolts()}<div><small>${esc(t("bye.a.hyper"))}</small><b>${esc(aw.hyper.name || "?")}</b><span>${esc(t("bye.a.hyperl", { n: aw.hyper.n }))}</span></div></div>`);
+  if (aw.dj) awCards.push(`<div class="aw aw-dj" style="--dl:${awCards.length * 1.1 + 1.2}s">${face(aw.dj, "lg")}<i class="md">#1</i><div><small>${esc(t("bye.a.dj"))}</small><b>${esc(aw.dj.name || "?")}</b><span>${esc(t("bye.a.djl", { n: aw.dj.n }))}</span></div></div>`);
+  if (aw.song) { const im = songImg(aw.song.title); awCards.push(`<div class="aw aw-song" style="--dl:${awCards.length * 1.1 + 1.2}s">${im ? `<img class="acov" alt="" src="${esc(im)}">` : face(aw.song, "lg")}${flames()}<div><small>${esc(t("bye.a.song"))}</small><b>${esc(aw.song.name || "?")}</b><span>${esc(t("bye.a.songl", { x: aw.song.title || "", n: aw.song.n }))}</span></div></div>`); }
+  if (aw.hyper) awCards.push(`<div class="aw aw-hyper" style="--dl:${awCards.length * 1.1 + 1.2}s">${face(aw.hyper, "lg")}${bolts()}<div><small>${esc(t("bye.a.hyper"))}</small><b>${esc(aw.hyper.name || "?")}</b><span>${esc(t("bye.a.hyperl", { n: aw.hyper.n }))}</span></div></div>`);
   if (awCards.length) scenes.push({ k: "awards", h: `${decAwards()}<div class="big" style="font-size:28px">${esc(t("bye.a.title"))}</div><div class="trophy"><span class="vin"></span><span class="tro">🏆</span></div>${awCards.join("")}` });
   else if (people.length) scenes.push({ k: "awards", h: `${decAwards()}<div class="big" style="font-size:28px">${esc(t("bye.noaw1"))}</div>
     <div class="polaroid">${people.slice(0, 9).map((p) => face(p)).join("")}</div><div class="q" style="font-size:21px">${esc(t("bye.noaw2"))}</div>` });
@@ -1812,8 +1824,9 @@ function playBye(d) {   // update 28: the new film
   if (ptop) {
     const roast = !host && !mineS && !hypedS ? pick("bye.r.song") : "";
     // the albums from the party (at least a screenful, repeated if needed)
-    let cov = (Array.isArray(d.covers) ? d.covers : []).filter((u) => typeof u === "string" && /^https?:|^[\w./-]+$/.test(u)).slice(0, 40);
-    if (ptop.image && !cov.includes(ptop.image)) cov.push(ptop.image);
+    let cov = (Array.isArray(d.covers) ? d.covers : []).filter((u) => typeof u === "string" && /^https?:|^[\w./-]+$/.test(u)).slice(0, 40).map(hi);   // update 39: big covers, the wall was using small thumbnails
+    const gold = ptop.image ? hi(ptop.image) : "";
+    if (gold && !cov.includes(gold)) cov.push(gold);
     const r = rng(seed0 ^ 0x51ed27);
     // update 37: diagonal lanes (the wall is turned 45°); each lane slides one way, its neighbours the other way.
     // A lane is long enough that it never runs out while the slide plays, so nothing ever turns around.
@@ -1831,7 +1844,7 @@ function playBye(d) {   // update 28: the new film
       let row = "";
       for (let k = Math.floor((lo - base) / P); base + k * P <= hi; k++) {
         const x = Math.round(base + k * P), u = cov.length ? cov[(n++ * 7 + Math.floor(r() * 3)) % cov.length] : "";
-        row += mid && k === 0 ? tile(ptop.image || u, x, n, "pg") : tile(u, x, n);
+        row += mid && k === 0 ? tile(gold || u, x, n, "pg") : tile(u, x, n);
       }
       lanes += `<div class="pwl" style="top:${j * P - T / 2}px;--from:${-dir * 1300}px"><div class="pws" style="--go:${dir * DRIFT * 20}px">${row}</div></div>`;
     }
@@ -1840,9 +1853,11 @@ function playBye(d) {   // update 28: the new film
     try { if (ptop.at) at = new Date(ptop.at).toLocaleTimeString(LANG === "es" ? "es-MX" : "en-US", { hour: "numeric", minute: "2-digit" }); } catch {}
     const chips = [ptop.hype ? num(t("bye.hypesn", { n: "§" }), ptop.hype) : "", +ptop.plays > 1 ? esc(t("bye.ptop.plays", { n: ptop.plays })) : +ptop.plays === 1 ? esc(t("bye.ptop.once")) : "", at ? esc(t("bye.ptop.at", { x: at })) : ""].filter(Boolean);
     const by = ptop.by ? `<div class="pby">${face({ name: ptop.by, photo: ptop.by_photo || null })}<span>${esc(t("bye.ptop.by", { x: ptop.by }))}</span></div>` : "";
+    const mine1 = !host && ptopLabels.length > 1;   // update 39: your song was the night's #1
     scenes.push({ k: "ptop", h: `${wall}<div class="pshade" aria-hidden="true"></div>
-      <div class="pn plab">${esc(ptopLabels.join(" · "))}</div>
-      <div class="pcw" style="--s0:${(112 / Math.min(innerWidth * 0.48, 190)).toFixed(3)}">${vinyl(ptop.image)}${art(ptop.image)}</div>
+      <div class="pn plab${mine1 ? " up" : ""}">${esc(ptopLabels.join(" · "))}</div>
+      <div class="pcw${mine1 ? " mine1" : ""}" style="--s0:${(112 / Math.min(innerWidth * 0.48, 190)).toFixed(3)}">${mine1 ? `<i class="p1glow" aria-hidden="true"></i><i class="crown" aria-hidden="true">👑</i>` : ""}${vinyl(ptop.image)}${art(ptop.image)}</div>
+      ${mine1 ? `<div class="p1">${esc(t("bye.p1"))}</div>` : ""}
       <div class="pinfo"><div class="pti">${esc(ptop.title || "")}</div><div class="par">${esc(ptop.artist || "")}</div>
         ${chips.length ? `<div class="pst">${chips.map((c) => `<span>${c}</span>`).join("")}</div>` : ""}${by}
         ${roast ? `<div class="pn" style="font-size:15px;max-width:320px;margin-top:10px">${esc(roast)}</div>` : ""}</div>` });
@@ -1890,10 +1905,19 @@ function playBye(d) {   // update 28: the new film
   dots.innerHTML = scenes.map(() => "<i><b></b></i>").join("");
   box.classList.remove("hidden", "rec"); requestAnimationFrame(() => box.classList.add("on"));
   const FILM = APP && !!window.__filmData;
+  // update 39: the share video is made on a Linux PC, whose emoji are small pictures that blur when enlarged.
+  // Google's vector emoji stay sharp at any size. Only the video uses them; the app keeps the phone's own.
+  if (FILM && !document.getElementById("gEmoji")) {
+    const l = document.createElement("link"); l.id = "gEmoji"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=block"; document.head.appendChild(l);
+    box.style.fontFamily = getComputedStyle(document.body).fontFamily + ', "Noto Color Emoji"';
+    window.__emojiReady = new Promise((ok) => { l.onload = () => document.fonts.load('64px "Noto Color Emoji"', box.textContent || "🏆").then(ok, ok); l.onerror = ok; setTimeout(ok, 8000); });
+  }
   if (APP && !d.replay && !FILM) toApp({ type: "bye" });   // update 26: the app stops slide-down and the mini player until the button is tapped
   const els = [...wrap.children], bars = [...dots.querySelectorAll("b")];
   // update 33: each scene has its own length (live in the app, and the 20-second video: finale 4 s, the rest share 16 s)
-  const LIVE = { open: 4500, night: 6500, awards: 6500, song: 7000, ptop: 8000 }, VID = { open: 3000, night: 4000, awards: 4000, song: 4500, ptop: 5500 };
+  // update 39: longer slides (5 to 9 s), the same in the app and in the video (about 45 s in all)
+  const LIVE = { open: 5000, night: 7000, awards: 8000, song: 8000, ptop: 9000 }, VID = LIVE;
   const STEP = (n) => LIVE[kinds[n]] || 5000;
   let i = -1, timer = null, popper = null;
   let sentFilm = false;
@@ -1963,6 +1987,7 @@ function playBye(d) {   // update 28: the new film
   let stepAt = 0, stepLeft = 0, held = false;      // update 38: hold to pause
   let gate = false, gateLoop = null;               // update 38: the web's "Tap to start" screen
   const openGate = () => { gate = false; clearInterval(gateLoop); box.classList.remove("gate"); go(0, true); startSong(); };
+  let swapSong = null;   // update 39: set further down (the top song slide plays the party's top song)
   const go = (n, again = false, back = false) => {
     if ((n === i && !again) || n >= els.length || n < 0) return;
     clearTimeout(timer);
@@ -1987,6 +2012,7 @@ function playBye(d) {   // update 28: the new film
     box.classList.toggle("fin", n === els.length - 1);
     finale(n === els.length - 1);
     if (n === els.length - 1 && APP && !V && !FILM && !sentFilm && !serverFilm) { sentFilm = true; toApp({ type: "byeFinale", film: JSON.stringify({ ...d, __preview: preview }) }); }
+    if (!V && swapSong) swapSong(kinds[n] === "ptop");
     if (V) return;
     stepAt = performance.now(); stepLeft = STEP(n);
     if (n < els.length - 1) timer = setTimeout(() => go(n + 1), STEP(n));
@@ -2037,6 +2063,24 @@ function playBye(d) {   // update 28: the new film
     });
   }
   chip.onclick = (e) => { e.stopPropagation(); if (audio.paused) startSong(); else { audio.pause(); } };
+
+  // update 39: when your song isn't the party's top song, the top song slide plays the top song,
+  // then your song comes back where it left off. Same player, so pause, hide and close work the same.
+  const pt = d.party_top && d.party_top.title ? d.party_top : null;
+  const twoSongs = !!(song && song.title && pt && sk(song) !== sk(pt) && kinds.includes("ptop"));
+  let topUrl = "", mineUrl = "", minePos = 0, onTop = false;
+  if (twoSongs && !FILM) (pt.preview ? Promise.resolve({ url: pt.preview }) : previewUrl(pt)).then((u) => { if (u && u.url) topUrl = u.url; }).catch(() => {});
+  swapSong = (on) => {
+    if (!twoSongs || on === onTop || !topUrl || !audio.src) return;
+    onTop = on;
+    const playing = !audio.paused;
+    const swap = () => {
+      if (on) { mineUrl = audio.src; minePos = audio.currentTime || 0; audio.src = topUrl; }
+      else { audio.src = mineUrl || audio.src; audio.addEventListener("loadedmetadata", () => { try { audio.currentTime = minePos; } catch {} }, { once: true }); }
+      if (playing) { audio.volume = 0; audio.play().then(() => fadeTo(0.8, 900)).catch(() => {}); }
+    };
+    if (playing) { fadeTo(0, 600); setTimeout(swap, 620); } else swap();
+  };
 
   // update 38: like a story: tap the right side for the next slide, the left side for the one before (the first slide
   // starts over), hold anywhere to pause. The song keeps looping the whole time.
@@ -2116,11 +2160,13 @@ function playBye(d) {   // update 28: the new film
     box.classList.add("rec"); box.classList.toggle("nbg", !!opt.nativeBg);
     if (opt.nativeBg) { document.documentElement.style.background = "transparent"; document.body.style.background = "transparent"; document.body.classList.add("byeonly"); }
     document.getAnimations().forEach((a) => { delete a.__v0; });
-    const fin = 4000, raw = kinds.slice(0, -1).map((k) => VID[k] || 4000), sum = raw.reduce((a, b) => a + b, 0) || 1;
-    const k16 = Math.max(1, 16000 / sum);   // update 36: each slide keeps its own length (25 to 30 s in all), never under 20 s
-    const at = [0]; raw.forEach((ms) => at.push(at[at.length - 1] + ms * k16));
+    const fin = 5000, raw = kinds.slice(0, -1).map((k) => VID[k] || 6000);   // update 39: each slide at its full length
+    const at = [0]; raw.forEach((ms) => at.push(at[at.length - 1] + ms));
     V = { t: 0, pop: 0, at, fin, sceneAt: 0, total: (at[at.length - 1] + fin) / 1000 }; i = -1;
-    return { seconds: V.total, audio: audio.currentSrc || audio.src || "", colors: grad };
+    // update 39: where the party's top song slide starts and ends, so the video can switch songs there
+    const pi = kinds.indexOf("ptop");
+    return { seconds: V.total, audio: audio.currentSrc || audio.src || "", colors: grad,
+             ptop: pi >= 0 ? [at[pi] / 1000, at[pi + 1] / 1000] : null, twoSongs };
   };
   window.__byeFrame = (T) => {
     if (!V) return false;
