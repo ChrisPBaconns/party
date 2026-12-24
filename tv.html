@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <script src="qrcode.js"></script>
-<script src="theme.js?v=1"></script>
+<script src="theme.js?v=2"></script>
 <style>
 /* Everything is laid out on a fixed 1280x720 screen and scaled to fit, so it looks the same on any TV. */
 html, body { margin: 0; height: 100%; background: var(--ink, #12142e); overflow: hidden; }
@@ -119,7 +119,7 @@ body.idle-mouse { cursor: none; }
 #lNext b { color: #fff; }
 
 /* ---- nothing playing / wrong link ---- */
-#idle, #bad { height: 100%; display: flex; align-items: center; justify-content: center; gap: 64px; text-align: left; }
+#idle, #ask { height: 100%; display: flex; align-items: center; justify-content: center; gap: 64px; text-align: left; }
 #idle .qrs { display: flex; gap: 28px; flex: none; }
 #idle .qrs > div { text-align: center; }
 #idle .qrbox { width: 220px; height: 220px; padding: 12px; border-radius: 18px; }
@@ -128,6 +128,23 @@ body.idle-mouse { cursor: none; }
 .bigmsg { font-size: 52px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; max-width: 640px; }
 .submsg { font-size: 22px; color: #ffffffb3; margin-top: 14px; max-width: 640px; line-height: 1.35; }
 .submsg b { color: #fff; letter-spacing: .08em; }
+
+/* update 51: after the party (or without a code): type a display code, and get the app */
+#ask { justify-content: space-between; gap: 72px; }
+#ask .lt { flex: 1; min-width: 0; }
+#ask form { display: flex; gap: 14px; margin-top: 34px; }
+#ask input { width: 330px; height: 78px; box-sizing: border-box; border-radius: 999px; border: 2px solid #ffffff59; background: #ffffff1a; color: #fff; font: 800 34px Inter, system-ui, sans-serif;
+  letter-spacing: .2em; text-align: center; text-transform: uppercase; outline: none; padding: 0 10px 0 18px; }
+#ask input:focus { border-color: #fff; background: #ffffff26; } #ask input::placeholder { color: #ffffff59; }
+#ask button { height: 78px; padding: 0 34px; border: 0; border-radius: 999px; background: #fff; color: #14101f; font: 800 23px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+#ask button:focus-visible { outline: 4px solid #ffffff8c; outline-offset: 3px; } #ask button:disabled { opacity: .5; }
+#askErr { min-height: 28px; margin-top: 16px; font-size: 19px; font-weight: 600; color: #ffd0d0; }
+#ask .dl { flex: none; width: 340px; box-sizing: border-box; padding: 34px 30px; border-radius: 34px; background: #ffffff1f; border: 1px solid #ffffff26; text-align: center; }
+#ask .dl .qrbox { position: relative; width: 230px; height: 230px; padding: 16px; border-radius: 22px; margin: 0 auto 22px; box-sizing: border-box; }
+#ask .dl .qrbox em { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; color: #14101f; font: 800 15px/1 Inter, system-ui, sans-serif; padding: 6px 7px; border-radius: 6px; }
+#ask .dl .row { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; } #ask .dl .row img { width: 48px; height: 48px; border-radius: 11px; }
+#ask .dl b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; } #ask .dl span { font-size: 16px; color: #ffffffb3; }
+#ask .badge { margin-bottom: 20px; }
 
 /* Update 18: flowing album colors (Apple Music style). Soft color blobs drift slowly; no blur filter, so it's light on phones. */
 @property --c1 { syntax: '<color>'; inherits: true; initial-value: #3c3c41; }
@@ -203,15 +220,20 @@ body.idle-mouse { cursor: none; }
       <div class="bigmsg" id="iMsg"></div><div class="submsg" id="iSub"></div></div>
   </section>
 
-  <section id="bad" class="hidden">
-    <div><div class="brand" data-i18n="tv.brand.short">Queue Up!</div>
-      <div class="bigmsg" data-i18n="tv.bad">This display link doesn't work anymore</div>
-      <div class="submsg" data-i18n="tv.bad.sub">Open the TV display link again from the host page.</div></div>
+  <!-- update 51: the party ended, the code is wrong, or there's no code: ask for one, and offer the app -->
+  <section id="ask" class="hidden">
+    <div class="lt"><div class="badge" id="askBadge"></div>
+      <div class="bigmsg" id="askT"></div><div class="submsg" id="askS"></div>
+      <form id="askF" autocomplete="off"><input id="askC" maxlength="80" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="CODE" data-i18n-ph="tv.ph" aria-label="Display code" data-i18n-aria="h.tv.code">
+        <button type="submit" id="askB" data-i18n="tv.go">Show party</button></form>
+      <div id="askErr" role="alert"></div></div>
+    <div class="dl"><div class="qrbox"><span id="appQr"></span><em id="appQrEmpty">empty</em></div>
+      <div class="row"><img class="qulogo" src="logo-b.png" alt=""><div><b data-i18n="tv.dl">Download Queue Up!</b><span data-i18n="tv.dl.sub">on the App Store</span></div></div></div>
   </section>
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=49"></script>
+<script src="i18n.js?v=51"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -221,7 +243,7 @@ const FB = {};
 document.querySelectorAll("[data-i18n]").forEach((e) => { if (e.textContent.trim()) FB[e.dataset.i18n] = e.textContent; });
 const tBase = t;
 t = (key, vars) => { const r = tBase(key, vars); return r === key && FB[key] ? FB[key] : r; };
-const display = (new URLSearchParams(location.search).get("d") || "").trim().toUpperCase();
+let display = (new URLSearchParams(location.search).get("d") || "").trim().toUpperCase();
 const FLAME = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2c.5 3.6-1.6 5.3-3.2 7.1C8 10.7 7 12.3 7 14.6A5 5 0 0 0 12 19.6a5 5 0 0 0 5-5c0-1.9-.7-3.3-1.9-4.5.2 1.8-.8 3-2.1 3-1.2 0-2-1-1.7-2.5.4-2.7 3.5-4.6 1.3-8.6z"/></svg>';
 let state = null, lyKey = null, lyData = null, lyTried = 0, qrFor = null, failures = 0;
 
@@ -281,7 +303,7 @@ function setText(el, text) {
     el.innerHTML = `<span>${esc(text)}<i aria-hidden="true">${esc(text)}</i></span>`;
   });
 }
-function show(id) { for (const s of ["main", "lyr", "idle", "bad"]) $(s).classList.toggle("hidden", s !== id); }
+function show(id) { for (const s of ["main", "lyr", "idle", "ask"]) $(s).classList.toggle("hidden", s !== id); }
 function pickedBy(np) {
   if (np.autoplay) return np.like ? t("tv.auto.like", { x: esc(np.like) }) : t("tv.auto");
   return t("tv.picked", { x: esc(np.added_by || "?") });
@@ -301,7 +323,7 @@ function paintBadge(ic, name) {
 }
 function render() {
   const s = state;
-  if (!s) return;
+  if (asking || !s) return;
   paintBadge(s.icon, s.name);
   if (s.lang && s.lang !== LANG) setLang(s.lang);
   drawQrs(s.qr_code, s.wifi);
@@ -380,18 +402,65 @@ async function loadLyrics(np) {
   render();
 }
 
-async function refresh() {
-  if (!display) { show("bad"); return; }
+// ---------------- update 51: when the host ends the party, this screen asks for a display code
+// (and shows a QR code to download the app). It also asks when the link has no code or an old one.
+const APPSTORE = "empty";      // the App Store link goes here when the app is out. For now the QR code just says "empty".
+const CAST = /CrKey/.test(navigator.userAgent);   // on a Chromecast nobody can type: it comes back by itself when music plays
+let asking = "", session = null;
+function ask(why) {                                          // why: "end", "bad" or "new"
+  if (asking !== why) $("askErr").textContent = "";
+  const first = !asking; asking = why;
+  $("askBadge").classList.toggle("hidden", why !== "end");
+  $("askT").textContent = t(why === "end" ? "tv.end" : why === "bad" ? "tv.badcode" : "tv.ask");
+  $("askS").textContent = t(why === "end" ? "tv.end.sub" : "tv.ask.sub");
+  $("askF").classList.toggle("hidden", CAST);
+  if (!$("appQr").innerHTML && window.qrcode) {
+    const q = qrcode(0, "H"); q.addData(APPSTORE); q.make(); $("appQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0 });
+    $("appQrEmpty").classList.toggle("hidden", APPSTORE !== "empty");
+  }
+  const css = getComputedStyle(document.documentElement), fl = $("flow");
+  ["--g1", "--g2", "--ink"].forEach((v, i) => fl.style.setProperty(`--c${i + 1}`, css.getPropertyValue(v).trim() || ["#7c3aed", "#e0679b", "#12142e"][i]));
+  show("ask");
+  if (first && !CAST) { $("askC").value = ""; $("askC").focus(); }
+}
+function accept(s) { session = s.session ?? null; asking = ""; state = s; }
+$("askF").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = $("askC").value.trim(), c = ((v.match(/[?&]d=([a-z0-9]+)/i) || [])[1] || v).replace(/\s+/g, "").toUpperCase();   // a pasted display link works too
+  if (!c) { $("askC").focus(); return; }
+  $("askB").disabled = true; $("askErr").textContent = "";
   try {
-    state = await rpc("display_state", { p_display: display });
+    const s = await rpc("display_state", { p_display: c });
+    if (s.ended) { $("askErr").textContent = t("tv.err.ended"); return; }
+    display = c; history.replaceState(null, "", `${location.pathname}?d=${encodeURIComponent(c)}`);
+    lyKey = null; lyData = null; lastLine = -2; $("askC").blur();
+    accept(s); render(); loadLyrics(state.now_playing);
+  } catch (er) { $("askErr").textContent = t(er.code === "bad_display" ? "tv.err" : "tv.err.net"); $("askC").select(); }
+  finally { $("askB").disabled = false; }
+};
+async function refresh() {
+  if (!display) { ask("new"); return; }
+  const asked = display;
+  try {
+    const s = await rpc("display_state", { p_display: display });
+    if (asked !== display) return;                           // a new code was typed meanwhile
     failures = 0;
+    if (s.lang && s.lang !== LANG) setLang(s.lang);
+    // over: the host ended it, or a different party started on this code. "Continue the same party" brings this screen back.
+    const other = session != null && s.session != null && s.session !== session;
+    if (s.ended || (other && !(CAST && s.now_playing))) {
+      if (!asking) paintBadge(s.icon, (state && state.name) || s.name);
+      ask("end"); return;
+    }
+    accept(s);
     const np = state.now_playing;
     if (!np || np.key !== lyKey) { lyData = null; lyKey = null; lastLine = -2; }
     render();
     loadLyrics(state.now_playing);
   } catch (e) {
-    if (e.code === "bad_display") { state = null; show("bad"); }
-    else if (++failures > 5 && !state) show("bad");   // keep showing the last song through short network hiccups
+    if (asked !== display) return;
+    if (e.code === "bad_display") { state = null; session = null; ask("bad"); }
+    else if (++failures > 5 && !state && !asking) ask("bad");   // keep showing the last song through short network hiccups
   }
 }
 
@@ -403,7 +472,7 @@ addEventListener("mousemove", () => { document.body.classList.remove("idle-mouse
 document.body.classList.add("idle-mouse");
 
 applyI18n();
-document.addEventListener("langchange", () => { qrFor = null; paintBadge.k = null; render(); });
+document.addEventListener("langchange", () => { qrFor = null; paintBadge.k = null; if (asking) ask(asking); render(); });
 refresh();
 setInterval(refresh, 3000);
 </script>

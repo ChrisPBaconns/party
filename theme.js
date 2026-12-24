@@ -43,8 +43,35 @@
       if (typeof name === "string" && name !== now) { now = name; try { localStorage.setItem(KEY, name); } catch {} apply(name); }
     } catch {}
   }
+  // Update 51: App logo. The server owner picks A (bars), B (Q with sound) or E (record Q) in the Server tab.
+  // The page icon and every logo picture (img.qulogo) follow it. logo-a.png, logo-b.png and logo-e.png are next to this file.
+  const LKEY = "qu_logo";
+  let logo = "b";
+  try { logo = localStorage.getItem(LKEY) || "b"; } catch {}
+  function applyLogo() {
+    const src = `logo-${logo}.png`;
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((l) => { if (l.getAttribute("href") !== src) l.setAttribute("href", src); });
+    document.querySelectorAll("img.qulogo").forEach((i) => { if (i.getAttribute("src") !== src) i.setAttribute("src", src); });
+  }
+  function setLogo(k) {
+    if (!["a", "b", "e"].includes(k)) return;
+    logo = k; try { localStorage.setItem(LKEY, k); } catch {}
+    applyLogo();
+  }
+  async function loadLogo() {
+    const C = window.PARTY_CONFIG || {};
+    if (!C.SUPABASE_URL) return;
+    try {
+      const r = await fetch(C.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/app_logo",
+        { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: "{}" });
+      if (r.ok) setLogo(await r.json());
+    } catch {}
+  }
+  window.partyLogo = { apply: setLogo, get: () => logo };
+  const loadBoth = () => { load(); loadLogo(); };
   window.partyTheme = { THEMES, apply: (n) => { now = n; try { localStorage.setItem(KEY, n); } catch {} apply(n); }, load, get: () => now };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true }); else load();
-  setInterval(load, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { applyLogo(); loadBoth(); }, { once: true });
+  else { applyLogo(); loadBoth(); }
+  setInterval(loadBoth, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadBoth(); });
 })();

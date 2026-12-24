@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=9">
-<script src="theme.js?v=1"></script>
+<script src="theme.js?v=2"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <script>
@@ -293,6 +293,22 @@ html.appauth .warn { color: #fde68a; }
 html.appauth input.tog { background: #ffffff38; }
 html.appauth input.tog:checked { background: var(--accent2, #22c55e); }
 html.appauth .picon-emo button[aria-pressed="true"] { background: rgba(255,255,255,.9); }
+/* update 51: the same glass as the app's Settings cards, and dark text when the phone (or the app) is in light mode */
+html.appauth .card { border-radius: 22px; background: rgba(255,255,255,.115); border-color: rgba(255,255,255,.14); }
+@media (prefers-color-scheme: light) {
+  html.appauth { color-scheme: light;
+    --card: rgba(255,255,255,.44); --card-border: rgba(0,0,0,.065); --line: rgba(22,18,34,.16);
+    --soft: rgba(22,18,34,.07); --text: #161222; --dim: rgba(22,18,34,.72); --faint: rgba(22,18,34,.5);
+    --accent: #161222; --accent-soft: rgba(22,18,34,.12); --on-accent: #fff; --go: #161222; --on-go: #fff; --range: #161222;
+    --logo: #161222; --input: rgba(255,255,255,.55); --bad: #c81e3a; --h2-color: rgba(22,18,34,.72); }
+  html.appauth .card { background: rgba(255,255,255,.44); border-color: rgba(0,0,0,.065); }
+  html.appauth button.round { color: #161222; }
+  html.appauth input[type=text], html.appauth input[type=password], html.appauth input[type=number], html.appauth input:not([type]),
+  html.appauth select, html.appauth textarea { background: rgba(255,255,255,.55); color: #161222; border-color: rgba(22,18,34,.18); }
+  html.appauth .seg button[aria-pressed="true"] { background: #161222; color: #fff; }
+  html.appauth .warn { color: #92400e; }
+  html.appauth input.tog { background: rgba(22,18,34,.2); }
+}
 /* update 24: party icon picker */
 .picon-big { width: 92px; height: 92px; border-radius: 26px; margin: 4px auto 12px; display: flex; align-items: center; justify-content: center;
   font-size: 50px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
@@ -374,6 +390,10 @@ button.copt[aria-checked="true"] { border-color: var(--text); }
 .chype { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 800; color: #fff; padding: 5px 10px; border-radius: 99px; }
 button.copt b { font-size: 14px; } button.copt small { font-size: 12px; color: var(--dim); }
 @media (max-width: 700px) { .cpick { grid-template-columns: repeat(2, 1fr); } }
+/* update 51: App logo picker */
+.cpick.lpick { grid-template-columns: repeat(3, 1fr); max-width: 520px; }
+.lpick button.copt { align-items: center; text-align: center; padding: 12px 8px; }
+.lpick img { width: min(84px, 100%); aspect-ratio: 1; border-radius: 22.5%; margin-bottom: 6px; display: block; }
 .asec { border: 1px solid #fbbf2499 !important; background: rgba(251,191,36,.12) !important; }
 .asec.warn { border-color: #fb923caa !important; background: rgba(251,146,60,.16) !important; }
 .asec.bad { border-color: #ef4444bb !important; background: rgba(239,68,68,.16) !important; }
@@ -757,6 +777,13 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <div class="cpick" id="colPick" role="radiogroup"></div>
           <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="col.note">Phones and browsers pick it up within about a minute.</p>
         </div>
+        <!-- update 51: one logo for everyone -->
+        <div class="card" id="logoCard" style="margin:0 0 14px">
+          <div class="pchead"><h2 data-i18n="logo.title">App logo</h2><span class="muted" data-i18n="logo.who">Everyone · app and website</span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="logo.text">The logo on the website, the iPhone app's icon and its loading screen.</p>
+          <div class="cpick lpick" id="logoPick" role="radiogroup" data-i18n-aria="logo.title" aria-label="App logo"></div>
+          <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="logo.note">iPhones change their icon the next time the app opens. iOS shows a small message when that happens.</p>
+        </div>
         <!-- update 36: the HP itself -->
         <div class="card" id="pcCard"><div class="pchead"><h2 data-i18n="pc.title">This computer</h2><span class="muted" id="pcAge"></span></div><div id="pcBars"></div>
           <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="pc.note">Bars turn yellow above 70% (temperature: 75°C) and orange above 90% (85°C).</p></div>
@@ -891,7 +918,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=49"></script>
+<script src="i18n.js?v=51"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1510,6 +1537,24 @@ $("colPick").onclick = async (e) => {
   try { colNow = await rpc("server_theme", { p_pin: pw || "", p_theme: b.dataset.k }); window.partyTheme && window.partyTheme.apply(colNow); paintColors(); toast(t("h.saved")); }
   catch (er) { toast(friendly(er), true); }
 };
+// update 51: App logo (one for everyone)
+const LOGO_LIST = [["a", "logo.a", ""], ["b", "logo.b", "logo.b.s"], ["e", "logo.e", ""]];
+let logoNow = "", logoRead = false;
+function paintLogos() {
+  $("logoPick").innerHTML = LOGO_LIST.map(([k, n, sub]) => `<button type="button" class="copt" role="radio" data-k="${k}" aria-checked="${k === logoNow}"><img src="logo-${k}.png" alt="">
+      <b>${esc(t(n))}${k === logoNow ? " ✓" : ""}</b><small>${sub ? esc(t(sub)) : "&nbsp;"}</small></button>`).join("");
+}
+async function readLogo() {
+  if (logoRead) return; logoRead = true;
+  try { logoNow = await rpc("app_logo", {}); } catch { logoNow = (window.partyLogo && window.partyLogo.get()) || "b"; logoRead = false; }
+  paintLogos();
+}
+$("logoPick").onclick = async (e) => {
+  const b = e.target.closest("button.copt"); if (!b || b.dataset.k === logoNow) return;
+  try { logoNow = await rpc("server_logo", { p_pin: pw || "", p_logo: b.dataset.k }); window.partyLogo && window.partyLogo.apply(logoNow); paintLogos(); toast(t("h.saved")); }
+  catch (er) { toast(friendly(er), true); }
+};
+document.addEventListener("langchange", () => { if (logoRead) paintLogos(); });
 function paintAppleSecret(x) {
   if (!x) return;
   const left = +x.days_left, exp = new Date(x.expires + "T12:00:00");
@@ -1903,7 +1948,7 @@ async function srvCall(action, target = null, value = null) {
 async function srvRefresh() {
   if (!pw || page !== "server") return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); readColors(); readAppleSecret(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
 }
 setInterval(srvRefresh, 5000);
 // update 36: the HP's processor, memory, storage, temperature and services, and the restart buttons
