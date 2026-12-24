@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="player.css?v=13">
+<link rel="stylesheet" href="player.css?v=14">
 <script src="theme.js?v=1"></script>
 <style>
 /* update 21: one link for everyone (start page, Host a party sheet, host invites) */
@@ -161,6 +161,10 @@ body.app #party .appleave.end { background: rgba(239, 68, 68, .55); }
   -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
 #party .fab.away { opacity: 0; }
 #searchBack { align-items: stretch; background: rgba(0,0,0,.35); }
+/* update 49b: sheets (search, queue, share…) sit above the account menu bar, so nothing hides under it */
+.back { z-index: 65; }
+#shareBtn { padding: 0; }
+#shareBtn svg { width: 24px !important; height: 24px !important; min-width: 24px; min-height: 24px; flex: 0 0 24px; display: block; }
 #searchBack .sheet { max-width: none; max-height: none; height: 100dvh; border-radius: 0; padding: 0 16px max(22px, env(safe-area-inset-bottom));
   background: rgba(28, 22, 34, .62); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); animation: none; gap: 12px; }
 #searchBack .grabzone { position: absolute; top: 0; left: 0; right: 0; margin: 0; padding: env(safe-area-inset-top) 0 0; height: 10px; z-index: 3; }
@@ -824,7 +828,7 @@ html.appauth .outbar { display: none; }
     <span class="brand">Party Queue</span>
     <span class="pname" id="appName"></span>
     <div class="topr">
-      <button class="iconbtn" id="shareBtn" aria-label="Share" data-i18n-aria="share" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+      <button class="iconbtn" id="shareBtn" aria-label="Share" data-i18n-aria="share" aria-haspopup="dialog"><svg width="24" height="24" style="width:24px;height:24px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
       <button class="chip" id="meChip" aria-haspopup="dialog"><span class="av" id="meAv"></span><span class="nm" id="meName"></span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffffbf" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <button class="chip appleave" id="appLeave"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="nm" data-i18n="app.leave">Leave</span></button>
@@ -2071,7 +2075,7 @@ function playBye(d) {   // update 28: the new film
     try { if (ptop.at) at = new Date(ptop.at).toLocaleTimeString(LANG === "es" ? "es-MX" : "en-US", { hour: "numeric", minute: "2-digit" }); } catch {}
     const chips = [ptop.hype ? num(t("bye.hypesn", { n: "§" }), ptop.hype) : "", +ptop.plays > 1 ? esc(t("bye.ptop.plays", { n: ptop.plays })) : +ptop.plays === 1 ? esc(t("bye.ptop.once")) : "", at ? esc(t("bye.ptop.at", { x: at })) : ""].filter(Boolean);
     const by = ptop.by ? `<div class="pby">${face({ name: ptop.by, photo: ptop.by_photo || null })}<span>${esc(t("bye.ptop.by", { x: ptop.by }))}</span></div>` : "";
-    const mine1 = !host && ptopLabels.length > 1;   // update 39: your song was the night's #1
+    const mine1 = !host && !!(mineS && mineS.title) && sk(mineS) === sk(ptop);   // update 39: your song was the night's #1. Update 50: only if you added it (hyping it isn't enough)
     scenes.push({ k: "ptop", h: `${wall}<div class="pshade" aria-hidden="true"></div>
       <div class="pn plab${mine1 ? " up" : ""}">${esc(ptopLabels.join(" · "))}</div>
       <div class="pcw${mine1 ? " mine1" : ""}" style="--s0:${(112 / Math.min(innerWidth * 0.48, 190)).toFixed(3)}">${mine1 ? `<i class="p1glow" aria-hidden="true"></i><i class="crown" aria-hidden="true">👑</i>` : ""}${vinyl(ptop.image)}${art(ptop.image)}</div>
@@ -2240,8 +2244,14 @@ function playBye(d) {   // update 28: the new film
   // the song: a 30-second preview of their top song, all through the film
   const audio = $("byeAudio"), chip = $("byeSong");
   let preview = null;
+  audio.onerror = null;
   chip.classList.add("hidden");
-  const song = top && top.title ? top : d.party_top;
+  // update 50: your own top song first (one you added; a song you only hyped isn't yours). The host's "top" is the party's song,
+  // so it can't be used here. No song of your own, or no audio for it: the party's top song plays the whole time.
+  const pt = d.party_top && d.party_top.title ? d.party_top : null;
+  const own = mineS && mineS.title ? mineS : null;
+  const song = own || pt || (top && top.title ? top : null);
+  const findAudio = (s) => !s ? Promise.resolve(null) : s.preview ? Promise.resolve({ url: s.preview, genre: s.genre || "" }) : previewUrl(s).catch(() => null);
   let fadeT = null;
   const fadeTo = (v, ms) => {
     clearInterval(fadeT); const v0 = audio.volume, t0 = performance.now();
@@ -2270,24 +2280,36 @@ function playBye(d) {   // update 28: the new film
   if (FILM) {
     if (d.__preview) { setFx(d.__preview.genre); audio.src = d.__preview.url; }
   } else if (song && song.title) {
-    $("byeSongArt").src = song.image || "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
-    $("byeSongName").textContent = song.title;
-    // update 33: the party server already found the preview while the song played; the phone only looks it up if not
-    (song.preview ? Promise.resolve({ url: song.preview, genre: song.genre || "" }) : previewUrl(song)).then((u) => {
-      if (!u || !byeShown) return;
-      setFx(u.genre); preview = u;
-      audio.src = u.url; chip.classList.remove("hidden");
+    const useSong = (s, u) => {
+      $("byeSongArt").src = s.image || "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+      $("byeSongName").textContent = s.title;
+      preview = u; audio.src = u.url; chip.classList.remove("hidden");
       if (!gate) startSong();
+    };
+    const partyInstead = () => {   // update 50: no audio for your song: the party's top song, with nothing to switch
+      twoSongs = false; onTop = false;
+      if (!pt || sk(pt) === sk(song)) return;
+      findAudio(pt).then((u) => { if (u && u.url && byeShown) { setFx(u.genre); useSong(pt, u); } });
+    };
+    // update 33: the party server already found the preview while the song played; the phone only looks it up if not
+    findAudio(song).then((u) => {
+      if (!byeShown) return;
+      if (!u || !u.url) return partyInstead();
+      audio.onerror = () => {       // the link was found but doesn't play
+        if (!byeShown || !audio.getAttribute("src")) return;
+        if (onTop) { topUrl = ""; onTop = false; audio.src = mineUrl; startSong(); return; }
+        audio.onerror = null; partyInstead();
+      };
+      setFx(u.genre); useSong(song, u);
     });
   }
   chip.onclick = (e) => { e.stopPropagation(); if (audio.paused) startSong(); else { audio.pause(); } };
 
   // update 39: when your song isn't the party's top song, the top song slide plays the top song,
   // then your song comes back where it left off. Same player, so pause, hide and close work the same.
-  const pt = d.party_top && d.party_top.title ? d.party_top : null;
-  const twoSongs = !!(song && song.title && pt && sk(song) !== sk(pt) && kinds.includes("ptop"));
+  let twoSongs = !!(song && song.title && pt && sk(song) !== sk(pt) && kinds.includes("ptop"));
   let topUrl = "", mineUrl = "", minePos = 0, onTop = false;
-  if (twoSongs && !FILM) (pt.preview ? Promise.resolve({ url: pt.preview }) : previewUrl(pt)).then((u) => { if (u && u.url) topUrl = u.url; }).catch(() => {});
+  if (twoSongs && !FILM) findAudio(pt).then((u) => { if (u && u.url) topUrl = u.url; });
   swapSong = (on) => {
     if (!twoSongs || on === onTop || !topUrl || !audio.src) return;
     onTop = on;
