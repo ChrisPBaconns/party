@@ -235,9 +235,9 @@ body.idle-mouse { cursor: none; }
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=53"></script>
+<script src="i18n.js?v=54"></script>
 <script src="common.js?v=9"></script>
-<script src="songclock.js?v=53"></script>
+<script src="songclock.js?v=54"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 // If the browser still has an older translations file, show the page's built-in English
@@ -499,7 +499,7 @@ async function refresh() {
 
 // ---------------- update 53: a TV can stay open for weeks. When the website has a newer version of this page, it loads it
 // by itself, between two songs (or while nothing plays), never in the middle of one.
-const VER = 53;
+const VER = 54;
 let newest = VER, lastKey = null;
 async function checkVersion() {
   try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) newest = +(await r.json()).v || VER; } catch {}

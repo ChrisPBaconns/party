@@ -433,6 +433,12 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <input id="pw" type="password" autocomplete="current-password">
       <button id="loginBtn" data-i18n="h.open">Open</button>
     </div>
+    <!-- update 54: the second step, when the sign-in code is on -->
+    <div id="codeStep" class="hidden" style="margin-top:14px">
+      <label for="pwCode" id="pwCodeL" style="display:block;margin-bottom:8px" data-i18n="sc.ask">Now type the 6-digit code from your authenticator app.</label>
+      <div class="row" style="gap:8px"><input id="pwCode" autocomplete="one-time-code" inputmode="numeric" maxlength="12" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.12em"><button type="button" id="pwCodeBtn" data-i18n="h.open">Open</button></div>
+      <button type="button" class="linkb" id="pwBackup" data-i18n="sc.usebackup">Use a backup code</button>
+    </div>
   </section>
 
   </main>
@@ -795,6 +801,35 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <div class="cpick lpick" id="logoPick" role="radiogroup" data-i18n-aria="logo.title" aria-label="App logo"></div>
           <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="logo.note">iPhones change their icon the next time the app opens. iOS shows a small message when that happens.</p>
         </div>
+        <!-- update 54: a second code when signing in with the host password -->
+        <div class="card" id="scCard" style="margin:0 0 14px">
+          <div class="pchead"><h2 data-i18n="sc.title">Sign-in code</h2><span class="muted" id="scState"></span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="sc.text">Besides your password, this page asks for a 6-digit code from an app on your phone. The code changes every 30 seconds, so your password alone isn't enough.</p>
+          <div id="scOff" class="hidden"><button type="button" class="small" id="scStart" data-i18n="sc.setup">Set up</button></div>
+          <div id="scSetup" class="hidden">
+            <p style="font-size:14px;margin:0 0 10px" data-i18n="sc.step1">1. Scan this with your authenticator app (the iPhone's Passwords app, Google Authenticator or another one).</p>
+            <div id="scQr" style="background:#fff;border-radius:14px;padding:8px;width:190px;box-sizing:border-box"></div>
+            <p class="muted" style="font-size:13px;margin:10px 0 4px" data-i18n="sc.key">Can't scan it? Type this key in the app:</p>
+            <div id="scKey" style="font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all"></div>
+            <a id="scOpen" style="display:inline-block;margin-top:8px;font-size:14px;color:inherit" data-i18n="sc.open">Open it in this device's app</a>
+            <label for="scCode" style="display:block;font-size:14px;margin:14px 0 6px" data-i18n="sc.step2">2. Type the code it shows.</label>
+            <div class="row" style="gap:8px"><input id="scCode" autocomplete="one-time-code" inputmode="numeric" maxlength="7" style="font-family:ui-monospace,Menlo,monospace;font-size:18px"><button type="button" class="small" id="scOn" data-i18n="sc.on">Turn on</button></div>
+            <button type="button" class="linkb" id="scCancel" data-i18n="cancel">Cancel</button>
+          </div>
+          <div id="scBackup" class="hidden">
+            <b data-i18n="sc.backup">Your backup codes</b>
+            <p class="muted" style="font-size:13px;margin:4px 0 8px" data-i18n="sc.backup.text">If you lose your phone, each one works once instead of the code. Save them now: they won't be shown again.</p>
+            <div id="scCodes" style="font-family:ui-monospace,Menlo,monospace;font-size:15px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 14px;user-select:text;-webkit-user-select:text"></div>
+            <div class="row" style="margin-top:12px;gap:8px"><button type="button" class="small" id="scCopy" data-i18n="sc.copy">Copy them</button><button type="button" class="ghost" id="scSaved" data-i18n="sc.saved">I saved them</button></div>
+          </div>
+          <div id="scIsOn" class="hidden">
+            <p class="muted" style="font-size:13px;margin:0 0 10px" id="scLeft"></p>
+            <label class="muted" for="scCode2" style="display:block;font-size:13px;margin-bottom:6px" data-i18n="sc.change">To change something, type a code first.</label>
+            <input id="scCode2" autocomplete="one-time-code" maxlength="12" autocapitalize="characters" spellcheck="false" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:18px">
+            <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button type="button" class="ghost" id="scNew" data-i18n="sc.new">New backup codes</button><button type="button" class="ghost" id="scTurnOff" data-i18n="sc.off">Turn it off</button></div>
+            <button type="button" class="linkb" id="scOut" data-i18n="sc.out">Sign out my other devices</button>
+          </div>
+        </div>
         <!-- update 53: who can connect Spotify -->
         <div class="card" id="sfCard" style="margin:0 0 14px">
           <div class="pchead"><h2 data-i18n="sf.title">Spotify access</h2><span class="muted" id="sfCount"></span></div>
@@ -947,7 +982,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=53"></script>
+<script src="i18n.js?v=54"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -974,6 +1009,7 @@ if (APPH) {
 }
 let acct = sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
 const hostOn = () => !!(pw || acct);
+const OUT = ["wrong_password", "not_a_host", "session_over", "code_needed"];   // these mean: sign in again
 let lastCode = null;
 let volDragging = false;
 
@@ -1004,7 +1040,7 @@ async function act(action, item = null, value = null) {
     await rpc("host_action", { p_pin: pw, p_action: action, p_item: item, p_value: value });
     refresh();
     return true;
-  } catch (e) { toast(friendly(e), true); if (e.code === "wrong_password" || e.code === "not_a_host") logout(); return false; }
+  } catch (e) { toast(friendly(e), true); if (OUT.includes(e.code)) logout(); return false; }
 }
 
 // ---------- update 16: pages and menu
@@ -1292,12 +1328,26 @@ function sendLang() {}
 async function refresh() {
   if (!hostOn()) return;
   try { render(await rpc("host_state", { p_pin: pw })); sendLang(); readWrap(); }
-  catch (e) { if (e.code === "wrong_password" || e.code === "not_a_host") logout(); }
+  catch (e) { if (OUT.includes(e.code)) { if (e.code === "session_over" || e.code === "code_needed") toast(t("err.session_over"), true); logout(); } }
 }
 
-async function login() {
-  pw = $("pw").value;
-  if (await act("check")) {
+// update 54: with the sign-in code on, the password only gets you to the second step. After the code, this page keeps
+// a sign-in that lasts 24 hours (never the password).
+let codeFor = "", loginBusy = false;
+async function login(code) {
+  if (loginBusy) return;
+  const typed = code ? codeFor : $("pw").value;
+  if (!typed) return;
+  loginBusy = true;
+  try {
+    let r = null;
+    try { r = await rpc("host_login", { p_pin: typed, p_code: code || null }); }
+    catch (e) { if (!/^Could not find the function/.test(e.code)) throw e; r = { ok: true }; }            // the database doesn't have update 54 yet: as before
+    if (r.error) { toast(t("err." + r.error), true); $("pwCode").select(); return; }
+    if (r.need) { codeFor = typed; $("codeStep").classList.remove("hidden"); $("pwCode").value = ""; $("pwCode").focus(); return; }
+    pw = r.token || typed;
+    if (!(await act("check"))) { pw = ""; return; }
+    codeStepDone();
     sessionStorage.setItem("party_host_pw", pw);
     // update 23: in the app, remember this account as the main host so the password isn't needed next time
     if (APPH && window.partyAuth && window.partyAuth.signedIn()) rpc("link_main_host", { p_pin: pw }).catch(() => {});
@@ -1305,7 +1355,17 @@ async function login() {
     $("host").classList.remove("hidden");
     go(page, false);
     refresh();
-  }
+  } catch (e) { toast(friendly(e), true); if (e.code === "wrong_password") codeStepDone(); }
+  finally { loginBusy = false; }
+}
+function codeStepDone() {
+  codeFor = ""; $("pwCode").value = ""; $("codeStep").classList.add("hidden"); codeKind(false);
+  if (pw) $("pw").value = "";
+}
+function codeKind(backup) {
+  $("pwCode").inputMode = backup ? "text" : "numeric";
+  $("pwCodeL").textContent = t(backup ? "sc.askbackup" : "sc.ask"); $("pwCodeL").dataset.i18n = backup ? "sc.askbackup" : "sc.ask";
+  $("pwBackup").textContent = t(backup ? "sc.usecode" : "sc.usebackup"); $("pwBackup").dataset.i18n = backup ? "sc.usecode" : "sc.usebackup";
 }
 
 // update 45: the account menu (signed in, in a web browser): the top bar on a computer, a "‹ Queue Up!" link in the menu on a phone
@@ -1321,6 +1381,7 @@ function hostAcctNav() {
 }
 matchMedia("(min-width: 821px)").addEventListener("change", hostAcctNav);
 function logout() {
+  if (pw) $("login").classList.remove("hidden");        // update 54: this page came in with the password, so ask for it again
   pw = ""; sessionStorage.removeItem("party_host_pw");
   acct = false; sessionStorage.removeItem("party_host_acct");
   $("host").classList.add("hidden"); $("loginMain").classList.remove("hidden");
@@ -1418,8 +1479,13 @@ $("tvCopy").onclick = async () => {
   }
   toast(t("h.tv.copied"));
 };
-$("loginBtn").onclick = login;
-$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+$("loginBtn").onclick = () => { codeStepDone(); login(); };
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") { codeStepDone(); login(); } });
+const sendCode = () => { const c = $("pwCode").value.trim(); if (c && codeFor) login(c); };
+$("pwCodeBtn").onclick = sendCode;
+$("pwCode").addEventListener("keydown", (e) => { if (e.key === "Enter") sendCode(); });
+$("pwCode").addEventListener("input", () => { if (/^\d{6}$/.test($("pwCode").value.trim())) sendCode(); });
+$("pwBackup").onclick = () => { codeKind($("pwCode").inputMode === "numeric"); $("pwCode").value = ""; $("pwCode").focus(); };
 document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
   if (b.dataset.cmd !== "skip") { lastPlayCmd = b.dataset.cmd; $("mini").classList.toggle("paused", b.dataset.cmd === "pause"); document.documentElement.classList.toggle("mpaused", b.dataset.cmd === "pause"); }
   if (await act(b.dataset.cmd)) toast(t({ skip: "h.skipping", pause: "h.pausing", resume: "h.resuming" }[b.dataset.cmd]));
@@ -1597,6 +1663,53 @@ $("logoPick").onclick = async (e) => {
   catch (er) { toast(friendly(er), true); }
 };
 document.addEventListener("langchange", () => { if (logoRead) paintLogos(); });
+// update 54: the sign-in code (Server page)
+let scNow = null, scStep = "";                                   // scStep: "" | "setup" | "backup"
+function paintCode() {
+  if (!scNow) return;
+  $("scState").textContent = t(scNow.on ? "sc.ison" : "sc.isoff");
+  $("scOff").classList.toggle("hidden", scNow.on || scStep !== "");
+  $("scSetup").classList.toggle("hidden", scStep !== "setup");
+  $("scBackup").classList.toggle("hidden", scStep !== "backup");
+  $("scIsOn").classList.toggle("hidden", !scNow.on || scStep !== "");
+  $("scLeft").textContent = t("sc.left", { n: scNow.left });
+}
+async function codeDo(action, code) {
+  try {
+    const r = await rpc("server_code", { p_pin: pw, p_action: action, p_code: code || null });
+    scNow = { on: r.on, left: r.left ?? 0 };
+    if (r.error) { toast(t("err." + r.error), true); paintCode(); return null; }
+    if (r.token) { pw = r.token; sessionStorage.setItem("party_host_pw", pw); }
+    if (r.backup) { scStep = "backup"; $("scCodes").innerHTML = r.backup.map((c) => `<span>${esc(c)}</span>`).join(""); }
+    paintCode(); return r;
+  } catch (e) { if (action !== "get") toast(friendly(e), true); return null; }
+}
+const readCode = () => { if (!scNow) codeDo("get"); };
+$("scStart").onclick = async () => {
+  const r = await codeDo("start"); if (!r) return;
+  const link = "otpauth://totp/" + encodeURIComponent("Queue Up!:Server") + "?secret=" + r.secret + "&issuer=" + encodeURIComponent("Queue Up!");
+  const qr = qrcode(0, "M"); qr.addData(link); qr.make();          // drawn here: the key is never sent to another site
+  $("scQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  $("scKey").textContent = r.secret.match(/.{1,4}/g).join(" "); $("scOpen").href = link;
+  $("scCode").value = ""; scStep = "setup"; paintCode();
+};
+const scForget = () => { $("scQr").innerHTML = ""; $("scKey").textContent = ""; $("scOpen").removeAttribute("href"); $("scCode").value = ""; };
+$("scOn").onclick = async () => { const r = await codeDo("on", $("scCode").value.trim()); if (r) { scForget(); toast(t("sc.turnedon")); } };
+$("scCode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("scOn").click(); });
+$("scCancel").onclick = () => { scForget(); scStep = ""; paintCode(); };
+$("scCopy").onclick = async () => { try { await navigator.clipboard.writeText([...$("scCodes").children].map((x) => x.textContent).join("\n")); toast(t("sc.copied")); } catch { toast(t("sc.nocopy"), true); } };
+$("scSaved").onclick = () => { $("scCodes").innerHTML = ""; scStep = ""; paintCode(); };
+const scWith = async (action) => {
+  const c = $("scCode2").value.trim(); if (!c) { toast(t("sc.change"), true); $("scCode2").focus(); return; }
+  if (action === "off" && !confirm(t("sc.off.q"))) return;
+  const r = await codeDo(action, c); $("scCode2").value = "";
+  // with the code off, this page's sign-in keeps working until it runs out
+  if (r && action === "off") toast(t("sc.turnedoff"));
+};
+$("scNew").onclick = () => scWith("backup");
+$("scTurnOff").onclick = () => scWith("off");
+$("scOut").onclick = async () => { if (await codeDo("out")) toast(t("sc.outdone")); };
+document.addEventListener("langchange", paintCode);
 // update 53: Spotify access (5 people the server owner picks, or everyone once Spotify allows it)
 let sfNow = null, sfTimer = null, sfAsk = 0;
 function paintSpotify() {
@@ -1819,7 +1932,7 @@ function spkKind() {
   return t("spk.devname.computer");
 }
 function spkLoad() {                                   // load the web speaker early, so a tap starts sound at once (iPhone)
-  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=53").then((m) => (SPK.M = m)).catch((e) => { SPK.mod = null; throw e; });
+  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=54").then((m) => (SPK.M = m)).catch((e) => { SPK.mod = null; throw e; });
   return SPK.mod;
 }
 async function spkWake() {
@@ -2088,7 +2201,7 @@ async function srvCall(action, target = null, value = null) {
 async function srvRefresh() {
   if (!pw || page !== "server") return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); readSpotify(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); readSpotify(); readCode(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
 }
 setInterval(srvRefresh, 5000);
 // update 36: the HP's processor, memory, storage, temperature and services, and the restart buttons

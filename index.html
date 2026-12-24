@@ -894,6 +894,9 @@ html.appauth .outbar { display: none; }
     <div class="aprow" style="flex-direction:column;align-items:stretch;gap:8px"><b data-i18n="set.name">Name</b>
       <div class="apname"><input id="setName" maxlength="24" autocomplete="nickname"><button type="button" class="apbtn" id="setNameSave" data-i18n="save">Save</button></div>
       <span style="font-size:12.5px;color:#ffffffa6" data-i18n="set.namehelp">Guests see this name next to the songs you add.</span></div>
+    <div class="aprow" id="setEmailRow" style="flex-direction:column;align-items:stretch;gap:6px"><b data-i18n="set.email">Email</b>
+      <span id="setEmail" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text"></span>
+      <span style="font-size:12.5px;color:#ffffffa6" data-i18n="set.email.note">The email you signed up with. It can't be changed.</span></div>
     <div class="aprow"><b data-i18n="set.lang">Language</b><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
     <div class="aprow"><button type="button" class="apout" id="setOut" data-i18n="acct.out">Sign out</button></div>
   </div>
@@ -1102,11 +1105,11 @@ html.appauth .outbar { display: none; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=53"></script>
+<script src="i18n.js?v=54"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
 <script src="common.js?v=18"></script>
-<script src="songclock.js?v=53"></script>
+<script src="songclock.js?v=54"></script>
 <script>
 let code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();   // update 48: let, so Rejoin can switch parties
 const HOSTINV = (new URLSearchParams(location.search).get("host") || "").trim().toUpperCase();   // update 21: host invite link
@@ -3194,6 +3197,7 @@ function paintSettings() {
   $("setWho").textContent = name;
   const prov = ((u.app_metadata || {}).provider || "email");
   $("setMail").textContent = `${t("set.acct")} ${prov === "google" ? "Google" : prov === "apple" ? "Apple" : (u.email || "email")}`;
+  $("setEmail").textContent = u.email || ""; $("setEmailRow").classList.toggle("hidden", !u.email);      // update 54
   if (document.activeElement !== $("setName")) $("setName").value = name;
 }
 $("homeCode").addEventListener("input", () => { $("homeCode").value = $("homeCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); });
