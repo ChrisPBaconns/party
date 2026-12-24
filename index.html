@@ -570,11 +570,17 @@ button.apcard b { font-size: 16px; }
 .apparty .livep { font-size: 10px; font-weight: 800; background: #22c55e; color: #06290f; border-radius: 99px; padding: 2px 7px; margin-right: 5px; }
 .apgo { margin-left: auto; height: 32px; padding: 0 14px; border-radius: 99px; border: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; flex: none; background: #ffffff2e; color: #fff; }
 .apgo.w { background: #fff; color: #1a1024; }
+button.apcardbtn { width: 100%; border: 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+button.apcardbtn:hover { background: #ffffff22; }
+.apgo { display: inline-flex; align-items: center; }
 .aprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #ffffff1f; }
 .aprow:last-child { border-bottom: 0; }
 .apset { flex-direction: column; align-items: stretch; gap: 0; padding: 6px 18px; }
 .apav { width: 46px; height: 46px; border-radius: 99px; background: #a78bf0; display: grid; place-items: center; font-weight: 800; font-size: 19px; flex: none; }
 .apname { display: flex; gap: 8px; } .apname input { flex: 1; min-width: 0; height: 42px; border-radius: 999px; border: 0; background: #ffffff22; color: #fff; padding: 0 16px; font: inherit; }
+.setph { display: flex; gap: 6px; flex: none; } .setph label { cursor: pointer; } .setph .busy { opacity: .5; pointer-events: none; }
+.apav.pic { background-size: cover; background-position: center; color: transparent; }
+@media (max-width: 520px) { #settings .aprow:first-child { flex-wrap: wrap; } }
 .apout { border: 0; background: none; color: #ffa6a6; font: inherit; font-weight: 800; padding: 0; cursor: pointer; }
 #mine.navmode #mineTabs { display: none !important; }
 #mine.navmode .mtop2 h2 { font-size: 32px; font-weight: 800; }
@@ -778,7 +784,7 @@ html.appauth .outbar { display: none; }
       <button type="submit" class="apbtn" data-i18n="join.btn">Join</button></form></div>
   <button type="button" class="apcard hidden" id="homeBack"><span><b data-i18n="home.back">Back to the party</b><span class="s" id="homeBackSub"></span></span><span class="chev" aria-hidden="true">›</span></button>
   <button type="button" class="apcard" id="homeHost"><span><b id="homeHostT"></b><span class="s" id="homeHostS"></span></span><span class="chev" aria-hidden="true">›</span></button>
-  <div class="aplbl" id="homeRecent" data-i18n="home.recent">Recent parties</div>
+  <div class="aplbl" id="homeRecent" data-i18n="home.livenow">Live now · tap to rejoin</div>
   <div class="apgrid" id="homeList"></div>
 </main>
 
@@ -787,7 +793,8 @@ html.appauth .outbar { display: none; }
   <h1 class="aph" data-i18n="an.settings">Settings</h1>
   <p class="apsub" data-i18n="set.sub">Your account, on any device.</p>
   <div class="apcard apset">
-    <div class="aprow"><span style="display:flex;align-items:center;gap:12px;min-width:0"><span class="apav" id="setAv"></span><span style="min-width:0"><b id="setWho" style="display:block"></b><span id="setMail" style="font-size:13px;color:#ffffffa6"></span></span></span></div>
+    <div class="aprow"><span style="display:flex;align-items:center;gap:12px;min-width:0"><span class="apav" id="setAv"></span><span style="min-width:0"><b id="setWho" style="display:block"></b><span id="setMail" style="font-size:13px;color:#ffffffa6"></span></span></span>
+      <span class="setph"><label class="apgo w" id="setPhotoBtn"><input type="file" id="setPhoto" accept="image/*" hidden><span data-i18n="set.photo">Change photo</span></label><button type="button" class="apgo hidden" id="setPhotoDel" data-i18n="set.photo.del">Remove</button></span></div>
     <div class="aprow" style="flex-direction:column;align-items:stretch;gap:8px"><b data-i18n="set.name">Name</b>
       <div class="apname"><input id="setName" maxlength="24" autocomplete="nickname"><button type="button" class="apbtn" id="setNameSave" data-i18n="save">Save</button></div>
       <span style="font-size:12.5px;color:#ffffffa6" data-i18n="set.namehelp">Guests see this name next to the songs you add.</span></div>
@@ -2818,20 +2825,18 @@ async function paintHome() {
   let list = [];
   try { list = await rpc("my_parties"); }
   catch (e) { $("homeList").innerHTML = `<p class="mempty">${esc(friendly(e))}</p>`; return; }
+  // update 47: Home lists only parties that are live right now; tap a card to rejoin (past ones are in History)
+  list = list.filter((p) => p.live && p.pid);
   $("homeList").innerHTML = list.length ? list.slice(0, 12).map((p, i) => `
-    <div class="apparty">${partyPic(p.icon)}<span style="flex:1;min-width:0"><b>${esc(p.name)}</b>
-      <span class="s">${p.live ? `<span class="livep">${esc(t("mine.live"))}</span>` : esc(day(p.started_at)) + " · "}${esc(t(p.songs === 1 ? "mine.song1" : "mine.songs", { n: p.songs }))}</span></span>
-      ${p.live && p.pid ? `<button type="button" class="apgo w" data-rejoin="${i}">${esc(t("home.rejoin"))}</button>`
-        : p.wrap && !p.live ? `<button type="button" class="apgo" data-wrap="${i}">${esc(t("home.wrap"))}</button>`
-        : `<button type="button" class="apgo" data-songs="${i}">${esc(t("home.songs"))}</button>`}</div>`).join("")
-    : `<p class="mempty" style="grid-column:1/-1">${esc(t("home.none"))}</p>`;
+    <button type="button" class="apparty apcardbtn" data-rejoin="${i}">${partyPic(p.icon)}<span style="flex:1;min-width:0"><b>${esc(p.name)}</b>
+      <span class="s"><span class="livep">${esc(t("mine.live"))}</span>${esc(t(p.songs === 1 ? "mine.song1" : "mine.songs", { n: p.songs }))}</span></span>
+      <span class="apgo w">${esc(t("home.rejoin"))}</span></button>`).join("")
+    : `<p class="apcard mempty" style="grid-column:1/-1;justify-content:center;font-size:14px;color:#ffffffbf">${esc(t("home.nolive"))}</p>`;
   $("homeList").querySelectorAll("[data-rejoin]").forEach((b) => (b.onclick = async () => {
     const p = list[+b.dataset.rejoin]; b.disabled = true;
     try { const c = await rpc("rejoin_code", { p_pid: p.pid }); location.href = `${location.pathname}?code=${encodeURIComponent(c)}`; }
     catch { toast(t("home.closed"), true); b.disabled = false; }
   }));
-  $("homeList").querySelectorAll("[data-wrap]").forEach((b) => (b.onclick = () => watchWrap(list[+b.dataset.wrap].id)));
-  $("homeList").querySelectorAll("[data-songs]").forEach((b) => (b.onclick = () => { acctGo("history"); openParty(list[+b.dataset.songs].id); }));
 }
 async function watchWrap(id) {
   let d = null;
@@ -2841,6 +2846,9 @@ async function watchWrap(id) {
 function paintSettings() {
   const u = partyAuth.user() || {}, name = partyAuth.firstName();
   $("setAv").textContent = (name[0] || "?").toUpperCase();
+  const pic = partyAuth.photo();                                       // update 47: your profile photo
+  $("setAv").classList.toggle("pic", !!pic); $("setAv").style.backgroundImage = pic ? `url("${pic.replace(/"/g, "%22")}")` : "";
+  $("setPhotoDel").classList.toggle("hidden", !pic);
   $("setWho").textContent = name;
   const prov = ((u.app_metadata || {}).provider || "email");
   $("setMail").textContent = `${t("set.acct")} ${prov === "google" ? "Google" : prov === "apple" ? "Apple" : (u.email || "email")}`;
@@ -2860,6 +2868,26 @@ $("setNameSave").onclick = async () => {
   try { await partyAuth.setName(v); toast(t("set.saved")); paintSettings(); acctNav.set({}); }
   catch (e) { toast(friendly(e), true); }
   finally { $("setNameSave").disabled = false; }
+};
+// update 47: change or remove your profile photo (cropped square, made small, the same file the app uses)
+$("setPhoto").onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  $("setPhotoBtn").classList.add("busy");
+  try {
+    const bmp = await createImageBitmap(f);
+    const side = Math.min(bmp.width, bmp.height), N = 400;
+    const cv = document.createElement("canvas"); cv.width = cv.height = N;
+    cv.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, N, N);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85));
+    await partyAuth.setPhoto(blob);
+    toast(t("set.saved")); paintSettings(); acctNav.set({});
+  } catch (err) { console.warn("photo", err); toast(t("icon.fail"), true); }
+  $("setPhotoBtn").classList.remove("busy");
+};
+$("setPhotoDel").onclick = async () => {
+  try { await partyAuth.setPhoto(null); toast(t("set.saved")); paintSettings(); acctNav.set({}); }
+  catch (e) { toast(friendly(e), true); }
 };
 $("setOut").onclick = async () => { await partyAuth.signOut(); toast(t("acct.signedout")); };
 document.addEventListener("langchange", () => { if (screenNow === "home") paintHome(); if (screenNow === "settings") paintSettings(); });

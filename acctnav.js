@@ -69,7 +69,11 @@ body.anopen #anMenu a, body.anopen #anMenu .anbig { opacity: 1; transform: none;
     if (!opts) return;
     const bar = document.getElementById("anBar"), menu = document.getElementById("anMenu");
     const name = (window.partyAuth && partyAuth.firstName()) || "";
-    document.getElementById("anAv").textContent = (name[0] || "?").toUpperCase();
+    // update 47: your profile photo (the same one the app uses) in the circle
+    const pic = window.partyAuth && partyAuth.photo ? partyAuth.photo() : "";
+    const av = document.getElementById("anAv");
+    av.textContent = pic ? "" : (name[0] || "?").toUpperCase();
+    av.style.background = pic ? `#a78bf0 url("${pic.replace(/"/g, "%22")}") center / cover` : "";
     document.getElementById("anAv").setAttribute("aria-label", T("an.settings"));
     document.getElementById("anBurg").setAttribute("aria-label", T(document.body.classList.contains("anopen") ? "an.close" : "an.menu"));
     document.getElementById("anItems").innerHTML = items().map(([k, l]) =>

@@ -54,6 +54,23 @@
     label: () => { const u = sess && sess.user; return u ? (u.email || (u.user_metadata || {}).full_name || "") : ""; },
     signIn: (provider) => { if (APPAUTH) return; location.href = `${BASE}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(here())}`; },
     emailLink: (email) => api(`otp?redirect_to=${encodeURIComponent(here())}`, { method: "POST", body: JSON.stringify({ email, create_user: true }) }),
+    // update 47: the profile photo (the app saves it as avatar_url; Google sign-in may give one too)
+    photo: () => { const m = (sess && sess.user && sess.user.user_metadata) || {}; return m.avatar_url || m.picture || ""; },
+    setPhoto: async (blob) => {
+      const tok = await window.partyAuthToken(); const u = sess && sess.user;
+      if (!tok || !u) throw new Error("sign_in_required");
+      let url = "";
+      if (blob) {
+        const path = `${u.id.toLowerCase()}/avatar.jpg`;   // the same file the app uses
+        const r = await fetch(`${BASE}/storage/v1/object/avatars/${path}`, { method: "POST", body: blob,
+          headers: { apikey: CFGA.SUPABASE_KEY, Authorization: "Bearer " + tok, "Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "60" } });
+        if (!r.ok) throw new Error((await r.text()) || r.status);
+        url = `${BASE}/storage/v1/object/public/avatars/${path}?v=${Math.floor(Date.now() / 1000)}`;
+      }
+      const user = await api("user", { method: "PUT", headers: { Authorization: "Bearer " + tok }, body: JSON.stringify({ data: { avatar_url: url, picture: url ? undefined : "" } }) });
+      if (user && sess) save({ ...sess, user });
+      return user;
+    },
     // update 45: the name guests see (the same one the app sets), from the website's Settings
     setName: async (name) => {
       const tok = await window.partyAuthToken(); if (!tok) throw new Error("sign_in_required");

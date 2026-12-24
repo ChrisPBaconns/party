@@ -51,6 +51,10 @@
   /* update 16: menu on the left (desktop) or behind ☰ (phone), one page at a time, mini player */
   body { margin: 0; }
   #loginMain { max-width: 560px; margin: 0 auto; padding: 18px 16px 90px; }
+  body.hasan #loginMain { padding-top: calc(70px + env(safe-area-inset-top)); }
+  body.hasan #loginMain > .top { display: none; }
+  .hshome { display: inline-block; color: var(--dim); font-weight: 600; font-size: 14px; text-decoration: none; margin-bottom: 8px; }
+  .hshome:hover { color: var(--text); }
   #host { display: flex; min-height: 100dvh; }
   /* update 45: signed in on a computer, the account bar sits on top and the host's sections run down the left, words only */
   @media (min-width: 821px) {
@@ -291,9 +295,16 @@ html.appauth .picon-emo button[aria-pressed="true"] { background: rgba(255,255,2
 .picon-emo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .picon-emo button { aspect-ratio: 1; min-height: 0; border-radius: 13px !important; font-size: 24px; padding: 0; border: 0; background: rgba(127,127,127,.14); }
 .picon-emo button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 2px currentColor; }
-#iconCard .btnlike { flex: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; min-height: 40px;
-  border-radius: 14px; background: var(--go); color: var(--on-go); font-weight: 700; font-size: 14px; }
-#iconCard .ghostb { background: transparent; border: 1px solid var(--line); color: var(--text); }
+#iconCard .btnlike, #iconCard .ghostb { flex: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; min-height: 44px; height: 44px;
+  border-radius: 999px; background: transparent; border: 1.5px solid var(--line); color: var(--text); font-weight: 700; font-size: 14px; padding: 0 12px; box-sizing: border-box; }
+html.glass #iconCard .btnlike, html.glass #iconCard .ghostb { border-color: rgba(255,255,255,.4); }
+/* update 47: any emoji (the + opens the emoji keyboard) */
+.picon-emo .emoany { border: 1.5px dashed var(--text) !important; background: transparent !important; color: var(--text) !important; font-size: 20px; opacity: .8; }
+.picon-emo input.emoin { grid-column: 1 / -1; height: 44px; border-radius: 999px; text-align: center; font-size: 22px; }
+#setupBack #setupName, #setupBack #setupGo { width: 100%; box-sizing: border-box; flex: none; }
+#setupBack .sheet > * { flex-shrink: 0; }
+#setupBack #setupName { height: 48px; border-radius: 999px; padding: 0 18px; }
+#setupBack #setupGo { min-height: 50px; border-radius: 999px; }
 #iconCard .btnlike.busy { opacity: .5; pointer-events: none; }
 #iconCard .ghostb { flex: 1; }
 /* update 23b: one section inside the app's Host screen */
@@ -342,6 +353,7 @@ html.glass .burger { background: rgba(255,255,255,.1); }
 html.glass input[type=text], html.glass input[type=password], html.glass input[type=number], html.glass input:not([type]) { border-radius: 999px; }
 html.glass .label { color: rgba(255,255,255,.62); }
 html.glass .qr { background: #fff; }
+html.glass input.tog:checked { background: #22c55e; }
 html.appsec #nav, html.appsec .mtop, html.appsec #scrim, html.appsec #mini, html.appsec .ptitle { display: none !important; }
 html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 </style>
@@ -352,6 +364,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
   <div class="top"><h1>Party <span>Host</span></h1><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
 
   <section id="hostStart" class="card hs">
+    <a class="hshome hidden" id="hsHome" href="index.html#home">‹ <span data-i18n="an.home">Home</span></a>
     <h2 class="hs-t" data-i18n="hs.title">Host your own party</h2>
     <p data-i18n="hs.text">Sign in so your party, your music account and your guests stay yours.</p>
     <div id="hsOut">
@@ -366,7 +379,6 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
     </div>
     <p class="hs-note" id="hsNoCode" data-i18n="hs.nocode">No code? After signing in you can ask Alejandro to approve you.</p>
     <button type="button" class="linkb" id="hsCodeLink" data-i18n="hs.havecode">Have a host code?</button>
-    <button type="button" class="linkb small" id="hsPwLink" data-i18n="hs.pwlink">Use the host password</button>
   </section>
   <section id="login" class="card hidden" style="margin-top:14px">
     <p style="margin-top:0" data-i18n="h.pwtext">Host password (the one you set in Supabase).</p>
@@ -1203,6 +1215,8 @@ function hostAcctNav() {
   const wide = matchMedia("(min-width: 821px)").matches;
   document.body.classList.toggle("anphone", on && !wide);
   if (on && wide) { acctNav.mount({ page: "host", onSignOut: () => (location.href = "index.html") }); acctNav.set({ hosting: true, current: "host", main: $("navServer") && !$("navServer").classList.contains("hidden") }); }
+  // update 47: signed in but not hosting (asking, or "Your party ended"): the same top bar, on phones too
+  else if (!on && !pw && partyAuth.signedIn() && !$("loginMain").classList.contains("hidden")) { acctNav.mount({ page: "host", onSignOut: () => (location.href = "index.html") }); acctNav.set({ hosting: false, current: null }); }
   else acctNav.unmount();
 }
 matchMedia("(min-width: 821px)").addEventListener("change", hostAcctNav);
@@ -1314,9 +1328,24 @@ function paintIcon(ic) {
   if (ic && ic.url) { prev.innerHTML = `<img src="${esc(ic.url)}" alt="">`; prev.style.background = "none"; }
   else { prev.textContent = (ic && ic.emoji) || "🎉"; prev.style.background = iconBg(ic && ic.color); prev.classList.toggle("off", !ic); }
   $("iconColors").innerHTML = ICON_COLORS.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-pressed="${!!(ic && !ic.url && ic.color === c)}" aria-label="${c}"></button>`).join("");
-  $("iconEmo").innerHTML = ICON_EMO.map((e) => `<button type="button" data-e="${e}" aria-pressed="${!!(ic && !ic.url && ic.emoji === e)}">${e}</button>`).join("");
+  const own = ic && !ic.url && ic.emoji && !ICON_EMO.includes(ic.emoji) ? ic.emoji : "";   // update 47: an emoji you typed yourself
+  $("iconEmo").innerHTML = ICON_EMO.map((e) => `<button type="button" data-e="${e}" aria-pressed="${!!(ic && !ic.url && ic.emoji === e)}">${e}</button>`).join("")
+    + (own ? `<button type="button" data-e="${esc(own)}" aria-pressed="true">${esc(own)}</button>` : "")
+    + `<button type="button" class="emoany" id="emoAny" aria-label="${esc(t("icon.any"))}" title="${esc(t("icon.any"))}">＋</button>`;
   $("iconColors").querySelectorAll("button").forEach((b) => b.onclick = () => setIcon({ emoji: (iconNow && iconNow.emoji) || "🎉", color: b.dataset.c }));
-  $("iconEmo").querySelectorAll("button").forEach((b) => b.onclick = () => setIcon({ emoji: b.dataset.e, color: (iconNow && iconNow.color) || ICON_COLORS[0] }));
+  $("iconEmo").querySelectorAll("button[data-e]").forEach((b) => b.onclick = () => setIcon({ emoji: b.dataset.e, color: (iconNow && iconNow.color) || ICON_COLORS[0] }));
+  $("emoAny").onclick = () => {
+    if ($("iconEmo").querySelector(".emoin")) return $("iconEmo").querySelector(".emoin").focus();
+    const inp = document.createElement("input"); inp.className = "emoin"; inp.placeholder = t("icon.any.ph"); inp.setAttribute("inputmode", "text"); inp.setAttribute("enterkeyhint", "done");
+    $("iconEmo").appendChild(inp); inp.focus();
+    inp.oninput = () => {
+      const v = inp.value.trim(); if (!v) return;
+      const seg = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(v)].map((x) => x.segment) : Array.from(v);
+      const e = seg.find((g) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g));
+      if (!e) { inp.value = ""; toast(t("icon.any.bad"), true); return; }
+      setIcon({ emoji: e, color: (iconNow && iconNow.color) || ICON_COLORS[0] });
+    };
+  };
 }
 async function setIcon(v) {
   paintIcon(v.emoji || v.url ? v : null);              // show it right away
@@ -1496,6 +1525,7 @@ async function checkAcct() {
   $("codeNote").classList.toggle("hidden", !!inn);
   if (!inn) return;
   $("hsWho").textContent = window.partyAuth.label();
+  $("hsHome").classList.remove("hidden"); hostAcctNav();
   try {
     const code = sessionStorage.getItem("party_host_code");
     if (code) {
@@ -1530,7 +1560,7 @@ $("hsSignOut").onclick = async (e) => { e.preventDefault(); clearInterval(mePoll
     else if (how === "google" || how === "apple") window.partyAuth.signIn(how);
   });
 })();
-$("hsPwLink").onclick = () => { $("login").classList.toggle("hidden"); if (!$("login").classList.contains("hidden")) $("pw").focus(); };
+// update 47: the host password box only opens from the main host's own link (host.html?pw=1)
 function openSheet(id) { $(id).classList.remove("hidden"); }
 function closeSheet(id) { $(id).classList.add("hidden"); }
 ["codeBack", "aiBack", "qrBack"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target.id === id) closeSheet(id); }));
