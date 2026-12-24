@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#3c3c41" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Party Queue">
-<title>Party Queue</title>
+<meta name="apple-mobile-web-app-title" content="Queue Up!">
+<title>Queue Up!</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -584,6 +584,52 @@ button.apcard b { font-size: 16px; }
   #mine.navmode.lib #mineList { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
   #mine.navmode.lib #mineList > p { grid-column: 1 / -1; }
 }
+/* update 46: first screen, sheets in the dark glass style, Home while hosting */
+.outbar { position: fixed; left: 0; right: 0; top: 0; z-index: 40; height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 18px 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; color: #fff; background: rgba(15,10,22,.45); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid #ffffff14; }
+.outbar b { font-size: 16px; font-weight: 800; }
+.outbar button { height: 32px; min-height: 0; padding: 0 15px; border-radius: 99px; border: 0; background: #fff; color: #1a1024; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+@media (min-width: 821px) { .outbar { padding-left: 28px; padding-right: 28px; } }
+html.appauth .outbar { display: none; }
+#nocode.screen { padding-top: calc(70px + env(safe-area-inset-top)); }
+.sbtn.pill { border-radius: 999px; }
+.join .startcode { border-radius: 18px; border-width: 1.5px; }
+.joinlang.thin { margin-top: 10px; }
+.joinlang.thin .langsw { padding: 2px; background: #ffffff1c; border: 1px solid #ffffff22; }
+.joinlang.thin .langsw button { min-height: 26px; height: 26px; padding: 0 12px; font-size: 12px; }
+.hsheet { background: rgba(28,20,34,.97); color: #fff; border: 1px solid #ffffff1a; -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+.hsheet .grip { background: #ffffff4d; }
+.hsheet .hs-sub { color: #ffffffb0; margin: 0; }
+.hsheet .hs-sub.center, .hsheet .center { text-align: center; }
+.hsheet input, .hsheet .emailbox input { background: #ffffff14; border: 1.5px solid #ffffff40; color: #fff; text-align: center; }
+.hsheet input::placeholder { color: #ffffff66; }
+.hsheet input:focus { border-color: #fff; }
+.hsheet .sbtn.w { border: 0; } .hsheet .sbtn.k { border: 1px solid #ffffff30; } .hsheet .sbtn.o { color: #fff; border: 1.5px solid #ffffff59; }
+.hsheet .emailbox input { text-align: left; height: 46px; border-radius: 999px; }
+.hsheet #hfAsk, .hsheet #hfWait { display: flex; flex-direction: column; gap: 10px; }
+.hsheet #hfAsk.hidden, .hsheet #hfWait.hidden { display: none; }
+.hstep { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ffffff8c; }
+.hfor { display: flex; align-items: center; gap: 10px; color: #ffffff80; font-size: 12.5px; margin: 4px 0; }
+.hfor::before, .hfor::after { content: ""; flex: 1; height: 1px; background: #ffffff33; }
+.hlcard { align-items: center; gap: 16px; padding: 16px; }
+.hlart { width: 104px; height: 104px; border-radius: 14px; flex: none; background: #ffffff22 center / cover; display: grid; place-items: center; font-size: 40px; }
+.hlmid { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hlname { display: flex; align-items: center; gap: 6px; } .hlname b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hlcard .s, .hltile .s { font-size: 12.5px; color: #ffffffa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hllbl { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ffffff8c; margin-top: 10px; }
+.hltile .hllbl { margin-top: 0; }
+.hlsong { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hlbtns { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.apbtn.g { background: #ffffff26; color: #fff; }
+.livep { font-size: 10px; font-weight: 800; background: #22c55e; color: #06290f; border-radius: 99px; padding: 2px 7px; }
+.hltiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.hltile { flex-direction: column; align-items: flex-start; gap: 3px; cursor: pointer; min-width: 0; }
+.hltile b { font-size: 14.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  .hlcard { flex-wrap: wrap; } .hlart { width: 76px; height: 76px; }
+  .hlbtns { flex-direction: row; width: 100%; } .hlbtns .apbtn { flex: 1; padding: 0 10px; white-space: nowrap; font-size: 13.5px; }
+  .hltiles { grid-template-columns: 1fr; }
+}
 @media (orientation: landscape) and (min-width: 600px) { body.hasan #party.screen { padding-top: calc(64px + env(safe-area-inset-top)); } }
 </style>
 </head>
@@ -592,23 +638,21 @@ button.apcard b { font-size: 16px; }
 
 <!-- no party code in the link -->
 <main id="nocode" class="screen hidden">
+  <!-- update 46: the first screen: Queue Up!, the code, Join, Host a party; Sign in at the top; the language at the bottom -->
+  <div class="outbar"><b>Queue Up!</b><button type="button" id="outSign" data-i18n="sign.title">Sign in</button></div>
   <div class="join">
-    <img src="icon-192.png" alt=""><h1>Party Queue</h1>
-    <p class="dim" data-i18n="start.ask">Type the code on the TV or ask the host.</p>
+    <img src="icon-192.png" alt=""><h1>Queue Up!</h1>
+    <p class="dim" data-i18n="start.ask">Type the code on the Party Screen or ask the host.</p>
     <form id="startForm" class="startform" autocomplete="off">
       <label for="startCode" class="sr" data-i18n="start.code">Party code</label>
       <input id="startCode" class="startcode" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="••••••" enterkeyhint="go" inputmode="text">
-      <button type="submit" class="sbtn w" data-i18n="start.join">Join the party</button>
+      <button type="submit" class="sbtn w pill" data-i18n="start.join">Join the party</button>
     </form>
-    <p class="dim small" style="margin:0" data-i18n="start.scan">📷 Or scan the party's QR code with your camera</p>
-    <div class="or" data-i18n="start.or">or</div>
-    <button type="button" class="sbtn o" id="startHost">🎧 <span data-i18n="start.host">Host a party</span></button>
+    <button type="button" class="sbtn o pill" id="startHost"><span data-i18n="start.host">Host a party</span></button>
     <!-- update 36: for 30 minutes after a host ends their party, this replaces Host a party -->
     <button type="button" class="endcard hidden" id="endCard"><span class="ecic" id="ecIc"></span><span class="ectx"><span class="ectop"><b data-i18n="hs.ended">Your party ended</b><span id="ecLeft"></span></span>
       <span class="ecbar"><i id="ecBar"></i></span><span class="ecsub" id="ecSub"></span></span></button>
-    <button type="button" class="sbtn o openMine hidden" id="nocodeMine" data-i18n="mine.title">My parties</button>
-    <a class="mainhost" href="host.html?pw=1" data-i18n="start.main">Main host</a>
-    <div class="joinlang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
+    <div class="joinlang thin"><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
   </div>
 </main>
 
@@ -625,18 +669,40 @@ button.apcard b { font-size: 16px; }
   </div>
 </main>
 
-<!-- update 21: Host a party sheet (host code first, then sign in) -->
+<!-- update 46: Sign in (from the top bar, or step 1 of Host a party) -->
+<div id="signBack" class="hsheetback hidden">
+  <div class="hsheet" role="dialog" aria-modal="true" aria-labelledby="signH">
+    <div class="grip"></div>
+    <div class="hstep hidden" id="signStep" data-i18n="sign.step1">Step 1 of 2</div>
+    <h2 id="signH"></h2>
+    <p class="hs-sub" id="signSub"></p>
+    <button type="button" class="sbtn w pill" data-sgo="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-i18n="acct.google">Continue with Google</span></button>
+    <button type="button" class="sbtn k pill" data-sgo="apple"><svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM10.9 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg><span data-i18n="acct.apple">Continue with Apple</span></button>
+    <button type="button" class="sbtn o pill" data-sgo="email"><span data-i18n="acct.email">Email me a link</span></button>
+    <form class="emailbox hidden" id="signEmail"><label class="sr" for="signEmailIn" data-i18n="acct.emailph">Your email</label><input type="email" id="signEmailIn" autocomplete="email" required placeholder="you@email.com" data-i18n-ph="acct.emailph"><button type="submit" class="apbtn" data-i18n="acct.send">Send</button></form>
+  </div>
+</div>
+
+<!-- update 46: Host a party, step 2 (signed in): a host code, or ask the main host; then waiting -->
 <div id="hostBack" class="hsheetback hidden">
   <div class="hsheet" role="dialog" aria-modal="true" aria-labelledby="hostH">
     <div class="grip"></div>
-    <h2 id="hostH" data-i18n="start.host">Host a party</h2>
-    <p class="hs-sub" data-i18n="start.host.code">Got a host code from Alejandro? Type it first.</p>
-    <input id="hostCodeIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="HOST-____">
-    <p class="hs-sub" style="margin:6px 0 0" data-i18n="start.host.then">Then sign in so the party is saved to your account:</p>
-    <button type="button" class="sbtn w" data-hgo="google"><b style="color:#4285f4">G</b> <span data-i18n="acct.google">Continue with Google</span></button>
-    <button type="button" class="sbtn k" data-hgo="apple"><svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM10.9 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg> <span data-i18n="acct.apple">Continue with Apple</span></button>
-    <button type="button" class="sbtn o" data-hgo="email">✉︎ <span data-i18n="acct.email">Email me a link</span></button>
-    <p class="hs-sub" style="font-size:12px;margin:2px 0 0" data-i18n="start.host.nocode">No code? Sign in anyway and ask Alejandro to approve you.</p>
+    <div id="hfAsk">
+      <div class="hstep" id="hfStep" data-i18n="sign.step2">Step 2 of 2</div>
+      <h2 id="hostH" data-i18n="start.host">Host a party</h2>
+      <p class="hs-sub" data-i18n="hf.sub">Got a host code from the main host? Type it to start right away.</p>
+      <input id="hostCodeIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="HOST-____">
+      <button type="button" class="sbtn w pill" id="hfStart" data-i18n="hf.start">Start hosting</button>
+      <div class="hfor" data-i18n="hf.nocode">no code?</div>
+      <button type="button" class="sbtn o pill" id="hfAskBtn" data-i18n="hs.ask">Ask to host</button>
+      <p class="hs-sub center" data-i18n="hf.asknote">The main host gets a notification and approves you.</p>
+    </div>
+    <div id="hfWait" class="hidden center">
+      <div class="spin" style="margin:6px auto 12px" aria-hidden="true"></div>
+      <h2 data-i18n="hf.wait">Waiting for approval</h2>
+      <p class="hs-sub" data-i18n="hf.wait.sub">We'll open your party here as soon as the main host says yes. You can close this page.</p>
+      <button type="button" class="sbtn o pill" id="hfCancel" style="margin-top:6px" data-i18n="hf.cancel">Cancel request</button>
+    </div>
   </div>
 </div>
 
@@ -644,7 +710,7 @@ button.apcard b { font-size: 16px; }
 <main id="join" class="screen hidden">
   <div class="join">
     <img src="icon-192.png" alt="">
-    <h1>Party Queue</h1>
+    <h1>Queue Up!</h1>
     <p class="dim" data-i18n="join.ask">What should we call you? Everyone sees who added each song.</p>
     <div class="row">
       <label for="name" class="sr" data-i18n="join.name">Your name</label>
@@ -667,7 +733,7 @@ button.apcard b { font-size: 16px; }
 
 <!-- update 16: waiting for the host to let you in -->
 <main id="wait" class="screen hidden">
-  <div class="join"><img src="icon-192.png" alt=""><h1>Party Queue</h1>
+  <div class="join"><img src="icon-192.png" alt=""><h1>Queue Up!</h1>
     <div class="spin" aria-hidden="true"></div>
     <h2 id="waitHi"></h2>
     <p class="dim" data-i18n="wait.msg">Waiting for the host to let you in…</p>
@@ -695,14 +761,24 @@ button.apcard b { font-size: 16px; }
 <!-- update 45: account Home (signed in, in a web browser) -->
 <main id="home" class="screen hidden acctpage">
   <h1 class="aph" id="homeHi"></h1>
-  <p class="apsub" data-i18n="home.sub">Join a party or jump back into one.</p>
-  <div class="apcard apjoin"><b style="flex:none" data-i18n="home.join">Join a party</b>
+  <p class="apsub" id="homeSub" data-i18n="home.sub">Join a party or jump back into one.</p>
+  <!-- update 46: while you host, Home shows only your live party -->
+  <div id="homeLive" class="hidden">
+    <div class="apcard hlcard"><span class="hlart" id="hlArt"></span>
+      <span class="hlmid"><span class="hlname"><span class="livep">LIVE</span><b id="hlName"></b></span><span class="s" id="hlMeta"></span>
+        <span class="hllbl" data-i18n="hl.now">Now playing</span><b class="hlsong" id="hlSong"></b><span class="s" id="hlBy"></span></span>
+      <span class="hlbtns"><button type="button" class="apbtn" id="hlOpen" data-i18n="hl.open">Open host controls</button><button type="button" class="apbtn g" id="hlInvite" data-i18n="hl.invite">Invite guests</button></span></div>
+    <div class="hltiles"><button type="button" class="apcard hltile" id="hlT1"><span class="hllbl" data-i18n="hl.wait">Waiting to join</span><b id="hlWait"></b></button>
+      <button type="button" class="apcard hltile" id="hlT2"><span class="hllbl" data-i18n="hl.next">Up next</span><b id="hlNext"></b><span class="s" id="hlNextS"></span></button>
+      <button type="button" class="apcard hltile" id="hlT3"><span class="hllbl" data-i18n="hl.guests">Guests here</span><b id="hlHere"></b></button></div>
+  </div>
+  <div class="apcard apjoin" id="homeJoinCard"><b style="flex:none" data-i18n="home.join">Join a party</b>
     <form id="homeJoin" autocomplete="off"><label for="homeCode" class="sr" data-i18n="start.code">Party code</label>
       <input id="homeCode" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="CODE" enterkeyhint="go">
       <button type="submit" class="apbtn" data-i18n="join.btn">Join</button></form></div>
   <button type="button" class="apcard hidden" id="homeBack"><span><b data-i18n="home.back">Back to the party</b><span class="s" id="homeBackSub"></span></span><span class="chev" aria-hidden="true">›</span></button>
   <button type="button" class="apcard" id="homeHost"><span><b id="homeHostT"></b><span class="s" id="homeHostS"></span></span><span class="chev" aria-hidden="true">›</span></button>
-  <div class="aplbl" data-i18n="home.recent">Recent parties</div>
+  <div class="aplbl" id="homeRecent" data-i18n="home.recent">Recent parties</div>
   <div class="apgrid" id="homeList"></div>
 </main>
 
@@ -1411,7 +1487,7 @@ function paintAcct() {
   document.querySelectorAll(".acctName").forEach((e) => (e.textContent = partyAuth.label()));
   $("joinSignIn").classList.toggle("hidden", on); $("orLine").classList.toggle("hidden", on); $("joinAcct").classList.toggle("hidden", !on);
   $("popIn").classList.toggle("hidden", !on); $("popOut").classList.toggle("hidden", on);
-  $("nocodeMine").classList.toggle("hidden", !on);
+  if ($("nocodeMine")) $("nocodeMine").classList.toggle("hidden", !on);
   $("gSave").classList.toggle("hidden", !on);
   if (on && !$("name").value) $("name").value = partyAuth.firstName();
 }
@@ -2637,7 +2713,7 @@ partyAuthReady.then(async () => {
     if (ACCT() && ACCT_PAGES.includes(want) && want !== "party") acctGo(want, false);
   }
   else if (/^HOST-[A-Z0-9]{4}$/.test(HOSTINV)) show("hostinv");
-  else if (ACCT() && !code) { acctMount(); acctGo(ACCT_PAGES.includes(want) ? want : "home", false); }   // update 45
+  else if (ACCT() && !code) { acctMount(); acctGo(ACCT_PAGES.includes(want) ? want : "home", false); afterSignIn(); }   // update 45, 46
   else if (!code) show("nocode");
   else { acctMount(); show("join"); }
 });
@@ -2691,11 +2767,48 @@ const partyPic = (ic) => ic && ic.url ? `<span class="pic"><img alt="" src="${es
 function paintHostCard() {
   const m = hostMe || {};
   const live = m.status === "approved" && m.open === true, ended = m.status === "ended" && m.can_reopen;
-  $("homeHostT").textContent = live ? t("home.live") : ended ? t("hs.ended") : t("home.host");
+  const pend = m.status === "pending", setup = m.status === "approved" && !live;
+  $("homeHostT").textContent = live ? t("home.live") : ended ? t("hs.ended") : pend ? t("hf.wait") : setup ? t("home.setup") : t("home.host");
   $("homeHostS").textContent = live ? (m.party_name ? `${m.party_name} · ${t("home.live.sub")}` : t("home.live.sub"))
-    : ended ? t("hs.card.sub", { x: m.party_name || t("party") }) : t("home.host.sub");
-  $("homeHost").onclick = () => { location.href = live ? "host.html#home" : "host.html"; };
+    : ended ? t("hs.card.sub", { x: m.party_name || t("party") }) : pend ? t("hf.wait.card") : setup ? t("home.setup.sub") : t("home.host.sub");
+  $("homeHost").onclick = () => { if (live || ended || setup) location.href = live ? "host.html#home" : "host.html"; else if (pend) hostSheet(true); else openHostFlow(); };
+  paintHomeLive(live);
 }
+// update 46: while you host, Home shows only your live party
+let hlTimer = null;
+async function paintHomeLive(live) {
+  ["homeJoinCard", "homeRecent", "homeList", "homeHost"].forEach((id) => $(id) && $(id).classList.toggle("hidden", live));
+  $("homeLive").classList.toggle("hidden", !live);
+  $("homeSub").textContent = t(live ? "home.live2" : "home.sub");
+  clearInterval(hlTimer);
+  if (!live) return;
+  const paint = async () => {
+    if (screenNow !== "home") { clearInterval(hlTimer); return; }
+    let st = null; try { st = await rpc("host_state", { p_pin: "" }); } catch { return; }
+    if (!st) return;
+    const np = st.now_playing, ic = (hostMe && hostMe.icon) || {};
+    $("hlName").textContent = st.party_name || (hostMe && hostMe.party_name) || "";
+    $("hlMeta").textContent = t("hl.code", { c: st.display_code || st.code || "", n: st.here || 0, q: (st.upcoming || []).length });
+    const art = (np && np.image) || ic.url;
+    $("hlArt").style.backgroundImage = art ? `url("${String(art).replace(/"/g, "%22")}")` : "";
+    $("hlArt").style.backgroundColor = art ? "" : (ic.color || "#ffffff22");
+    $("hlArt").textContent = art ? "" : (ic.emoji || "🎉");
+    $("hlSong").textContent = np ? np.title : t("hl.nothing");
+    $("hlBy").textContent = np ? [np.artist, np.added_by ? t("hl.added", { x: np.added_by }) : ""].filter(Boolean).join(" · ") : "";
+    const w = st.join_waiting || [];
+    $("hlWait").textContent = w.length ? w.map((x) => x.name || x).slice(0, 3).join(", ") + (w.length > 3 ? ` +${w.length - 3}` : "") : t("hl.nobody");
+    const up = st.upcoming || [];
+    $("hlNext").textContent = up.length ? up[0].title : t("hl.empty");
+    $("hlNextS").textContent = up.length ? up[0].artist || "" : "";
+    $("hlHere").textContent = String(st.here || 0);
+  };
+  paint(); hlTimer = setInterval(paint, 5000);
+}
+$("hlOpen").onclick = () => (location.href = "host.html#home");
+$("hlInvite").onclick = () => (location.href = "host.html#invite");
+$("hlT1").onclick = () => (location.href = "host.html#guests");
+$("hlT2").onclick = () => (location.href = "host.html#home");
+$("hlT3").onclick = () => (location.href = "host.html#guests");
 async function paintHome() {
   $("homeHi").textContent = t("home.hi", { name: partyAuth.firstName() });
   $("homeBack").classList.toggle("hidden", !guest);
@@ -2759,9 +2872,76 @@ $("startForm").onsubmit = (e) => {
   if (c.length < 4) { toast(t("start.short"), true); $("startCode").focus(); return; }
   location.href = `${location.pathname}?code=${encodeURIComponent(c)}`;
 };
-$("startHost").onclick = () => { $("hostBack").classList.remove("hidden"); setTimeout(() => $("hostCodeIn").focus(), 60); };
-$("hostBack").addEventListener("click", (e) => { if (e.target.id === "hostBack") $("hostBack").classList.add("hidden"); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("hostBack").classList.add("hidden"); });
+// ---------------- update 46: Sign in, and Host a party (sign in first, then a host code or ask the main host)
+const AFTER = "qu_after_signin";
+function openSign(host) {
+  $("signStep").classList.toggle("hidden", !host);
+  $("signH").textContent = t(host ? "sign.host" : "sign.title");
+  $("signSub").textContent = t(host ? "sign.host.sub" : "sign.sub");
+  $("signEmail").classList.add("hidden");
+  $("signBack").dataset.host = host ? "1" : "";
+  $("signBack").classList.remove("hidden");
+}
+const remember = () => { if ($("signBack").dataset.host) localStorage.setItem(AFTER, JSON.stringify({ what: "host", at: Date.now() })); else localStorage.removeItem(AFTER); };
+document.querySelectorAll("[data-sgo]").forEach((b) => (b.onclick = () => {
+  if (b.dataset.sgo === "email") { $("signEmail").classList.toggle("hidden"); $("signEmailIn").focus(); return; }
+  remember(); partyAuth.signIn(b.dataset.sgo);
+}));
+$("signEmail").onsubmit = async (e) => {
+  e.preventDefault();
+  const em = $("signEmailIn").value.trim();
+  try { remember(); await partyAuth.emailLink(em); toast(t("acct.sent", { email: em })); $("signBack").classList.add("hidden"); }
+  catch (err) { toast(err.message || t("err.other"), true); }
+};
+$("outSign").onclick = () => openSign(false);
+let hfPoll = null;
+function hostSheet(wait) {
+  $("hfAsk").classList.toggle("hidden", !!wait); $("hfWait").classList.toggle("hidden", !wait);
+  $("hostBack").classList.remove("hidden");
+  clearInterval(hfPoll);
+  if (wait) hfPoll = setInterval(checkHostApproval, 8000);
+  else setTimeout(() => $("hostCodeIn").focus(), 60);
+}
+function closeHostSheet() { $("hostBack").classList.add("hidden"); clearInterval(hfPoll); }
+async function checkHostApproval() {
+  let me = null; try { me = await rpc("host_me", {}); } catch { return; }
+  hostMe = me;
+  if (me.status === "approved") { clearInterval(hfPoll); toast(t("hf.approved")); setTimeout(() => (location.href = "host.html"), 700); }
+  else if (me.status !== "pending") { clearInterval(hfPoll); if (!$("hostBack").classList.contains("hidden")) hostSheet(false); if (screenNow === "home") paintHostCard(); }
+}
+async function openHostFlow() {
+  if (!partyAuth.signedIn()) return openSign(true);
+  let me = null; try { me = await rpc("host_me", {}); } catch (e) { toast(friendly(e), true); return; }
+  hostMe = me;
+  if (me.status === "approved" || (me.status === "ended" && me.can_reopen)) { location.href = "host.html"; return; }
+  $("hfStep").classList.toggle("hidden", !window.__hfFromSignIn);
+  hostSheet(me.status === "pending");
+}
+$("startHost").onclick = () => openHostFlow();
+$("hfStart").onclick = async () => {
+  const c = $("hostCodeIn").value.trim();
+  if (!/^HOST-[A-Z0-9]{4}$/.test(c)) { toast(t("start.badhost"), true); $("hostCodeIn").focus(); return; }
+  $("hfStart").disabled = true;
+  try { const me = await rpc("host_use_code", { p_code: c }); hostMe = me; toast(t("hs.code.ok")); setTimeout(() => (location.href = "host.html"), 600); }
+  catch (e) { toast(friendly(e), true); }
+  finally { $("hfStart").disabled = false; }
+};
+$("hfAskBtn").onclick = async () => {
+  try { hostMe = await rpc("host_ask", {}); if (hostMe.status === "approved") { location.href = "host.html"; return; } hostSheet(true); if (screenNow === "home") paintHostCard(); }
+  catch (e) { toast(friendly(e), true); }
+};
+$("hfCancel").onclick = async () => {
+  try { hostMe = await rpc("host_cancel_ask", {}); } catch (e) { toast(friendly(e), true); return; }
+  closeHostSheet(); if (screenNow === "home") paintHostCard();
+};
+["hostBack", "signBack"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target.id === id) id === "hostBack" ? closeHostSheet() : $(id).classList.add("hidden"); }));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeHostSheet(); $("signBack").classList.add("hidden"); } });
+// back from signing in to host: go straight to step 2
+function afterSignIn() {
+  let a = null; try { a = JSON.parse(localStorage.getItem(AFTER)); } catch {}
+  localStorage.removeItem(AFTER);
+  if (a && a.what === "host" && Date.now() - a.at < 3600e3 && partyAuth.signedIn()) { window.__hfFromSignIn = true; openHostFlow(); }
+}
 $("hostCodeIn").addEventListener("input", () => {
   let v = $("hostCodeIn").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (v.startsWith("HOST")) v = v.slice(4);

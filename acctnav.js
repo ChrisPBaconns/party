@@ -8,8 +8,9 @@
 #anBar { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 18px 0;
   display: flex; align-items: center; gap: 12px; color: #fff; background: rgba(16,11,24,.55); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
   border-bottom: 1px solid rgba(255,255,255,.08); font-family: inherit; }
-#anBar button { font-family: inherit; }
-#anBurg { width: 40px; height: 40px; margin-left: -9px; border: 0; background: none; position: relative; cursor: pointer; flex: none; padding: 0; color: #fff; }
+.anright { margin-left: auto; display: flex; align-items: center; }
+#anBar button, #anMenu button { font-family: inherit; min-height: 0; height: auto; }   /* update 46: the host page's button rule made the circle a pill */
+#anBurg { width: 40px; height: 40px !important; margin-left: -9px; border: 0; background: none; position: relative; cursor: pointer; flex: none; padding: 0; color: #fff; }
 #anBurg i { position: absolute; left: 10px; right: 10px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .35s cubic-bezier(.4,0,.2,1), top .35s cubic-bezier(.4,0,.2,1); }
 #anBurg i:first-child { top: 15px; } #anBurg i:last-child { top: 23px; }
 body.anopen #anBurg i:first-child { top: 19px; transform: rotate(45deg); }
@@ -18,7 +19,7 @@ body.anopen #anBurg i:last-child { top: 19px; transform: rotate(-45deg); }
 #anItems { flex: 1; display: none; justify-content: center; gap: 30px; }
 #anItems a { color: rgba(255,255,255,.75); text-decoration: none; font-size: 14px; font-weight: 600; padding: 6px 0; }
 #anItems a:hover { color: #fff; } #anItems a[aria-current="page"] { color: #fff; font-weight: 800; }
-#anAv { margin-left: auto; width: 30px; height: 30px; border-radius: 99px; border: 0; background: #a78bf0; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; flex: none; padding: 0; }
+#anAv { margin-left: auto; width: 30px; height: 30px !important; min-height: 0 !important; line-height: 30px; aspect-ratio: 1; border-radius: 99px; border: 0; background: #a78bf0; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; flex: none; padding: 0; }
 #anMenu { position: fixed; inset: 0; z-index: 59; background: rgba(16,11,24,.9); -webkit-backdrop-filter: blur(30px) saturate(1.4); backdrop-filter: blur(30px) saturate(1.4);
   color: #fff; overflow: hidden; transform: translateY(-100%); visibility: hidden; transition: transform .5s cubic-bezier(.32,.72,0,1), visibility 0s linear .5s; }
 body.anopen #anMenu { transform: none; visibility: visible; transition: transform .5s cubic-bezier(.32,.72,0,1), visibility 0s; }

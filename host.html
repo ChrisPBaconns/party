@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<title>Party Queue · Host</title>
+<title>Queue Up! · Host</title>
+<script>if (!window.__appAuth) document.documentElement.classList.add("glass");   // update 46: the website's dark glass look (not inside the app)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=9">
@@ -307,11 +308,46 @@ html.musiconly .grid3 { grid-template-columns: 1fr 1fr; }
 html.musiconly [data-cmd="resume"], html.musiconly.mpaused [data-cmd="pause"] { display: none; }
 html.musiconly.mpaused [data-cmd="resume"] { display: block; }
 .wbtn { white-space: nowrap; font-size: 13px; }
+/* update 46: in a web browser the host page uses the same dark glass look as the rest of the site */
+html.glass { color-scheme: dark;
+  --bg: #0e0a18; --card: rgba(255,255,255,.09); --card-border: rgba(255,255,255,.13); --line: rgba(255,255,255,.15); --soft: rgba(255,255,255,.1);
+  --text: #ffffff; --dim: rgba(255,255,255,.72); --faint: rgba(255,255,255,.5);
+  --accent: #ffffff; --accent-soft: rgba(255,255,255,.16); --on-accent: #1a1024;
+  --go: #ffffff; --on-go: #1a1024; --range: #ffffff; --logo: #ffffff; --input: rgba(255,255,255,.1); --bad: #ff8a8a;
+  --shadow: none; --glow: none; --np-border: rgba(255,255,255,.13); --font: Inter, system-ui, sans-serif;
+  --h2-size: 12px; --h2-case: uppercase; --h2-space: .1em; --h2-color: rgba(255,255,255,.62); --radius: 20px; }
+html.glass body { background: #0e0a18; }
+.hflow { display: none; }
+html.glass .hflow { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #0e0a18; }
+.hflow b { position: absolute; border-radius: 50%; opacity: .75; will-change: transform; }
+.hflow .fa { width: 110vmax; height: 110vmax; left: -45vmax; top: -45vmax; background: radial-gradient(closest-side, #fb923c 0%, #fb923c 15%, transparent 100%); animation: hflowA 19s ease-in-out infinite alternate; }
+.hflow .fb { width: 100vmax; height: 100vmax; right: -45vmax; top: -10vmax; background: radial-gradient(closest-side, #22d3ee 0%, #22d3ee 15%, transparent 100%); opacity: .6; animation: hflowB 23s ease-in-out infinite alternate; }
+.hflow .fc { width: 95vmax; height: 95vmax; left: -20vmax; bottom: -50vmax; background: radial-gradient(closest-side, #f472b6 0%, #f472b6 15%, transparent 100%); animation: hflowA 29s ease-in-out infinite alternate-reverse; }
+.hflow .fd { width: 80vmax; height: 80vmax; right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, #a78bfa 0%, #a78bfa 15%, transparent 100%); animation: hflowB 33s ease-in-out infinite alternate-reverse; }
+.hflow::after { content: ""; position: absolute; inset: 0; background: #0e0a1866; }
+@keyframes hflowA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(22%, 14%) scale(1.15); } 100% { transform: translate(6%, 30%) scale(.92); } }
+@keyframes hflowB { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-26%, 12%) scale(.88); } 100% { transform: translate(-8%, -20%) scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .hflow b { animation: none; } }
+html.glass #nav { background: rgba(15,10,22,.42); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-right-color: rgba(255,255,255,.08); }
+html.glass .nav[aria-current="page"] { background: rgba(255,255,255,.16); color: #fff; }
+html.glass .nav.end, html.glass .nav.end svg { color: #ffa6a6; }
+html.glass #mini { background: rgba(22,15,30,.78); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-top-color: rgba(255,255,255,.1); }
+html.glass .card, html.glass .item, html.glass button.waitcard { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html.glass button:not(.nav):not(.waitcard):not(.rcopt):not(.burger):not(.vote):not(.icb):not(.linkb) { border-radius: 999px; }
+html.glass button.round { color: #fff; }
+html.glass button.danger { background: #ff6b6b; color: #1a0606; }
+html.glass .sheetback .sheet, html.glass .sheet { background: rgba(28,20,34,.97); border: 1px solid rgba(255,255,255,.1); }
+html.glass .toast { background: rgba(28,20,34,.96); }
+html.glass .burger { background: rgba(255,255,255,.1); }
+html.glass input[type=text], html.glass input[type=password], html.glass input[type=number], html.glass input:not([type]) { border-radius: 999px; }
+html.glass .label { color: rgba(255,255,255,.62); }
+html.glass .qr { background: #fff; }
 html.appsec #nav, html.appsec .mtop, html.appsec #scrim, html.appsec #mini, html.appsec .ptitle { display: none !important; }
 html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 </style>
 </head>
 <body>
+<div class="hflow" aria-hidden="true"><b class="fa"></b><b class="fb"></b><b class="fc"></b><b class="fd"></b></div>
 <main id="loginMain">
   <div class="top"><h1>Party <span>Host</span></h1><div class="langsw" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button></div></div>
 
@@ -1335,7 +1371,12 @@ $("saveMaxVol").onclick = () => act("set_max_volume", null, $("maxVol").value).t
 $("endParty").onclick = () => {
   if (!confirm(t("h.end.confirm"))) return;
   spkStop();                                   // update 23: this phone stops playing right away (no glitchy leftovers)
-  act("end_party").then((ok) => { if (ok) toApp({ type: "ended" }); });
+  act("end_party").then((ok) => {
+    if (!ok) return;
+    toApp({ type: "ended" });
+    // update 46: on the website (signed in), go to Home: its card offers to continue the party or start a new one
+    if (!APPH && acct && window.partyAuth && partyAuth.signedIn()) { sessionStorage.removeItem("party_host_acct"); location.href = "index.html#home"; }
+  });
 };
 $("logout").onclick = (e) => { e.preventDefault(); logout(); };
 
