@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=9">
+<script src="theme.js?v=1"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <script>
@@ -100,6 +101,8 @@
   .lim label.check.sw > span:first-child { flex: none; }
   input.tog { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 99px; background: var(--line); position: relative;
               flex: none; cursor: pointer; margin: 0; transition: background .15s; }
+  /* update 49: the old checkbox rule (label.check input = 22px) squished the switches in the app */
+  label.check input.tog, input.tog { width: 48px !important; height: 28px !important; min-width: 48px; min-height: 28px; padding: 0; box-sizing: border-box; }
   input.tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 99px; background: #fff;
                      transition: left .15s; box-shadow: 0 1px 3px #0003; }
   input.tog:checked { background: var(--range); }
@@ -233,7 +236,7 @@
   .prow.head { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
   .prow .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
   .livep { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #15803d; }
-  .livep::before { content: ""; width: 8px; height: 8px; border-radius: 9px; background: #22c55e; }
+  .livep::before { content: ""; width: 8px; height: 8px; border-radius: 9px; background: var(--live, #22c55e); }
   .idlep { color: var(--faint); font-weight: 600; }
   .srvgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
   .rq { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -288,7 +291,7 @@ html.appauth select, html.appauth textarea { background: rgba(255,255,255,.10); 
 html.appauth .seg button[aria-pressed="true"] { background: #fff; color: #2a1030; }
 html.appauth .warn { color: #fde68a; }
 html.appauth input.tog { background: #ffffff38; }
-html.appauth input.tog:checked { background: #22c55e; }
+html.appauth input.tog:checked { background: var(--accent2, #22c55e); }
 html.appauth .picon-emo button[aria-pressed="true"] { background: rgba(255,255,255,.9); }
 /* update 24: party icon picker */
 .picon-big { width: 92px; height: 92px; border-radius: 26px; margin: 4px auto 12px; display: flex; align-items: center; justify-content: center;
@@ -333,15 +336,15 @@ html.glass { color-scheme: dark;
   --go: #ffffff; --on-go: #1a1024; --range: #ffffff; --logo: #ffffff; --input: rgba(255,255,255,.1); --bad: #ff8a8a;
   --shadow: none; --glow: none; --np-border: rgba(255,255,255,.13); --font: Inter, system-ui, sans-serif;
   --h2-size: 12px; --h2-case: uppercase; --h2-space: .1em; --h2-color: rgba(255,255,255,.62); --radius: 20px; }
-html.glass body { background: #0e0a18; }
+html.glass body { background: var(--ink, #0e0a18); }
 .hflow { display: none; }
-html.glass .hflow { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #0e0a18; }
+html.glass .hflow { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--ink, #0e0a18); }
 .hflow b { position: absolute; border-radius: 50%; opacity: .75; will-change: transform; }
-.hflow .fa { width: 110vmax; height: 110vmax; left: -45vmax; top: -45vmax; background: radial-gradient(closest-side, #fb923c 0%, #fb923c 15%, transparent 100%); animation: hflowA 19s ease-in-out infinite alternate; }
-.hflow .fb { width: 100vmax; height: 100vmax; right: -45vmax; top: -10vmax; background: radial-gradient(closest-side, #22d3ee 0%, #22d3ee 15%, transparent 100%); opacity: .6; animation: hflowB 23s ease-in-out infinite alternate; }
-.hflow .fc { width: 95vmax; height: 95vmax; left: -20vmax; bottom: -50vmax; background: radial-gradient(closest-side, #f472b6 0%, #f472b6 15%, transparent 100%); animation: hflowA 29s ease-in-out infinite alternate-reverse; }
-.hflow .fd { width: 80vmax; height: 80vmax; right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, #a78bfa 0%, #a78bfa 15%, transparent 100%); animation: hflowB 33s ease-in-out infinite alternate-reverse; }
-.hflow::after { content: ""; position: absolute; inset: 0; background: #0e0a1866; }
+.hflow .fa { width: 110vmax; height: 110vmax; left: -45vmax; top: -45vmax; background: radial-gradient(closest-side, var(--g1, #fb923c) 0%, var(--g1, #fb923c) 15%, transparent 100%); animation: hflowA 19s ease-in-out infinite alternate; }
+.hflow .fb { width: 100vmax; height: 100vmax; right: -45vmax; top: -10vmax; background: radial-gradient(closest-side, var(--g2, #22d3ee) 0%, var(--g2, #22d3ee) 15%, transparent 100%); opacity: .6; animation: hflowB 23s ease-in-out infinite alternate; }
+.hflow .fc { width: 95vmax; height: 95vmax; left: -20vmax; bottom: -50vmax; background: radial-gradient(closest-side, var(--g3, #f472b6) 0%, var(--g3, #f472b6) 15%, transparent 100%); animation: hflowA 29s ease-in-out infinite alternate-reverse; }
+.hflow .fd { width: 80vmax; height: 80vmax; right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, var(--g4, #a78bfa) 0%, var(--g4, #a78bfa) 15%, transparent 100%); animation: hflowB 33s ease-in-out infinite alternate-reverse; }
+.hflow::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--ink, #0e0a18) 40%, transparent); }
 @keyframes hflowA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(22%, 14%) scale(1.15); } 100% { transform: translate(6%, 30%) scale(.92); } }
 @keyframes hflowB { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-26%, 12%) scale(.88); } 100% { transform: translate(-8%, -20%) scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .hflow b { animation: none; } }
@@ -360,7 +363,20 @@ html.glass input[type=text], html.glass input[type=password], html.glass input[t
 html.glass .label { color: rgba(255,255,255,.62); }
 html.glass .qr { background: #fff; }
 html.glass input.tog { background: #ffffff38; }
-html.glass input.tog:checked { background: #22c55e; }
+html.glass input.tog:checked { background: var(--accent2, #22c55e); }
+/* update 49: App colors picker and the Apple secret card */
+.cpick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+button.copt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px; border-radius: 16px !important; background: var(--soft);
+  border: 2px solid transparent; color: inherit; min-height: 0; text-align: left; font: inherit; cursor: pointer; }
+button.copt[aria-checked="true"] { border-color: var(--text); }
+.cprev { position: relative; overflow: hidden; width: 100%; height: 78px; border-radius: 11px; margin-bottom: 6px; display: block; }
+.cprev i { position: absolute; width: 70px; height: 70px; border-radius: 50%; filter: blur(16px); opacity: .8; }
+.chype { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 800; color: #fff; padding: 5px 10px; border-radius: 99px; }
+button.copt b { font-size: 14px; } button.copt small { font-size: 12px; color: var(--dim); }
+@media (max-width: 700px) { .cpick { grid-template-columns: repeat(2, 1fr); } }
+.asec { border: 1px solid #fbbf2499 !important; background: rgba(251,191,36,.12) !important; }
+.asec.warn { border-color: #fb923caa !important; background: rgba(251,146,60,.16) !important; }
+.asec.bad { border-color: #ef4444bb !important; background: rgba(239,68,68,.16) !important; }
 html.appsec #nav, html.appsec .mtop, html.appsec #scrim, html.appsec #mini, html.appsec .ptitle { display: none !important; }
 html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 </style>
@@ -722,6 +738,25 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <!-- End party -->
       <section class="page" data-page="server">
         <h2 class="ptitle" data-i18n="h.nav.server">Server</h2>
+        <!-- update 49: reminder for the Sign in with Apple secret (it stops working every 6 months) -->
+        <div class="card asec" id="aSec" style="margin:0 0 14px">
+          <div class="pchead"><h2 data-i18n="as.title">⏰ Apple sign-in secret</h2><span class="muted" id="aSecLeft"></span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 10px" data-i18n="as.text">Apple's sign-in secret (for "Sign in with Apple" on the website) stops working every 6 months. Make a new one before it expires and paste it in Supabase › Authentication › Sign In / Providers › Apple › Secret Key. This card turns orange 30 days before, and red in the last week.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost grow" id="aSecReset" data-i18n="as.reset">I made a new one</button><button type="button" class="ghost grow" id="aSecHow" data-i18n="as.how">How to make it</button></div>
+          <div class="vinfobox hidden" id="aSecSteps" style="margin-top:12px">
+            <p data-i18n="as.s1">1. On your Mac, open Terminal in the folder with your .p8 key file (never share that file or paste it anywhere).</p>
+            <p data-i18n="as.s2">2. Run the same command you used last time to make the secret. It prints a long text: that's the new secret.</p>
+            <p data-i18n="as.s3">3. In Supabase › Authentication › Sign In / Providers › Apple, paste it in Secret Key and Save. Don't paste it in any chat.</p>
+            <p style="margin:0" data-i18n="as.s4">4. Come back here and tap "I made a new one".</p>
+          </div>
+        </div>
+        <!-- update 49: one color scheme for everyone -->
+        <div class="card" id="colCard" style="margin:0 0 14px">
+          <div class="pchead"><h2 data-i18n="col.title">App colors</h2><span class="muted" data-i18n="col.who">Everyone · app, website and TV</span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="col.text">Changes the colors only, for everyone. The party player and TV keep the album cover's colors. The blue on Clear and the selected tab never changes.</p>
+          <div class="cpick" id="colPick" role="radiogroup"></div>
+          <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="col.note">Phones and browsers pick it up within about a minute.</p>
+        </div>
         <!-- update 36: the HP itself -->
         <div class="card" id="pcCard"><div class="pchead"><h2 data-i18n="pc.title">This computer</h2><span class="muted" id="pcAge"></span></div><div id="pcBars"></div>
           <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="pc.note">Bars turn yellow above 70% (temperature: 75°C) and orange above 90% (85°C).</p></div>
@@ -856,7 +891,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=48"></script>
+<script src="i18n.js?v=49"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1450,6 +1485,47 @@ $("vidInfoBtn").onclick = () => {
   $("vidInfoBtn").setAttribute("aria-expanded", String(open));
 };
 let webWrapRead = false;
+// update 49: App colors (one scheme for everyone) and the Apple sign-in secret reminder
+const COL_LIST = [["original", "col.original", "col.original.s"], ["velvet", "col.velvet", "col.velvet.s"], ["nocturne", "col.nocturne", "col.nocturne.s"],
+                  ["ember", "col.ember", "col.ember.s"], ["jewel", "col.jewel", "col.jewel.s"]];
+const COL_ORIGINAL = { g: ["#fb923c", "#22d3ee", "#60a5fa", "#f472b6", "#a78bfa"], ink: "#0e0a18", hype: "#f472b6", hype2: "#f472b6" };
+let colNow = "", colRead = false;
+function paintColors() {
+  const T = (window.partyTheme && window.partyTheme.THEMES) || {};
+  const spots = [[-10, -15], [40, -10], [0, 25], [45, 25], [20, 5]];
+  $("colPick").innerHTML = COL_LIST.map(([k, n, sub]) => {
+    const c = T[k] || COL_ORIGINAL;
+    const glow = c.g.map((x, i) => `<i style="background:${x};left:${spots[i][0]}px;top:${spots[i][1]}px"></i>`).join("");
+    return `<button type="button" class="copt" role="radio" data-k="${k}" aria-checked="${k === colNow}"><span class="cprev" style="background:${c.ink}">${glow}<span class="chype" style="background:linear-gradient(90deg,${c.hype},${c.hype2})">🔥 Hype</span></span>
+      <b>${esc(t(n))}${k === colNow ? " ✓" : ""}</b><small>${esc(t(sub))}</small></button>`;
+  }).join("");
+}
+async function readColors() {
+  if (colRead) return; colRead = true;
+  try { colNow = await rpc("app_theme", {}); } catch { colNow = (window.partyTheme && window.partyTheme.get()) || "velvet"; colRead = false; }
+  paintColors();
+}
+$("colPick").onclick = async (e) => {
+  const b = e.target.closest("button.copt"); if (!b || b.dataset.k === colNow) return;
+  try { colNow = await rpc("server_theme", { p_pin: pw || "", p_theme: b.dataset.k }); window.partyTheme && window.partyTheme.apply(colNow); paintColors(); toast(t("h.saved")); }
+  catch (er) { toast(friendly(er), true); }
+};
+function paintAppleSecret(x) {
+  if (!x) return;
+  const left = +x.days_left, exp = new Date(x.expires + "T12:00:00");
+  const card = $("aSec");
+  card.classList.toggle("warn", left <= 30 && left > 7);
+  card.classList.toggle("bad", left <= 7);
+  const d = exp.toLocaleDateString(document.documentElement.lang === "es" ? "es-MX" : "en-US", { month: "short", day: "numeric", year: "numeric" });
+  $("aSecLeft").textContent = left < 0 ? t("as.expired", { d }) : t("as.left", { n: left, d });
+}
+async function readAppleSecret(reset) {
+  try { paintAppleSecret(await rpc("server_apple_secret", { p_pin: pw || "", p_reset: !!reset })); if (reset) toast(t("h.saved")); }
+  catch (er) { if (reset) toast(friendly(er), true); }
+}
+$("aSecReset").onclick = () => readAppleSecret(true);
+$("aSecHow").onclick = () => $("aSecSteps").classList.toggle("hidden");
+document.addEventListener("langchange", () => { if (colRead) paintColors(); });
 async function readWebWrap() { if (webWrapRead) return; webWrapRead = true; try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "" })) !== false; } catch { webWrapRead = false; } }
 $("webWrap").onchange = async () => { try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "", p_on: $("webWrap").checked })) !== false; toast(t("h.saved")); } catch (e) { toast(friendly(e), true); } };
 // update 37: party wrap on or off (when starting the party, and in Settings)
@@ -1827,7 +1903,7 @@ async function srvCall(action, target = null, value = null) {
 async function srvRefresh() {
   if (!pw || page !== "server") return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); readColors(); readAppleSecret(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
 }
 setInterval(srvRefresh, 5000);
 // update 36: the HP's processor, memory, storage, temperature and services, and the restart buttons

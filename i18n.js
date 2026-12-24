@@ -1328,6 +1328,56 @@ const I18N = {
     "err.too_many_codes": "Tienes 50 códigos sin usar. Borra algunos primero.",
   },
 };
+// update 49: shorter switch labels, "Party wrap" is now "Party's Highlight", App colors and the Apple secret card
+Object.assign(I18N.en, {
+  "sign.host.sub": "Your party, songs and highlights stay with your account.",
+  "home.wrap": "Highlight", "hist.watch": "Watch the highlight", "bye.wrap": "Party's Highlight", "bye.start2": "Your Party's Highlight, with sound",
+  "vid.i.c": "The video is drawn directly instead of photographed, in 10 to 30 seconds. The downside: every future change to the highlight's design has to be made twice.",
+  "h.autoplay": "Autoplay when the line is empty", "h.lyrics": "Allow lyrics", "h.guestvol": "Guests control volume", "h.skipvotes": "Guests vote to skip",
+  "h.wrap": "Party's Highlight Video", "h.ask": "Approve new guests", "h.ask.text": "New guests wait until you let them in.",
+  "h.tv.lyrics": "Lyrics on the TV", "h.tv.qr": "Join Party QR Code", "h.tv.wifiqr": "Show Wifi QR code", "h.cast.auto": "Reconnect TV automatically",
+  "h.wifi.hidden": "Hidden Wi-Fi network", "h.dj": "AI DJ voice",
+  "srv.webwrap": "Party's Highlight", "srv.webwrap.text": "For guests using a web browser",
+  "setup.wrap": "Party's Highlight Video", "setup.wrap.text": "Everyone gets a short video when it ends.",
+  "srv.code.ai": "Include AI DJ", "srv.ai.nolimit": "No limit",
+  "col.title": "App colors", "col.who": "Everyone · app, website and TV",
+  "col.text": "Changes the colors only, for everyone. The party player and TV keep the album cover's colors. The blue on Clear and the selected tab never changes.",
+  "col.note": "Phones and browsers pick it up within about a minute.",
+  "col.original": "Original", "col.original.s": "The first colors", "col.velvet": "Velvet", "col.velvet.s": "Default · warm night",
+  "col.nocturne": "Nocturne", "col.nocturne.s": "Calm, premium", "col.ember": "Ember & Ink", "col.ember.s": "Warm and bold", "col.jewel": "Jewel", "col.jewel.s": "Rich and classy",
+  "as.title": "⏰ Apple sign-in secret", "as.left": "Expires in {n} days · {d}", "as.expired": "Expired on {d}",
+  "as.text": "Apple's sign-in secret (for \"Sign in with Apple\" on the website) stops working every 6 months. Make a new one before it expires and paste it in Supabase › Authentication › Sign In / Providers › Apple › Secret Key. This card turns orange 30 days before, and red in the last week.",
+  "as.reset": "I made a new one", "as.how": "How to make it",
+  "as.s1": "1. On your Mac, open Terminal in the folder with your .p8 key file (never share that file or paste it anywhere).",
+  "as.s2": "2. Run the same command you used last time to make the secret. It prints a long text: that's the new secret.",
+  "as.s3": "3. In Supabase › Authentication › Sign In / Providers › Apple, paste it in Secret Key and Save. Don't paste it in any chat.",
+  "as.s4": "4. Come back here and tap \"I made a new one\".",
+});
+Object.assign(I18N.es, {
+  "sign.host.sub": "Tu fiesta, tus canciones y lo mejor de tus fiestas se quedan en tu cuenta.",
+  "home.wrap": "Lo mejor", "hist.watch": "Ver lo mejor de la fiesta", "bye.wrap": "Lo mejor de la fiesta", "bye.start2": "Lo mejor de tu fiesta, con sonido",
+  "vid.i.c": "El video se dibuja directamente en lugar de fotografiarse, en 10 a 30 segundos. La desventaja: cada cambio futuro al diseño de Lo mejor de la fiesta se tiene que hacer dos veces.",
+  "h.autoplay": "Reproducción automática si la fila está vacía", "h.lyrics": "Permitir letras", "h.guestvol": "Invitados controlan el volumen", "h.skipvotes": "Invitados votan para saltar",
+  "h.wrap": "Video de Lo mejor de la fiesta", "h.ask": "Aprobar invitados nuevos", "h.ask.text": "Los invitados nuevos esperan hasta que los dejes entrar.",
+  "h.tv.lyrics": "Letras en la TV", "h.tv.qr": "Código QR para unirse", "h.tv.wifiqr": "Mostrar QR del Wi-Fi", "h.cast.auto": "Reconectar la TV automáticamente",
+  "h.wifi.hidden": "Red Wi-Fi oculta", "h.dj": "Voz del DJ con IA",
+  "srv.webwrap": "Lo mejor de la fiesta", "srv.webwrap.text": "Para invitados que usan un navegador",
+  "setup.wrap": "Video de Lo mejor de la fiesta", "setup.wrap.text": "Todos reciben un video corto al terminar.",
+  "srv.code.ai": "Incluir DJ con IA", "srv.ai.nolimit": "Sin límite",
+  "col.title": "Colores de la app", "col.who": "Todos · app, sitio web y TV",
+  "col.text": "Solo cambia los colores, para todos. El reproductor de la fiesta y la TV mantienen los colores de la portada del álbum. El azul de Borrar y de la pestaña seleccionada no cambia.",
+  "col.note": "Los teléfonos y navegadores lo aplican en menos de un minuto.",
+  "col.original": "Original", "col.original.s": "Los primeros colores", "col.velvet": "Velvet", "col.velvet.s": "Predeterminado · noche cálida",
+  "col.nocturne": "Nocturne", "col.nocturne.s": "Tranquilo, premium", "col.ember": "Ember & Ink", "col.ember.s": "Cálido y llamativo", "col.jewel": "Jewel", "col.jewel.s": "Elegante",
+  "as.title": "⏰ Clave de Iniciar sesión con Apple", "as.left": "Vence en {n} días · {d}", "as.expired": "Venció el {d}",
+  "as.text": "La clave secreta de Apple (para \"Iniciar sesión con Apple\" en el sitio web) deja de funcionar cada 6 meses. Crea una nueva antes de que venza y pégala en Supabase › Authentication › Sign In / Providers › Apple › Secret Key. Esta tarjeta se pone naranja 30 días antes, y roja en la última semana.",
+  "as.reset": "Ya hice una nueva", "as.how": "Cómo hacerla",
+  "as.s1": "1. En tu Mac, abre Terminal en la carpeta donde está tu archivo de clave .p8 (nunca compartas ese archivo ni lo pegues en ningún lado).",
+  "as.s2": "2. Ejecuta el mismo comando que usaste la vez pasada para hacer la clave. Imprime un texto largo: esa es la clave nueva.",
+  "as.s3": "3. En Supabase › Authentication › Sign In / Providers › Apple, pégala en Secret Key y guarda. No la pegues en ningún chat.",
+  "as.s4": "4. Regresa aquí y toca \"Ya hice una nueva\".",
+});
+
 
 let LANG = (() => {
   // update 42: the app's host screens have their own language and must not change the app's (party_lang)

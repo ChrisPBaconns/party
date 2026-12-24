@@ -13,7 +13,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="player.css?v=12">
+<link rel="stylesheet" href="player.css?v=13">
+<script src="theme.js?v=1"></script>
 <style>
 /* update 21: one link for everyone (start page, Host a party sheet, host invites) */
 .startform { display: flex; flex-direction: column; gap: 10px; width: 100%; }
@@ -74,7 +75,7 @@
 .mcard { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border-radius: 16px; background: #ffffff14; border: none; color: #fff; text-align: left; font: inherit; cursor: pointer; }
 .mcard.live { border: 1px solid #ffffff55; }
 .mcard .s, .srow .s { display: block; font-size: 12px; color: #ffffffa6; font-weight: 400; margin-top: 2px; }
-.livep { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: #22c55e; color: #04140a; flex: none; }
+.livep { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--live, #22c55e); color: var(--live-on, #04140a); flex: none; }
 .srow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ffffff1f; }
 .srow img { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; background: #ffffff1a; flex: none; }
 .srow b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -107,17 +108,17 @@
 #flow { position: fixed; inset: 0; z-index: -1; }
 body.nocolor #flow { opacity: 0; }
 /* update 21: start, join and host invite screens use the warm orange to purple flow */
-body.welcome #flow { --c3: #0e0a18 !important; opacity: 1 !important; }
+body.welcome #flow { --c3: var(--ink, #0e0a18) !important; opacity: 1 !important; }
 body.welcome .flow::after { background: none; }
 /* the five logo colors: cyan, blue, violet, pink, orange */
 body.welcome .flow b { opacity: .75; }
-body.welcome .flow .fa { background: radial-gradient(closest-side, #fb923c 0%, #fb923c 15%, transparent 100%); }
-body.welcome .flow .fb { background: radial-gradient(closest-side, #22d3ee 0%, #22d3ee 15%, transparent 100%); opacity: .6; }
-body.welcome .flow .fc { background: radial-gradient(closest-side, #f472b6 0%, #f472b6 15%, transparent 100%); }
-body.welcome .flow .fd { background: radial-gradient(closest-side, #a78bfa 0%, #a78bfa 15%, transparent 100%); }
+body.welcome .flow .fa { background: radial-gradient(closest-side, var(--g1, #fb923c) 0%, var(--g1, #fb923c) 15%, transparent 100%); }
+body.welcome .flow .fb { background: radial-gradient(closest-side, var(--g2, #22d3ee) 0%, var(--g2, #22d3ee) 15%, transparent 100%); opacity: .6; }
+body.welcome .flow .fc { background: radial-gradient(closest-side, var(--g3, #f472b6) 0%, var(--g3, #f472b6) 15%, transparent 100%); }
+body.welcome .flow .fd { background: radial-gradient(closest-side, var(--g4, #a78bfa) 0%, var(--g4, #a78bfa) 15%, transparent 100%); }
 .flow .fe { display: none; }
 body.welcome .flow .fe { display: block; width: 70vmax; height: 70vmax; left: 10vmax; top: 20vmax; opacity: .55;
-  background: radial-gradient(closest-side, #60a5fa 0%, #60a5fa 15%, transparent 100%); animation: flowB 27s ease-in-out infinite alternate-reverse; }
+  background: radial-gradient(closest-side, var(--g5, #60a5fa) 0%, var(--g5, #60a5fa) 15%, transparent 100%); animation: flowB 27s ease-in-out infinite alternate-reverse; }
 body.welcome .flow::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #0e0a1840; }
 @media (prefers-color-scheme: dark) { #shareBack .cbar { background: #3a3a44; } #shareBack .clbl { color: #a8a8b3; } }
 /* update 37: Apple-style slider: just the bar (no knob); it gets thicker while you hold it, and drags from anywhere */
@@ -577,7 +578,7 @@ button.apcard b { font-size: 16px; }
 .apparty .pic img { width: 100%; height: 100%; object-fit: cover; }
 .apparty b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .apparty .s { display: block; font-size: 12.5px; color: #ffffffa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.apparty .livep { font-size: 10px; font-weight: 800; background: #22c55e; color: #06290f; border-radius: 99px; padding: 2px 7px; margin-right: 5px; }
+.apparty .livep { font-size: 10px; font-weight: 800; background: var(--live, #22c55e); color: var(--live-on, #06290f); border-radius: 99px; padding: 2px 7px; margin-right: 5px; }
 .apgo { margin-left: auto; height: 32px; padding: 0 14px; border-radius: 99px; border: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; flex: none; background: #ffffff2e; color: #fff; }
 .apgo.w { background: #fff; color: #1a1024; }
 button.apcardbtn { width: 100%; border: 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
@@ -637,7 +638,7 @@ html.appauth .outbar { display: none; }
 .hlsong { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hlbtns { display: flex; flex-direction: column; gap: 8px; flex: none; }
 .apbtn.g { background: #ffffff26; color: #fff; }
-.livep { font-size: 10px; font-weight: 800; background: #22c55e; color: #06290f; border-radius: 99px; padding: 2px 7px; }
+.livep { font-size: 10px; font-weight: 800; background: var(--live, #22c55e); color: var(--live-on, #06290f); border-radius: 99px; padding: 2px 7px; }
 .hltiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .hltile { flex-direction: column; align-items: flex-start; gap: 3px; cursor: pointer; min-width: 0; }
 .hltile b { font-size: 14.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1018,7 +1019,7 @@ html.appauth .outbar { display: none; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=48"></script>
+<script src="i18n.js?v=49"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
 <script src="common.js?v=18"></script>
@@ -1248,7 +1249,7 @@ async function join() {
   if (!name) return toast(t("err.name_required"), true);
   $("joinBtn").disabled = true;
   try {
-    guest = { id: await rpc("join_party", { p_code: code, p_name: name, p_device: deviceId(), p_invite: INVITE || null }), name };
+    guest = { id: await rpc("join_party", { p_code: code, p_name: name, p_device: deviceId(), p_invite: INVITE || null }), name, code };
     saveGuest(guest); paintMe(); await refresh();
   }
   catch (e) { if (e.code === "not_allowed") { nopeDefault(); show("nope"); } else toast(friendly(e), true); }
@@ -2017,8 +2018,9 @@ function playBye(d) {   // update 28: the new film
   const kind = top ? (top.kind || (host ? "party" : d.top_mine ? "mine" : "party")) : "";
   const songLabel = host ? t("bye.fav") : kind === "mine" ? t("bye.top") : kind === "hyped" ? t("bye.tophyped") : t("bye.topparty");
   const sk = (x) => x ? String(x.uri || "").toLowerCase() || `${x.title || ""}|${x.artist || ""}`.toLowerCase() : "";
-  const mineS = host ? null : (d.mine !== undefined ? d.mine : kind === "mine" ? top : null);
-  const hypedS = host ? null : (d.hyped !== undefined ? d.hyped : kind === "hyped" ? top : null);
+  // update 49: the host gets their own songs too (their top song and the one they hyped)
+  const mineS = d.mine !== undefined ? d.mine : !host && kind === "mine" ? top : null;
+  const hypedS = d.hyped !== undefined ? d.hyped : !host && kind === "hyped" ? top : null;
   const ptop = d.party_top && d.party_top.title ? d.party_top : (host && top && top.title ? top : null);
   const mySongs = [];
   if (mineS && mineS.title) mySongs.push({ s: mineS, k: "mine", label: t("bye.top") });
@@ -2728,7 +2730,10 @@ partyAuthReady.then(async () => {
   }
   if (window.partyAuthError) toast(t("acct.failed"), true);
   const want = location.hash.slice(1);                                 // update 45: index.html#library etc.
-  if ((guest = loadGuest())) {
+  guest = loadGuest();
+  // update 49: signed in and opened a link or QR code for a different party: go straight in with your account name
+  if (guest && ACCT() && code && guest.code && guest.code !== code && !HOSTINV) { leaveSpot(); forgetGuest(); }
+  if (guest) {
     if (window.partyAuthJustSignedIn) { try { await rpc("link_account", { p_guest: guest.id }); } catch {} toast(t("acct.welcome", { name: partyAuth.firstName() })); }
     acctMount();
     start();     // a guest pass works even when the link's code is old
@@ -2737,6 +2742,7 @@ partyAuthReady.then(async () => {
   else if (/^HOST-[A-Z0-9]{4}$/.test(HOSTINV)) show("hostinv");
   else if (ACCT() && !code) { acctMount(); acctGo(ACCT_PAGES.includes(want) ? want : "home", false); afterSignIn(); }   // update 45, 46
   else if (!code) show("nocode");
+  else if (ACCT()) { acctMount(); if (!(await acctJoin(code, null, INVITE)) && screenNow !== "nope") show("join"); }   // update 49: no name page
   else { acctMount(); show("join"); }
 });
 
@@ -2844,12 +2850,12 @@ function paintHomeBack() {
   $("hbGo").onclick = () => acctGo("party");
 }
 // update 48: Rejoin takes you straight into the party with your account name
-async function acctJoin(c, note) {
-  if (guest) forgetGuest();
+async function acctJoin(c, note, invite) {
+  if (guest) { if (String(guest.code || "") !== String(c || "").toUpperCase()) leaveSpot(); forgetGuest(); }
   code = String(c || "").toUpperCase(); state = null;
   history.replaceState(null, "", `${location.pathname}?code=${encodeURIComponent(code)}#party`);
   const name = partyAuth.firstName() || "Guest";
-  try { guest = { id: await rpc("join_party", { p_code: code, p_name: name, p_device: deviceId(), p_invite: null }), name }; }
+  try { guest = { id: await rpc("join_party", { p_code: code, p_name: name, p_device: deviceId(), p_invite: invite || null }), name, code }; }
   catch (e) { if (e.code === "not_allowed") { nopeDefault(); show("nope"); } else toast(friendly(e), true); return false; }
   saveGuest(guest); spotSeen(); acctNav.set({ inParty: true }); start(); acctGo("party", false);
   if (note) toast(note);
@@ -3063,7 +3069,7 @@ setInterval(paintTime, 1000);
   <audio id="byeAudio" preload="auto" playsinline></audio>
   <div id="byeScenes"></div>
   <div class="tap" id="byeTap" data-i18n="bye.tap">Tap to skip</div>
-  <div class="gatebtn" id="byeGate" aria-hidden="true"><b data-i18n="bye.start">Tap to start</b><span data-i18n="bye.start2">Your party wrap, with sound</span></div>
+  <div class="gatebtn" id="byeGate" aria-hidden="true"><b data-i18n="bye.start">Tap to start</b><span data-i18n="bye.start2">Your Party's Highlight, with sound</span></div>
 </div>
 </body>
 </html>

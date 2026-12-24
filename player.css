@@ -77,7 +77,9 @@ button { cursor: pointer; }
              transition: transform .15s, background-color .2s; }
 .act.primary .ring { background: #fff; color: var(--tint); }
 .act.on .ring { background: #ffd23f; color: #3a2a00; }
-.act.primary.on .ring { background: #ff7a45; color: #fff; }
+.act.primary.on .ring { background: var(--hypebg, #ff7a45); color: #fff; }
+/* update 49: the Share icon matches the app's size */
+#shareBtn svg { width: 24px; height: 24px; }
 .act:active .ring { transform: scale(.92); }
 .act small { font-size: 12px; font-weight: 500; color: #ffffffb3; margin-top: -4px; }
 .act:disabled { opacity: .45; }
