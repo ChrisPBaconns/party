@@ -162,6 +162,10 @@ body.idle-mouse { cursor: none; }
 @keyframes flowC { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(18%, -26%) rotate(160deg) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .flow b { animation: none; } }
 #flow { position: absolute; inset: 0; z-index: -1; }
+/* update 55: a black video that never stops, behind everything. TVs don't fall asleep while a video plays full screen. */
+#awake { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; pointer-events: none; }
+touch-controls { display: none !important; }
+#timing { position: fixed; right: 14px; bottom: 8px; z-index: 5; font: 600 clamp(13px, 1.4vw, 40px) ui-monospace, Menlo, Consolas, monospace; color: #ffffffa6; }
 #flow::after { background: linear-gradient(180deg, #0000 0%, #00000014 40%, #00000073 100%); }
 /* update 52: lyrics fade out while the next song blends in */
 #lines { transition: opacity .6s; } #lines.blend { opacity: 0; transition: opacity 2.5s; }
@@ -235,9 +239,9 @@ body.idle-mouse { cursor: none; }
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=54"></script>
+<script src="i18n.js?v=55"></script>
 <script src="common.js?v=9"></script>
-<script src="songclock.js?v=54"></script>
+<script src="songclock.js?v=55"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 // If the browser still has an older translations file, show the page's built-in English
@@ -499,7 +503,7 @@ async function refresh() {
 
 // ---------------- update 53: a TV can stay open for weeks. When the website has a newer version of this page, it loads it
 // by itself, between two songs (or while nothing plays), never in the middle of one.
-const VER = 54;
+const VER = 55;
 let newest = VER, lastKey = null;
 async function checkVersion() {
   try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) newest = +(await r.json()).v || VER; } catch {}
@@ -515,6 +519,44 @@ checkVersion(); setInterval(checkVersion, 300000);
 // Keep the screen on, and hide the mouse when it isn't moving.
 async function stayAwake() { try { if (navigator.wakeLock && document.visibilityState === "visible") await navigator.wakeLock.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", stayAwake); stayAwake();
+// update 55: a TV ignores the line above and goes to sleep on its own, so it gets two more reasons to stay on.
+const TVSET = CAST || /Web0S|webOS|Tizen|SMART-TV|SmartTV|BRAVIA/i.test(navigator.userAgent);
+let awakeV = null;
+function awakeVideo() {
+  if (!awakeV) {
+    awakeV = document.createElement("video"); awakeV.id = "awake"; awakeV.muted = awakeV.loop = awakeV.playsInline = awakeV.autoplay = true;
+    awakeV.setAttribute("muted", ""); awakeV.setAttribute("aria-hidden", "true"); awakeV.src = "awake.mp4"; document.body.prepend(awakeV);
+  }
+  if (awakeV.paused) awakeV.play().catch(() => {});
+}
+if (TVSET) { awakeVideo(); setInterval(awakeVideo, 20000); }
+// On Google Cast an app that plays nothing is closed after a few minutes. This is Google's own switch for pages like this one.
+// It also hears "cast" pressed again on the Host page, and loads the page fresh.
+if (CAST) {
+  const js = document.createElement("script");
+  js.src = "https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js";
+  js.onload = () => {
+    try {
+      const ctx = cast.framework.CastReceiverContext.getInstance(), o = new cast.framework.CastReceiverOptions();
+      o.disableIdleTimeout = true; o.skipPlayersLoad = true; o.statusText = "Queue Up!";
+      ctx.addCustomMessageListener("urn:x-cast:com.madmod.dashcast", (e) => {
+        try { const d = typeof e.data === "string" ? JSON.parse(e.data) : e.data, u = new URL(d.url, location.href);
+          if (u.origin === location.origin) { u.searchParams.set("r", Date.now()); location.replace(u.href); } } catch {}
+      });
+      ctx.start(o);
+    } catch (e) { console.warn("cast", e); }
+  };
+  document.head.append(js);
+}
+// update 55: for the first 3 minutes, a small line with this page's version and the song's time, to compare with a phone.
+{
+  const box = document.createElement("div"), t0 = performance.now(); box.id = "timing"; document.body.append(box);
+  const tick = setInterval(() => {
+    if (performance.now() - t0 > 180000) { clearInterval(tick); box.remove(); return; }
+    const np = !asking && state && state.now_playing, p = songPos(np || null);
+    box.textContent = `v${VER}` + (p == null ? "" : ` · ${Math.floor(p / 60)}:${String(Math.floor(p % 60)).padStart(2, "0")} · ±${CLK.rtt < Infinity ? Math.round(CLK.rtt / 2) : "?"} ms${np.clock ? "" : " · no clock"}`);
+  }, 100);
+}
 let mouseTimer;
 addEventListener("mousemove", () => { document.body.classList.remove("idle-mouse"); clearTimeout(mouseTimer); mouseTimer = setTimeout(() => document.body.classList.add("idle-mouse"), 2500); });
 document.body.classList.add("idle-mouse");

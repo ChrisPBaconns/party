@@ -982,7 +982,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=54"></script>
+<script src="i18n.js?v=55"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1932,7 +1932,7 @@ function spkKind() {
   return t("spk.devname.computer");
 }
 function spkLoad() {                                   // load the web speaker early, so a tap starts sound at once (iPhone)
-  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=54").then((m) => (SPK.M = m)).catch((e) => { SPK.mod = null; throw e; });
+  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=55").then((m) => (SPK.M = m)).catch((e) => { SPK.mod = null; throw e; });
   return SPK.mod;
 }
 async function spkWake() {
