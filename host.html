@@ -566,6 +566,10 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
         <button class="ghost small" id="tvNewCode" data-i18n="h.tv.newcode">New display code</button>
       </div>
       <p class="muted" style="margin:0 0 8px" data-i18n="h.tv.codenote">Separate from the party code, so “New code” doesn't turn your TV off.</p>
+      <!-- update 44: the Party Screen's own language (only the display link changes) -->
+      <div class="muted" style="margin:4px 0 6px" data-i18n="h.tv.lang">Party Screen language</div>
+      <div class="seg" id="tvLang" role="group" data-i18n-aria="h.tv.lang" aria-label="Party Screen language" style="margin-bottom:12px">
+        <button type="button" data-tvlang="en" aria-pressed="false">English</button><button type="button" data-tvlang="es" aria-pressed="false">Español</button></div>
       <label class="check"><input type="checkbox" id="tvLyrics"> <span data-i18n="h.tv.lyrics">Show lyrics on the display (when a song has them)</span></label>
       <label class="check"><input type="checkbox" id="tvQr"> <span data-i18n="h.tv.qr">Show “Scan to add songs” QR code on the display</span></label>
       <label class="check"><input type="checkbox" id="tvWifi"> <span data-i18n="h.tv.wifiqr">Show Wi-Fi QR code on the display</span></label>
@@ -633,7 +637,8 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <label class="check"><input type="checkbox" id="lyricsOn"> <span data-i18n="h.lyrics">Show live lyrics on guests' phones (when a song has them)</span></label>
       <label class="check"><input type="checkbox" id="guestVol"> <span data-i18n="h.guestvol">Guests can change the volume</span></label>
       <label class="check"><input type="checkbox" id="skipVotes"> <span data-i18n="h.skipvotes">Guests can vote to skip</span></label>
-      <label class="check"><input type="checkbox" id="wrapOn"> <span data-i18n="h.wrap">Party wrap: everyone gets a short video of the party when it ends</span></label>
+      <label class="sw" style="margin:8px 0 12px"><span class="grow" data-i18n="h.wrap">Party wrap: everyone gets a short video of the party when it ends</span>
+        <input type="checkbox" class="tog" id="wrapOn"></label>
       <label class="muted" for="skipPct" data-i18n="h.skippct">Share of people here needed to skip (%)</label>
       <div class="row" style="margin:6px 0 12px"><input id="skipPct" type="number" min="10" max="100"><button class="small" id="saveSkipPct" data-i18n="save">Save</button></div>
       <label class="muted" for="skipMin" data-i18n="h.skipmin">But never fewer than this many votes</label>
@@ -785,7 +790,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 </div>
 <script src="config.js"></script>
 <script src="auth.js?v=23"></script>
-<script src="i18n.js?v=42"></script>
+<script src="i18n.js?v=44"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1023,6 +1028,7 @@ function render(s) {
     $("tvLink").textContent = tvLink(s.display_code);
   }
   $("tvLyrics").checked = s.tv_lyrics !== false;
+  if (!tvLangBusy) document.querySelectorAll("#tvLang [data-tvlang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tvlang === (s.display_lang || "en")));
   $("tvQr").checked = s.tv_qr !== false;
   $("tvWifi").checked = !!s.tv_wifi;
   renderCast(s);
@@ -1121,13 +1127,8 @@ function renderSpeakers(s) {
   $("voiceNote").classList.toggle("hidden", !$("voiceNote").textContent);
 }
 
-// The TV shows its words in the same language as this page.
-let sentLang = null;
-function sendLang() {
-  if ((!pw && !acct) || sentLang === LANG) return;    // update 42: hosts signed in with their account too
-  sentLang = LANG;
-  rpc("host_action", { p_pin: pw || "", p_action: "set_display_lang", p_value: LANG }).catch(() => (sentLang = null));
-}
+// update 44: the Party Screen has its own language (Party Screen page), so this page no longer sends its own
+function sendLang() {}
 
 async function refresh() {
   if (!hostOn()) return;
@@ -1168,6 +1169,15 @@ $("saveFavMin").onclick = () => act("set_fav_min", null, $("favMin").value).then
 $("guestVol").onchange = () => act($("guestVol").checked ? "guest_volume_on" : "guest_volume_off");
 $("autoplay").onchange = () => act($("autoplay").checked ? "autoplay_on" : "autoplay_off");
 $("lyricsOn").onchange = () => act($("lyricsOn").checked ? "lyrics_on" : "lyrics_off");
+// update 44: only the Party Screen changes; this page and the app keep their own language
+let tvLangBusy = false;
+document.querySelectorAll("#tvLang [data-tvlang]").forEach((b) => (b.onclick = async () => {
+  const l = b.dataset.tvlang;
+  document.querySelectorAll("#tvLang [data-tvlang]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  tvLangBusy = true;
+  if (await act("set_display_lang", null, l)) toast(t("h.saved"));
+  tvLangBusy = false;
+}));
 $("tvLyrics").onchange = () => act($("tvLyrics").checked ? "tv_lyrics_on" : "tv_lyrics_off");
 $("tvQr").onchange = () => act($("tvQr").checked ? "tv_qr_on" : "tv_qr_off");
 let wifiDirty = false;
