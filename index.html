@@ -553,6 +553,16 @@ body.hasan #mine.screen, body.hasan .acctpage.screen { max-width: 760px; }
 .aph { font-size: 32px; font-weight: 800; margin: 4px 0 0; letter-spacing: -.01em; }
 .apsub { color: #ffffffa6; margin: 0 0 6px; font-size: 15px; }
 .apcard { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 20px; background: #ffffff1a; border: 1px solid #ffffff22; color: #fff; text-align: left; font: inherit; }
+/* update 48: "You're in" card on Home while you're in a party */
+#homeBack { flex-direction: column; align-items: stretch; gap: 10px; border-color: #ffffff55; }
+#homeBack .hbk { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #ffffffb3; font-weight: 700; }
+#homeBack .hbnp { display: flex; align-items: center; gap: 12px; }
+#homeBack .hbart { width: 48px; height: 48px; border-radius: 9px; flex: none; background: #ffffff22 center/cover; display: grid; place-items: center; font-size: 22px; }
+#homeBack b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#homeBack .s { display: block; font-size: 13px; color: #ffffffa6; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#homeBack .hbgo { min-height: 44px; border-radius: 999px; background: #fff; color: #111; font-weight: 800; border: none; font: inherit; font-weight: 800; cursor: pointer; }
+label.fpick { position: relative; overflow: hidden; }
+label.fpick input.fcover { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; margin: 0; padding: 0; border: 0; }
 button.apcard { cursor: pointer; } button.apcard .s { display: block; font-size: 13px; color: #ffffffa6; margin-top: 2px; }
 button.apcard b { font-size: 16px; }
 .apcard .chev { margin-left: auto; font-size: 22px; opacity: .6; }
@@ -778,11 +788,13 @@ html.appauth .outbar { display: none; }
       <button type="button" class="apcard hltile" id="hlT2"><span class="hllbl" data-i18n="hl.next">Up next</span><b id="hlNext"></b><span class="s" id="hlNextS"></span></button>
       <button type="button" class="apcard hltile" id="hlT3"><span class="hllbl" data-i18n="hl.guests">Guests here</span><b id="hlHere"></b></button></div>
   </div>
+  <div class="apcard hidden" id="homeBack"><div class="hbk" id="homeBackSub"></div>
+    <div class="hbnp"><span class="hbart" id="hbArt"></span><span style="flex:1;min-width:0"><b id="hbSong"></b><span class="s" id="hbBy"></span></span></div>
+    <button type="button" class="hbgo" id="hbGo" data-i18n="home.back">Back to the party</button></div>
   <div class="apcard apjoin" id="homeJoinCard"><b style="flex:none" data-i18n="home.join">Join a party</b>
     <form id="homeJoin" autocomplete="off"><label for="homeCode" class="sr" data-i18n="start.code">Party code</label>
       <input id="homeCode" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="CODE" enterkeyhint="go">
       <button type="submit" class="apbtn" data-i18n="join.btn">Join</button></form></div>
-  <button type="button" class="apcard hidden" id="homeBack"><span><b data-i18n="home.back">Back to the party</b><span class="s" id="homeBackSub"></span></span><span class="chev" aria-hidden="true">›</span></button>
   <button type="button" class="apcard" id="homeHost"><span><b id="homeHostT"></b><span class="s" id="homeHostS"></span></span><span class="chev" aria-hidden="true">›</span></button>
   <div class="aplbl" id="homeRecent" data-i18n="home.livenow">Live now · tap to rejoin</div>
   <div class="apgrid" id="homeList"></div>
@@ -794,7 +806,7 @@ html.appauth .outbar { display: none; }
   <p class="apsub" data-i18n="set.sub">Your account, on any device.</p>
   <div class="apcard apset">
     <div class="aprow"><span style="display:flex;align-items:center;gap:12px;min-width:0"><span class="apav" id="setAv"></span><span style="min-width:0"><b id="setWho" style="display:block"></b><span id="setMail" style="font-size:13px;color:#ffffffa6"></span></span></span>
-      <span class="setph"><label class="apgo w" id="setPhotoBtn"><input type="file" id="setPhoto" accept="image/*" hidden><span data-i18n="set.photo">Change photo</span></label><button type="button" class="apgo hidden" id="setPhotoDel" data-i18n="set.photo.del">Remove</button></span></div>
+      <span class="setph"><label class="apgo w fpick" id="setPhotoBtn"><input type="file" id="setPhoto" accept="image/*" class="fcover"><span data-i18n="set.photo">Change photo</span></label><button type="button" class="apgo hidden" id="setPhotoDel" data-i18n="set.photo.del">Remove</button></span></div>
     <div class="aprow" style="flex-direction:column;align-items:stretch;gap:8px"><b data-i18n="set.name">Name</b>
       <div class="apname"><input id="setName" maxlength="24" autocomplete="nickname"><button type="button" class="apbtn" id="setNameSave" data-i18n="save">Save</button></div>
       <span style="font-size:12.5px;color:#ffffffa6" data-i18n="set.namehelp">Guests see this name next to the songs you add.</span></div>
@@ -1006,12 +1018,12 @@ html.appauth .outbar { display: none; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=45"></script>
+<script src="i18n.js?v=48"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
 <script src="common.js?v=18"></script>
 <script>
-const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
+let code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();   // update 48: let, so Rejoin can switch parties
 const HOSTINV = (new URLSearchParams(location.search).get("host") || "").trim().toUpperCase();   // update 21: host invite link
 const INVITE = (new URLSearchParams(location.search).get("i") || "").trim();   // who sent this invite (only the host sees it)
 // update 22: app mode. The iPhone app opens this page with ?app=1&name=...&g=<guest id it remembers for this party>
@@ -1253,7 +1265,7 @@ $("saveName").onclick = async () => {
   catch (e) { handleErr(e); }
 };
 $("newName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("saveName").click(); });
-$("leave").onclick = () => { forgetGuest(); close("nameBack"); show("join"); };
+$("leave").onclick = () => { leaveSpot(); forgetGuest(); close("nameBack"); show("join"); };
 
 // ---------------- search / add (the search sheet stays open; swipe it down when you're done)
 const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>';
@@ -1841,8 +1853,11 @@ async function refresh() {
     const s = await rpc("get_state", { p_guest: guest.id });
     if (s.status === "waiting" && screenNow === "mine") return;
     if (s.status === "waiting") { $("waitHi").textContent = t("wait.hi", { name: guest.name }); show("wait"); return; }
-    if (screenNow !== "party" && screenNow !== "mine") { const wasWaiting = screenNow === "wait"; show("party"); paintMe(); if (wasWaiting) toast(t("wait.in")); }
+    // update 48: on a web browser signed in, Home, Settings, Library and History stay where you put them
+    const stay = ACCT() && ["home", "settings", "mine"].includes(screenNow);
+    if (screenNow !== "party" && screenNow !== "mine" && !stay) { const wasWaiting = screenNow === "wait"; show("party"); paintMe(); if (wasWaiting) toast(t("wait.in")); }
     render(s);
+    if (screenNow === "home") paintHomeBack();
   }
   catch (e) {
     if (e.code === "not_allowed") turnedAway();
@@ -2816,10 +2831,33 @@ $("hlInvite").onclick = () => (location.href = "host.html#invite");
 $("hlT1").onclick = () => (location.href = "host.html#guests");
 $("hlT2").onclick = () => (location.href = "host.html#home");
 $("hlT3").onclick = () => (location.href = "host.html#guests");
+function paintHomeBack() {
+  $("homeBack").classList.toggle("hidden", !guest);
+  if (!guest) return;
+  const np = state && state.now_playing;
+  $("homeBackSub").textContent = t("home.back.sub", { name: (state && state.party_name) || t("party") });
+  $("hbSong").textContent = np ? np.title || "" : t("hl.nothing");
+  $("hbBy").textContent = np ? np.artist || "" : "";
+  const art = np && np.image;
+  $("hbArt").style.backgroundImage = art ? `url("${String(art).replace(/"/g, "%22")}")` : "";
+  $("hbArt").textContent = art ? "" : "🎵";
+  $("hbGo").onclick = () => acctGo("party");
+}
+// update 48: Rejoin takes you straight into the party with your account name
+async function acctJoin(c, note) {
+  if (guest) forgetGuest();
+  code = String(c || "").toUpperCase(); state = null;
+  history.replaceState(null, "", `${location.pathname}?code=${encodeURIComponent(code)}#party`);
+  const name = partyAuth.firstName() || "Guest";
+  try { guest = { id: await rpc("join_party", { p_code: code, p_name: name, p_device: deviceId(), p_invite: null }), name }; }
+  catch (e) { if (e.code === "not_allowed") { nopeDefault(); show("nope"); } else toast(friendly(e), true); return false; }
+  saveGuest(guest); spotSeen(); acctNav.set({ inParty: true }); start(); acctGo("party", false);
+  if (note) toast(note);
+  return true;
+}
 async function paintHome() {
   $("homeHi").textContent = t("home.hi", { name: partyAuth.firstName() });
-  $("homeBack").classList.toggle("hidden", !guest);
-  if (guest) { $("homeBackSub").textContent = t("home.back.sub", { name: (state && state.party_name) || t("party") }); $("homeBack").onclick = () => acctGo("party"); }
+  paintHomeBack();
   paintHostCard();
   $("homeList").innerHTML = `<p class="mempty">…</p>`;
   let list = [];
@@ -2834,10 +2872,39 @@ async function paintHome() {
     : `<p class="apcard mempty" style="grid-column:1/-1;justify-content:center;font-size:14px;color:#ffffffbf">${esc(t("home.nolive"))}</p>`;
   $("homeList").querySelectorAll("[data-rejoin]").forEach((b) => (b.onclick = async () => {
     const p = list[+b.dataset.rejoin]; b.disabled = true;
-    try { const c = await rpc("rejoin_code", { p_pid: p.pid }); location.href = `${location.pathname}?code=${encodeURIComponent(c)}`; }
-    catch { toast(t("home.closed"), true); b.disabled = false; }
+    let c = null;
+    try { c = await rpc("rejoin_code", { p_pid: p.pid }); } catch { toast(t("home.closed"), true); b.disabled = false; return; }
+    if (!(await acctJoin(c))) b.disabled = false;
   }));
 }
+// ---------------- update 48: your party follows your account on every device
+const SPOT = "qu_spot_seen";
+let spotNow = 0;
+const spotSeen = () => { try { localStorage.setItem(SPOT, String(spotNow || Date.now() / 1000)); } catch {} };
+function leaveSpot() { if (guest) rpc("leave_party", { p_guest: guest.id }).catch(() => {}); spotSeen(); }
+async function spotCheck() {
+  const signed = APP ? !!(window.partyAuthToken && (await window.partyAuthToken())) : ACCT();
+  if (!signed || document.hidden || byeShown) return;
+  let d = null; try { d = await rpc("my_spot", { p_guest: guest ? guest.id : null }); } catch { return; }
+  if (!d) return;
+  spotNow = d.now || 0;
+  if (guest && d.left) {                                   // you left this party on another device
+    if (APP) return toApp({ type: "leftElsewhere" });
+    forgetGuest(); state = null; spotSeen();
+    acctNav.set({ inParty: false, party: "" });
+    acctGo("home"); toast(t("spot.left"));
+    return;
+  }
+  if (APP || guest || !d.live || !d.live.pid) return;
+  let seen = 0; try { seen = +localStorage.getItem(SPOT) || 0; } catch {}
+  if (!seen) return spotSeen();                            // first time on this browser: only what happens from now on
+  if (d.live.at <= seen) return;
+  spotSeen();
+  let c = null; try { c = await rpc("rejoin_code", { p_pid: d.live.pid }); } catch { return; }
+  await acctJoin(c, t("spot.joined", { name: d.live.name || t("party") }));
+}
+setInterval(spotCheck, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) spotCheck(); });
 async function watchWrap(id) {
   let d = null;
   try { d = await rpc("night_highlight", { p_session: id }); } catch {}

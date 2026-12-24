@@ -92,7 +92,12 @@
   button.waitcard { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 0; margin-top: 14px; padding: 14px;
                     background: var(--card); color: var(--text); font-weight: 400; border: 1px solid var(--card-border); border-radius: var(--radius); }
   .pillbtn { background: var(--go); color: var(--on-go); border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 14px; flex: none; }
+  label.fpick { position: relative; overflow: hidden; }
+  label.fpick input.fcover { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; margin: 0; padding: 0; border: 0; }
   label.sw { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  label.check.sw { justify-content: space-between; }
+  label.check.sw > span:first-child { flex: 1; }
+  .lim label.check.sw > span:first-child { flex: none; }
   input.tog { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 99px; background: var(--line); position: relative;
               flex: none; cursor: pointer; margin: 0; transition: background .15s; }
   input.tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 99px; background: #fff;
@@ -282,6 +287,7 @@ html.appauth input[type=text], html.appauth input[type=password], html.appauth i
 html.appauth select, html.appauth textarea { background: rgba(255,255,255,.10); color: #fff; border-color: rgba(255,255,255,.18); border-radius: 14px; }
 html.appauth .seg button[aria-pressed="true"] { background: #fff; color: #2a1030; }
 html.appauth .warn { color: #fde68a; }
+html.appauth input.tog { background: #ffffff38; }
 html.appauth input.tog:checked { background: #22c55e; }
 html.appauth .picon-emo button[aria-pressed="true"] { background: rgba(255,255,255,.9); }
 /* update 24: party icon picker */
@@ -353,6 +359,7 @@ html.glass .burger { background: rgba(255,255,255,.1); }
 html.glass input[type=text], html.glass input[type=password], html.glass input[type=number], html.glass input:not([type]) { border-radius: 999px; }
 html.glass .label { color: rgba(255,255,255,.62); }
 html.glass .qr { background: #fff; }
+html.glass input.tog { background: #ffffff38; }
 html.glass input.tog:checked { background: #22c55e; }
 html.appsec #nav, html.appsec .mtop, html.appsec #scrim, html.appsec #mini, html.appsec .ptitle { display: none !important; }
 html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
@@ -546,7 +553,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       </div>
 
       <div class="sub2">
-        <label class="check" style="justify-content:space-between"><span style="font-weight:700" data-i18n="h.dj">AI DJ voice</span><input type="checkbox" id="djVoice"></label>
+        <label class="check" style="justify-content:space-between"><span style="font-weight:700" data-i18n="h.dj">AI DJ voice</span><input type="checkbox" class="tog" id="djVoice"></label>
         <p class="muted" style="margin:0 0 8px;font-size:13px" data-i18n="h.dj.text">Says a short line over some song changes, like “That was Drew's pick… here's one for the dance floor.”</p>
         <div class="row" style="margin-bottom:8px">
           <label class="muted" for="djEvery" style="flex:none" data-i18n="h.dj.every">How often</label>
@@ -628,9 +635,9 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <div class="muted" style="margin:4px 0 6px" data-i18n="h.tv.lang">Party Screen language</div>
       <div class="seg" id="tvLang" role="group" data-i18n-aria="h.tv.lang" aria-label="Party Screen language" style="margin-bottom:12px">
         <button type="button" data-tvlang="en" aria-pressed="false">English</button><button type="button" data-tvlang="es" aria-pressed="false">Español</button></div>
-      <label class="check"><input type="checkbox" id="tvLyrics"> <span data-i18n="h.tv.lyrics">Show lyrics on the display (when a song has them)</span></label>
-      <label class="check"><input type="checkbox" id="tvQr"> <span data-i18n="h.tv.qr">Show “Scan to add songs” QR code on the display</span></label>
-      <label class="check"><input type="checkbox" id="tvWifi"> <span data-i18n="h.tv.wifiqr">Show Wi-Fi QR code on the display</span></label>
+      <label class="check sw"><span data-i18n="h.tv.lyrics">Show lyrics on the display (when a song has them)</span><input type="checkbox" class="tog" id="tvLyrics"></label>
+      <label class="check sw"><span data-i18n="h.tv.qr">Show “Scan to add songs” QR code on the display</span><input type="checkbox" class="tog" id="tvQr"></label>
+      <label class="check sw"><span data-i18n="h.tv.wifiqr">Show Wi-Fi QR code on the display</span><input type="checkbox" class="tog" id="tvWifi"></label>
       <div style="border-top:1px solid var(--line);margin:10px 0 0;padding-top:12px" id="castBox">
         <div style="font-weight:700;margin-bottom:4px" data-i18n="h.cast">Cast to a TV</div>
         <p class="muted" style="margin:0 0 10px" data-i18n="h.cast.text">Shows the Party Screen on a Chromecast or Google TV on your network. No laptop needed.</p>
@@ -647,7 +654,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <button id="castGo" data-i18n="h.cast.go">Cast</button>
           <button class="ghost" id="castStop" data-i18n="h.cast.stop">Stop casting</button>
         </div>
-        <label class="check"><input type="checkbox" id="castAuto"> <span data-i18n="h.cast.auto">Cast again by itself if the TV drops it</span></label>
+        <label class="check sw"><span data-i18n="h.cast.auto">Cast again by itself if the TV drops it</span><input type="checkbox" class="tog" id="castAuto"></label>
         <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.cast.apple">Apple TV: open the display link on an iPhone, iPad or Mac and use Screen Mirroring.</p>
       </div>
 
@@ -663,7 +670,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <label class="muted" for="wifiSec" style="flex:none" data-i18n="h.wifi.sec">Security</label>
           <select id="wifiSec" class="grow" style="min-height:40px;border-radius:12px;padding:0 10px"><option value="WPA" data-i18n="h.wifi.wpa">WPA</option><option value="nopass" data-i18n="h.wifi.open">None</option></select>
         </div>
-        <label class="check"><input type="checkbox" id="wifiHidden"> <span data-i18n="h.wifi.hidden">Hidden network</span></label>
+        <label class="check sw"><span data-i18n="h.wifi.hidden">Hidden network</span><input type="checkbox" class="tog" id="wifiHidden"></label>
         <button id="wifiSave" style="width:100%;margin-top:6px" data-i18n="h.wifi.save">Save Wi-Fi</button>
       </div>
     </div>
@@ -679,7 +686,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <div class="picon-colors" id="iconColors"></div>
       <div class="picon-emo" id="iconEmo"></div>
       <div class="row" style="margin-top:12px;gap:8px">
-        <label class="small btnlike" id="iconPhotoBtn"><input type="file" id="iconPhoto" accept="image/*" hidden><span data-i18n="icon.photo">Use a photo</span></label>
+        <label class="small btnlike fpick" id="iconPhotoBtn"><input type="file" id="iconPhoto" accept="image/*" class="fcover"><span data-i18n="icon.photo">Use a photo</span></label>
         <button class="small ghostb" id="iconClear" data-i18n="icon.clear">No icon</button>
       </div>
       <p class="muted" style="margin:10px 0 0;font-size:13px" data-i18n="icon.note">The icon shows on everyone's player, the TV, invites, Home and Recent parties.</p>
@@ -691,10 +698,10 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <div class="row" style="margin:6px 0 12px"><input id="maxW" type="number" min="1" max="100"><button class="small" id="saveMax" data-i18n="save">Save</button></div>
       <label class="muted" for="votesR" data-i18n="h.votes">Upvotes needed to jump one round</label>
       <div class="row" style="margin:6px 0 12px"><input id="votesR" type="number" min="1" max="50"><button class="small" id="saveVotes" data-i18n="save">Save</button></div>
-      <label class="check"><input type="checkbox" id="autoplay"> <span data-i18n="h.autoplay">Autoplay similar songs when the line is empty</span></label>
-      <label class="check"><input type="checkbox" id="lyricsOn"> <span data-i18n="h.lyrics">Show live lyrics on guests' phones (when a song has them)</span></label>
-      <label class="check"><input type="checkbox" id="guestVol"> <span data-i18n="h.guestvol">Guests can change the volume</span></label>
-      <label class="check"><input type="checkbox" id="skipVotes"> <span data-i18n="h.skipvotes">Guests can vote to skip</span></label>
+      <label class="check sw"><span data-i18n="h.autoplay">Autoplay similar songs when the line is empty</span><input type="checkbox" class="tog" id="autoplay"></label>
+      <label class="check sw"><span data-i18n="h.lyrics">Show live lyrics on guests' phones (when a song has them)</span><input type="checkbox" class="tog" id="lyricsOn"></label>
+      <label class="check sw"><span data-i18n="h.guestvol">Guests can change the volume</span><input type="checkbox" class="tog" id="guestVol"></label>
+      <label class="check sw"><span data-i18n="h.skipvotes">Guests can vote to skip</span><input type="checkbox" class="tog" id="skipVotes"></label>
       <label class="sw" style="margin:8px 0 12px"><span class="grow" data-i18n="h.wrap">Party wrap: everyone gets a short video of the party when it ends</span>
         <input type="checkbox" class="tog" id="wrapOn"></label>
       <label class="muted" for="skipPct" data-i18n="h.skippct">Share of people here needed to skip (%)</label>
@@ -831,16 +838,16 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
     <div class="grip"></div>
     <h2 id="aiH"></h2>
     <p id="aiSub"></p>
-    <label class="check" id="aiIncl" style="gap:10px;justify-content:flex-start"><input type="checkbox" id="aiInclCb"> <span data-i18n="srv.code.ai">Include the AI DJ</span></label>
+    <label class="check sw" id="aiIncl" style="gap:10px;justify-content:space-between"><span data-i18n="srv.code.ai">Include the AI DJ</span><input type="checkbox" class="tog" id="aiInclCb"></label>
     <div id="aiLims">
       <b style="font-size:13px" data-i18n="srv.ai.long">How long each party</b>
       <div class="lim" style="margin:6px 0 12px"><input type="number" id="aiH1" min="0" max="24" value="2"><span class="muted" data-i18n="srv.ai.hours">hours</span><input type="number" id="aiM1" min="0" max="59" value="0"><span class="muted" data-i18n="srv.ai.min">min</span>
-        <label class="check" style="gap:6px;margin-left:auto"><input type="checkbox" id="aiNoTime"> <span class="muted" data-i18n="srv.ai.nolimit">No limit</span></label></div>
+        <label class="check sw" style="gap:6px;margin-left:auto"><span class="muted" data-i18n="srv.ai.nolimit">No limit</span><input type="checkbox" class="tog" id="aiNoTime"></label></div>
       <b style="font-size:13px" data-i18n="srv.ai.often">How often</b>
       <div class="lim" style="margin-top:6px"><input type="number" id="aiCnt" min="1" max="100" value="2"><span class="muted" data-i18n="srv.ai.per">parties per</span>
         <select id="aiPer"><option value="day" data-i18n="srv.ai.day">day</option><option value="week" data-i18n="srv.ai.week" selected>week</option><option value="month" data-i18n="srv.ai.month">month</option></select>
-        <label class="check" style="gap:6px;margin-left:auto"><input type="checkbox" id="aiNoCnt"> <span class="muted" data-i18n="srv.ai.nolimit">No limit</span></label></div>
-      <label class="check" id="aiRemL" style="gap:10px;justify-content:flex-start;margin-top:12px"><input type="checkbox" id="aiRem" checked> <span id="aiRemT"></span></label>
+        <label class="check sw" style="gap:6px;margin-left:auto"><span class="muted" data-i18n="srv.ai.nolimit">No limit</span><input type="checkbox" class="tog" id="aiNoCnt"></label></div>
+      <label class="check sw" id="aiRemL" style="gap:10px;justify-content:space-between;margin-top:12px"><span id="aiRemT"></span><input type="checkbox" class="tog" id="aiRem" checked></label>
     </div>
     <div class="row" style="gap:8px"><button type="button" id="aiOk" class="grow"></button><button type="button" id="aiNo" class="grow ghost" style="background:transparent;color:var(--text);border:2px solid var(--line)"></button></div>
     <p class="muted" style="font-size:12px;margin:0" id="aiFoot"></p>
@@ -849,7 +856,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=45"></script>
+<script src="i18n.js?v=48"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1142,8 +1149,8 @@ function renderSpeakers(s) {
   const chosen = new Set(s.speakers && s.speakers.length ? s.speakers : lead ? [lead] : []);
   if (!spDirty) {
     $("spList").innerHTML = list.length ? list.map((x) => `
-      <label class="check" style="justify-content:space-between"><span><input type="checkbox" value="${esc(x.id)}" ${chosen.has(x.id) ? "checked" : ""} style="vertical-align:middle">
-        ${esc(x.name)}${x.main ? ` <span class="muted">${esc(t("h.sp.thispc"))}</span>` : ""}</span><span class="muted">${esc(x.kind || "")}</span></label>`).join("")
+      <label class="check sw" style="justify-content:space-between"><span class="grow">${esc(x.name)}${x.main ? ` <span class="muted">${esc(t("h.sp.thispc"))}</span>` : ""}
+        <span class="muted" style="display:block;font-size:13px">${esc(x.kind || "")}</span></span><input type="checkbox" class="tog" value="${esc(x.id)}" ${chosen.has(x.id) ? "checked" : ""}></label>`).join("")
       : `<p class="muted">${esc(t("h.sp.none"))}</p>`;
     $("spList").querySelectorAll("input").forEach((i) => i.onchange = () => (spDirty = true));
   }
