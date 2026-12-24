@@ -1300,7 +1300,8 @@ function enterAcct() {
   acct = true; sessionStorage.setItem("party_host_acct", "1");
   $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden");
   go(page, false); refresh();
-  if (meNow && meNow.needs_setup && !APPH) openSetup();
+  // update 41: being approved keeps the party closed until you press Start party in the setup
+  if (meNow && (meNow.needs_setup || meNow.open === false) && !APPH) openSetup();
 }
 // update 36: before a new party starts, pick its name and photo (same as the app)
 // update 38: Server tab: the party wrap for guests in a web browser
@@ -1336,6 +1337,7 @@ function openSetup() {
     $("setupGo").disabled = true;
     const ok = await act("set_party_name", null, v);
     if (ok) await setWrap($("setupWrap").checked);   // update 37: party wrap on or off
+    if (ok && meNow && meNow.open === false) { await act("open"); meNow.open = true; }   // update 41: now the party opens
     $("setupGo").disabled = false;
     if (!ok) return;
     home.insertBefore(card, next);
