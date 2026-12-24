@@ -1987,7 +1987,8 @@ function playBye(d) {   // update 28: the new film
       ? Array.from({ length: 34 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${-(k * 0.83) % 9}s;animation-duration:${7 + (k % 5)}s;width:${3 + (k % 4)}px;height:${3 + (k % 4)}px"></i>`).join("") : "";
   };
   // update 33: how each scene comes in. The song's genre gets one of its own; the rest vary per guest, never twice in a row.
-  const POOL = { night: ["facezoom", "zoom", "stripes", "split"], awards: ["whip", "glitch", "wipe", "pixel"], song: ["flash", "circle", "split", "zoom"], ptop: ["flash", "zoom", "split", "pixel"], end: ["ink", "circle", "stripes", "frost"] };
+  // update 43: no more "pixel" (the grid of squares)
+  const POOL = { night: ["facezoom", "zoom", "stripes", "split"], awards: ["whip", "glitch", "wipe", "zoom"], song: ["flash", "circle", "split", "zoom"], ptop: ["flash", "zoom", "split", "wipe"], end: ["ink", "circle", "stripes", "frost"] };
   const GENRE = { latin: "circle", soul: "ink", pop: "stripes", holiday: "frost", edm: "glitch", hiphop: "zoom", rock: "wipe" };
   const FXD = { facezoom: ".75s", zoom: ".45s", stripes: ".8s", split: ".6s", whip: ".4s", glitch: ".5s", wipe: ".6s", pixel: ".6s", flash: ".3s", circle: ".75s", ink: "1.1s", frost: ".9s" };
   let trans = [];
