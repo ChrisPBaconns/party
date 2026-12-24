@@ -51,6 +51,15 @@
   body { margin: 0; }
   #loginMain { max-width: 560px; margin: 0 auto; padding: 18px 16px 90px; }
   #host { display: flex; min-height: 100dvh; }
+  /* update 45: signed in on a computer, the account bar sits on top and the host's sections run down the left, words only */
+  @media (min-width: 821px) {
+    body.hasan #host { padding-top: calc(52px + env(safe-area-inset-top)); }
+    body.hasan #nav { top: calc(52px + env(safe-area-inset-top)); height: calc(100dvh - 52px - env(safe-area-inset-top)); }
+    body.hasan #nav .navtop, body.hasan #nav .navlang { display: none; }
+    body.hasan .nav svg { display: none; }
+  }
+  .navhome { display: none; color: var(--dim); font-weight: 600; font-size: 14px; text-decoration: none; padding: 4px 12px 10px; }
+  body.anphone .navhome { display: block; }
   #nav { width: 236px; flex: none; position: sticky; top: 0; height: 100dvh; padding: 18px 12px; display: flex; flex-direction: column; gap: 2px;
          background: var(--card); border-right: 1px solid var(--line); overflow-y: auto; z-index: 30; }
   .navtop h1 { margin: 2px 8px 14px; font-size: 22px; }
@@ -335,6 +344,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
   </main>
   <div id="host" class="hidden">
     <nav id="nav" aria-label="Menu" data-i18n-aria="h.nav.menu">
+      <a class="navhome" href="index.html#home" id="navHome">‹ Queue Up!</a>
       <div class="navtop"><h1>Party <span>Host</span></h1></div>
       <button type="button" class="nav" data-go="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span data-i18n="h.nav.home">Home</span></button>
       <button type="button" class="nav" data-go="invite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg><span data-i18n="h.nav.invite">Invite &amp; join</span><span class="nb hidden" id="navBadge"></span></button>
@@ -789,8 +799,9 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
   </div>
 </div>
 <script src="config.js"></script>
-<script src="auth.js?v=23"></script>
-<script src="i18n.js?v=44"></script>
+<script src="auth.js?v=45"></script>
+<script src="acctnav.js?v=45"></script>
+<script src="i18n.js?v=45"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1149,10 +1160,21 @@ async function login() {
   }
 }
 
+// update 45: the account menu (signed in, in a web browser): the top bar on a computer, a "‹ Queue Up!" link in the menu on a phone
+function hostAcctNav() {
+  if (APPH || !window.acctNav || !window.partyAuth) return;
+  const on = acct && partyAuth.signedIn();
+  const wide = matchMedia("(min-width: 821px)").matches;
+  document.body.classList.toggle("anphone", on && !wide);
+  if (on && wide) { acctNav.mount({ page: "host", onSignOut: () => (location.href = "index.html") }); acctNav.set({ hosting: true, current: "host", main: $("navServer") && !$("navServer").classList.contains("hidden") }); }
+  else acctNav.unmount();
+}
+matchMedia("(min-width: 821px)").addEventListener("change", hostAcctNav);
 function logout() {
   pw = ""; sessionStorage.removeItem("party_host_pw");
   acct = false; sessionStorage.removeItem("party_host_acct");
   $("host").classList.add("hidden"); $("loginMain").classList.remove("hidden");
+  hostAcctNav();
   checkAcct();
 }
 
@@ -1323,7 +1345,7 @@ let meNow = null, mePoll = null;
 function enterAcct() {
   acct = true; sessionStorage.setItem("party_host_acct", "1");
   $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden");
-  go(page, false); refresh();
+  go(page, false); refresh(); hostAcctNav();
   // update 41: being approved keeps the party closed until you press Start party in the setup
   if (meNow && (meNow.needs_setup || meNow.open === false) && !APPH) openSetup();
 }
@@ -1917,7 +1939,7 @@ $("saveMaxLive").onclick = () => srvCall("set_limits", null, { max_live: +$("max
 applyI18n();
 let lastState = null;
 document.addEventListener("langchange", () => { if (lastState) render(lastState); sendLang(); paintServer(); if (meNow && !hostOn()) paintHostStatus(meNow); });
-if (hostOn()) { $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden"); go(page, false); refresh(); }
+if (hostOn()) { $("loginMain").classList.add("hidden"); $("host").classList.remove("hidden"); go(page, false); refresh(); if (window.partyAuthReady) partyAuthReady.then(hostAcctNav); }
 else checkAcct();
 setInterval(refresh, 3000);
 </script>

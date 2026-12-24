@@ -54,6 +54,13 @@
     label: () => { const u = sess && sess.user; return u ? (u.email || (u.user_metadata || {}).full_name || "") : ""; },
     signIn: (provider) => { if (APPAUTH) return; location.href = `${BASE}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(here())}`; },
     emailLink: (email) => api(`otp?redirect_to=${encodeURIComponent(here())}`, { method: "POST", body: JSON.stringify({ email, create_user: true }) }),
+    // update 45: the name guests see (the same one the app sets), from the website's Settings
+    setName: async (name) => {
+      const tok = await window.partyAuthToken(); if (!tok) throw new Error("sign_in_required");
+      const user = await api("user", { method: "PUT", headers: { Authorization: "Bearer " + tok }, body: JSON.stringify({ data: { display_name: name } }) });
+      if (user && sess) save({ ...sess, user });
+      return user;
+    },
     signOut: async () => { if (APPAUTH) return; const t = sess && sess.access_token; save(null); if (t) { try { await api("logout", { method: "POST", headers: { Authorization: "Bearer " + t } }); } catch {} } },
   };
   // back from Google / Apple / the email link: the session is in the address after "#"
