@@ -337,7 +337,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <button type="button" class="nav" id="navShare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span data-i18n="h.nav.share">Share party link</span></button>
       <button type="button" class="nav" data-go="guests"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg><span data-i18n="h.guests">Guests</span></button>
       <button type="button" class="nav" data-go="speakers"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7.5" r="1"/></svg><span data-i18n="h.sp">Speakers &amp; mixing</span></button>
-      <button type="button" class="nav" data-go="tv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="h.tv">TV display</span></button>
+      <button type="button" class="nav" data-go="tv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="h.tv">Party Screen</span></button>
       <button type="button" class="nav" data-go="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="h.settings">Settings</span></button>
       <button type="button" class="nav hidden" data-go="server" id="navServer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span data-i18n="h.nav.server">Server</span><span class="nb hidden" id="srvBadge"></span></button>
       <div class="navsp"></div>
@@ -546,9 +546,9 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 
       </section>
 
-      <!-- TV display -->
+      <!-- Party Screen (was TV display) -->
       <section class="page" data-page="tv">
-        <h2 class="ptitle" data-i18n="h.tv">TV display</h2>
+        <h2 class="ptitle" data-i18n="h.tv">Party Screen</h2>
     <div class="card">
       <p class="muted" style="margin-top:0" data-i18n="h.tv.text">Open this link on a TV, laptop or tablet. It only shows the music: nobody can add or control anything from it.</p>
       <label class="muted" data-i18n="h.tv.link">Display link</label>
@@ -567,7 +567,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <label class="check"><input type="checkbox" id="tvWifi"> <span data-i18n="h.tv.wifiqr">Show Wi-Fi QR code on the display</span></label>
       <div style="border-top:1px solid var(--line);margin:10px 0 0;padding-top:12px" id="castBox">
         <div style="font-weight:700;margin-bottom:4px" data-i18n="h.cast">Cast to a TV</div>
-        <p class="muted" style="margin:0 0 10px" data-i18n="h.cast.text">Shows this TV display on a Chromecast or Google TV on your network. No laptop needed.</p>
+        <p class="muted" style="margin:0 0 10px" data-i18n="h.cast.text">Shows the Party Screen on a Chromecast or Google TV on your network. No laptop needed.</p>
         <div style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px">
           <span id="castDot" style="width:10px;height:10px;border-radius:99px;background:var(--dim);flex:none"></span>
           <span id="castStatus" style="font-size:14px"></span>

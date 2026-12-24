@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Party Queue · TV</title>
+<title>Queue Up! · Party Screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -19,12 +19,15 @@ body.idle-mouse { cursor: none; }
   background: linear-gradient(180deg, var(--tint, #2a2f6b) 0%, #12142e 100%); transition: background 1.2s; }
 .hidden { display: none !important; }
 .brand { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffffffb3; }
-/* update 24: the party icon next to "Party Queue" */
-.tvicon { display: none; width: 1.9em; height: 1.9em; border-radius: .55em; vertical-align: middle; margin-right: .6em; font-size: 22px;
-  align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
-.tvicon.on { display: inline-flex; }
-.tvicon.on + .brand { display: inline-block; vertical-align: middle; }
-.tvicon img { width: 100%; height: 100%; object-fit: cover; }
+/* update 40 (Party Screen): the party's icon and name, with "Queue Up!" under them. Without lyrics it heads the
+   song column; with lyrics it sits in the top right corner, a little dimmer, so nothing on the left moves down. */
+.badge { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.badge .bic { width: 46px; height: 46px; border-radius: 13px; flex: none; display: flex; align-items: center; justify-content: center;
+  font-size: 25px; overflow: hidden; box-shadow: 0 4px 14px #0000004d; background: linear-gradient(135deg, #ec4899, #ec489999); }
+.badge .bic img { width: 100%; height: 100%; object-fit: cover; }
+.badge .bnm { font-size: 20px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+.badge .bap { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffffffa0; margin-top: 3px; }
+.badge.dim { opacity: .75; }
 .cover { background: #1b1f4b; border-radius: 35px; overflow: hidden; box-shadow: 0 30px 80px #00000066; flex: none;
   display: flex; align-items: center; justify-content: center; font-size: 160px; color: #ffffff40; }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -55,6 +58,7 @@ body.idle-mouse { cursor: none; }
 #main.withqr { gap: 48px; }
 #mQrs { height: 560px; width: 150px; }
 #mQrs .qrcard { flex: 1; justify-content: center; }
+#mQrs.one .qrcard { flex: none; height: 273px; }
 #main .right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 #main .top { display: flex; gap: 20px; align-items: flex-start; }
 #main .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -89,7 +93,7 @@ body.idle-mouse { cursor: none; }
 /* ---- lyrics layout ---- */
 #lyr { display: flex; gap: 64px; height: 100%; }
 #lyr .left { width: 350px; flex: none; display: flex; flex-direction: column; }
-#lyr .cover { width: 350px; height: 350px; border-radius: 22px; margin-top: 18px; font-size: 100px; }
+#lyr .cover { width: 350px; height: 350px; border-radius: 22px; font-size: 100px; }
 #lTitle { font-size: 32px; margin-top: 22px; }
 #lSub { font-size: 20px; color: #ffffffd9; margin-top: 6px; }
 #lPicked { font-size: 16px; color: #ffffffa6; margin-top: 6px; }
@@ -98,6 +102,11 @@ body.idle-mouse { cursor: none; }
 #lQr .one { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: #ffffff1f; border-radius: 16px; padding: 10px; }
 #lQr .code { font-size: 12px; }
 #lQr .qrbox { width: 56px; height: 56px; flex: none; }
+#lQr.solo .one { gap: 14px; }
+#lQr.solo .qrbox { width: 64px; height: 64px; }
+#lNextL { margin-top: auto; font-size: 16px; color: #ffffffcc; }
+#lNextL b { color: #fff; }
+#lyr .top { display: flex; justify-content: flex-end; }
 #lQr .scan { font-size: 14px; }
 #lyr .right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #lines { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
@@ -144,7 +153,9 @@ body.idle-mouse { cursor: none; }
   <section id="main" class="hidden">
     <div class="cover" id="mCover"></div>
     <div class="right">
-      <div class="brand" data-i18n="tv.brand">Party Queue · Now playing</div>
+      <div class="badge"></div>
+      <div class="divider"></div>
+      <div class="label" data-i18n="tv.now">Now playing</div>
       <div class="body">
         <div class="col">
           <div class="info">
@@ -165,7 +176,6 @@ body.idle-mouse { cursor: none; }
 
   <section id="lyr" class="hidden">
     <div class="left">
-      <div class="brand" data-i18n="tv.brand">Party Queue · Now playing</div>
       <div class="cover" id="lCover"></div>
       <div class="title marq" id="lTitle"></div>
       <div class="marq" id="lSub"></div>
@@ -174,8 +184,10 @@ body.idle-mouse { cursor: none; }
         <div class="one" id="lQrOne"><div class="qrbox" id="lQrSvg"></div><div class="scan" data-i18n="tv.scan.short">Add songs</div></div>
         <div class="one" id="lWifiOne"><div class="qrbox" id="lWifiSvg"></div><div style="min-width:0"><div class="scan" data-i18n="tv.wifi.short">Wi-Fi</div><div class="code ell" id="lNet"></div></div></div>
       </div>
+      <div class="ell hidden" id="lNextL"></div>
     </div>
     <div class="right">
+      <div class="top"><div class="badge dim"></div></div>
       <div id="lines"></div>
       <div class="ell" id="lNext"></div>
     </div>
@@ -186,19 +198,19 @@ body.idle-mouse { cursor: none; }
       <div id="iQr"><div class="qrbox" id="iQrSvg"></div><div class="cap" data-i18n="tv.scan">Scan to add songs</div></div>
       <div id="iWifi"><div class="qrbox" id="iWifiSvg"></div><div class="cap"><b data-i18n="tv.wifi">Join the Wi-Fi</b><span id="iNet"></span></div></div>
     </div>
-    <div><div class="brand" data-i18n="tv.brand.short">Party Queue</div>
+    <div><div class="badge" style="margin-bottom:18px"></div>
       <div class="bigmsg" id="iMsg"></div><div class="submsg" id="iSub"></div></div>
   </section>
 
   <section id="bad" class="hidden">
-    <div><div class="brand" data-i18n="tv.brand.short">Party Queue</div>
+    <div><div class="brand" data-i18n="tv.brand.short">Queue Up!</div>
       <div class="bigmsg" data-i18n="tv.bad">This display link doesn't work anymore</div>
       <div class="submsg" data-i18n="tv.bad.sub">Open the TV display link again from the host page.</div></div>
   </section>
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=13"></script>
+<script src="i18n.js?v=40"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -247,6 +259,9 @@ function drawQrs(code, wifi) {
   const hasQ = !!code, hasW = !!w;
   $("mQr").classList.toggle("hidden", !hasQ); $("mWifi").classList.toggle("hidden", !hasW);
   $("mQrs").classList.toggle("hidden", !hasQ && !hasW); $("main").classList.toggle("withqr", hasQ || hasW);
+  $("mQrs").classList.toggle("one", hasQ !== hasW); $("lQr").classList.toggle("solo", hasQ !== hasW);
+  // no codes with lyrics: "Up next" moves under the song
+  $("lNext").classList.toggle("hidden", !hasQ && !hasW); $("lNextL").classList.toggle("hidden", hasQ || hasW);
   $("lQrOne").classList.toggle("hidden", !hasQ); $("lWifiOne").classList.toggle("hidden", !hasW);
   $("lQr").classList.toggle("hidden", !hasQ && !hasW);
   $("iQr").classList.toggle("hidden", !hasQ); $("iWifi").classList.toggle("hidden", !hasW);
@@ -271,22 +286,22 @@ function pickedBy(np) {
   return t("tv.picked", { x: esc(np.added_by || "?") });
 }
 
-function paintIcons(ic) {
-  const key = JSON.stringify(ic || null);
-  if (paintIcons.k === key) return; paintIcons.k = key;
-  document.querySelectorAll(".brand").forEach((b) => {
-    let el = b.previousElementSibling;
-    if (!el || !el.classList.contains("tvicon")) { el = document.createElement("span"); el.className = "tvicon"; b.before(el); }
-    el.classList.toggle("on", !!ic);
-    if (!ic) { el.innerHTML = ""; return; }
-    if (ic.url) { el.style.background = "none"; el.innerHTML = `<img src="${String(ic.url).replace(/"/g, "&quot;")}" alt="">`; }
-    else { const c = ic.color || "#f472b6"; el.style.background = `linear-gradient(135deg, ${c}, ${c}99)`; el.textContent = ic.emoji || "🎉"; }
-  });
+// update 40: the badge (party icon + party name + "Queue Up!") everywhere it appears
+function paintBadge(ic, name) {
+  const key = JSON.stringify([ic || null, name || "", LANG]);
+  if (paintBadge.k === key) return; paintBadge.k = key;
+  let icon;
+  if (ic && ic.url) icon = `<span class="bic" style="background:none"><img src="${esc(ic.url)}" alt=""></span>`;
+  else { const c = (ic && /^#[0-9a-f]{6}$/i.test(ic.color || "")) ? ic.color : "#ec4899";
+         icon = `<span class="bic" style="background:linear-gradient(135deg, ${c}, ${c}99)">${esc((ic && ic.emoji) || "🎉")}</span>`; }
+  const html = name ? `${icon}<div style="min-width:0"><div class="bnm ell">${esc(name)}</div><div class="bap">${esc(t("tv.brand"))}</div></div>`
+                    : `${icon}<div class="bnm">${esc(t("tv.brand"))}</div>`;
+  document.querySelectorAll(".badge").forEach((b) => { b.innerHTML = html; });
 }
 function render() {
   const s = state;
   if (!s) return;
-  paintIcons(s.icon);
+  paintBadge(s.icon, s.name);
   if (s.lang && s.lang !== LANG) setLang(s.lang);
   drawQrs(s.qr_code, s.wifi);
   const np = s.now_playing;
@@ -310,7 +325,7 @@ function render() {
     setText($("lSub"), [np.artist, np.album].filter(Boolean).join(" · "));
     $("lPicked").innerHTML = pickedBy(np) + (s.hype ? ` · ${FLAME.replace('width="16" height="16"', 'width="13" height="13"')} ${s.hype}` : "");
     const u = s.upcoming[0];
-    $("lNext").innerHTML = u ? `<b>${t("upnext")}:</b> ${esc(u.title)} · ${esc(u.added_by || "")}` : "";
+    $("lNext").innerHTML = $("lNextL").innerHTML = u ? `<b>${t("upnext")}:</b> ${esc(u.title)} · ${esc(u.added_by || "")}` : "";
     tickLyrics(true);
     return;
   }
@@ -387,7 +402,7 @@ addEventListener("mousemove", () => { document.body.classList.remove("idle-mouse
 document.body.classList.add("idle-mouse");
 
 applyI18n();
-document.addEventListener("langchange", () => { qrFor = null; render(); });
+document.addEventListener("langchange", () => { qrFor = null; paintBadge.k = null; render(); });
 refresh();
 setInterval(refresh, 3000);
 </script>
