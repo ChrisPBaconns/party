@@ -163,6 +163,8 @@ body.idle-mouse { cursor: none; }
 @media (prefers-reduced-motion: reduce) { .flow b { animation: none; } }
 #flow { position: absolute; inset: 0; z-index: -1; }
 #flow::after { background: linear-gradient(180deg, #0000 0%, #00000014 40%, #00000073 100%); }
+/* update 52: lyrics fade out while the next song blends in */
+#lines { transition: opacity .6s; } #lines.blend { opacity: 0; transition: opacity 2.5s; }
 </style>
 </head>
 <body>
@@ -233,7 +235,7 @@ body.idle-mouse { cursor: none; }
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=51"></script>
+<script src="i18n.js?v=52"></script>
 <script src="common.js?v=9"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -371,14 +373,38 @@ function render() {
   for (const row of [...box.querySelectorAll(".nx")].reverse()) { if (row.getBoundingClientRect().bottom > bottom) row.remove(); }
 }
 
+// ---------------- update 52: where the song really is
+// Each answer from the server carries its time ("clock"). CLK.off is how far this device's clock is from it, taken
+// from the quickest recent answer. The song's start time comes from whatever is playing the sound.
+const CLK = { off: 0, rtt: Infinity, at: 0 };
+function clockFrom(clock, t0, t1) {
+  if (!clock) return;
+  const rtt = t1 - t0, off = clock * 1000 - (t0 + t1) / 2;
+  const jumped = Math.abs(off - CLK.off) > rtt / 2 + CLK.rtt / 2 + 250;    // this device's clock was changed (or it slept)
+  if (rtt <= CLK.rtt * 1.1 || Date.now() - CLK.at > 300000 || jumped) { CLK.off = off; CLK.rtt = rtt; CLK.at = Date.now(); }
+}
+const serverNow = () => (Date.now() + CLK.off) / 1000;
+// seconds into the song (null = unknown). Paused: it stays put. "hold": a new song whose sound hasn't started yet.
+function songPos(np) {
+  if (!np) return null;
+  if (np.paused_pos != null) return +np.paused_pos;
+  if (!np.started_at) return null;
+  const el = serverNow() - np.started_at;
+  if (np.hold && el < 20) return 0;
+  return Math.max(0, el);
+}
+const blending = (np, pos) => !!(np && np.fade_at && pos != null && pos >= np.fade_at);   // the next song is coming in
+
 // Five lines: two before, the one being sung, two after.
 let lastLine = -2;
 function tickLyrics(force) {
   const np = state && state.now_playing;
-  if ($("lyr").classList.contains("hidden") || !np || !lyData || !lyData.synced || !np.started_at) return;
-  const now = Date.now() / 1000 - np.started_at;
+  if ($("lyr").classList.contains("hidden") || !np || !lyData || !lyData.synced) return;
+  const now = songPos(np);
+  if (now == null) return;
+  $("lines").classList.toggle("blend", blending(np, now));
   let i = -1;
-  for (let k = 0; k < lyData.synced.length && lyData.synced[k][0] <= now; k++) i = k;
+  if (!np.hold || now > 0) for (let k = 0; k < lyData.synced.length && lyData.synced[k][0] <= now; k++) i = k;
   if (i === lastLine && !force) return;
   lastLine = i;
   let html = "";
@@ -391,7 +417,7 @@ function tickLyrics(force) {
   }
   $("lines").innerHTML = html;
 }
-setInterval(() => tickLyrics(false), 250);
+setInterval(() => tickLyrics(false), 100);
 
 async function loadLyrics(np) {
   if (!np || !np.lyrics || !state.tv_lyrics) return;
@@ -442,7 +468,8 @@ async function refresh() {
   if (!display) { ask("new"); return; }
   const asked = display;
   try {
-    const s = await rpc("display_state", { p_display: display });
+    const t0 = Date.now(), s = await rpc("display_state", { p_display: display });
+    clockFrom(s && s.now_playing && s.now_playing.clock, t0, Date.now());
     if (asked !== display) return;                           // a new code was typed meanwhile
     failures = 0;
     if (s.lang && s.lang !== LANG) setLang(s.lang);

@@ -76,7 +76,7 @@
 .mcard.live { border: 1px solid #ffffff55; }
 .mcard .s, .srow .s { display: block; font-size: 12px; color: #ffffffa6; font-weight: 400; margin-top: 2px; }
 .livep { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--live, #22c55e); color: var(--live-on, #04140a); flex: none; }
-.srow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ffffff1f; }
+.srow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ffffff2a; }
 .srow img { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; background: #ffffff1a; flex: none; }
 .srow b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .iconb { width: 40px; height: 40px; border-radius: 999px; border: none; background: transparent; color: #fff; display: grid; place-items: center; flex: none; cursor: pointer; text-decoration: none; }
@@ -145,6 +145,8 @@ input[type=range]::-moz-range-thumb { width: 1px; height: 14px; border: 0; backg
 .endcard #ecLeft { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
 .endcard .ecbar { display: block; height: 6px; border-radius: 6px; background: rgba(255,255,255,.22); overflow: hidden; margin: 7px 0; } .endcard .ecbar i { display: block; height: 100%; background: #fb923c; border-radius: 6px; }
 .endcard .ecsub { display: block; font-size: 13px; opacity: .85; line-height: 1.3; }
+/* update 52: lyrics fade out while the next song blends in */
+#lyrics { transition: opacity .6s; } #lyrics.blend { opacity: 0; transition: opacity 2.5s; }
 </style>
 <style>
 /* update 22: the iPhone app shows this page inside the app ("app mode") */
@@ -1092,7 +1094,7 @@ html.appauth .outbar { display: none; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=51"></script>
+<script src="i18n.js?v=52"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
 <script src="common.js?v=18"></script>
@@ -1711,6 +1713,28 @@ $("shareBtn").onclick = () => {
 $("shInvite").onclick = () => { const l = joinLink(); if (l) shareOrCopy({ title: "Party Queue", text: t("invite.text"), url: l }, "Invite"); };
 $("shSong").onclick = shareSong;
 
+// ---------------- update 52: where the song really is
+// Each answer from the server carries its time ("clock"). CLK.off is how far this device's clock is from it, taken
+// from the quickest recent answer. The song's start time comes from whatever is playing the sound.
+const CLK = { off: 0, rtt: Infinity, at: 0 };
+function clockFrom(clock, t0, t1) {
+  if (!clock) return;
+  const rtt = t1 - t0, off = clock * 1000 - (t0 + t1) / 2;
+  const jumped = Math.abs(off - CLK.off) > rtt / 2 + CLK.rtt / 2 + 250;    // this device's clock was changed (or it slept)
+  if (rtt <= CLK.rtt * 1.1 || Date.now() - CLK.at > 300000 || jumped) { CLK.off = off; CLK.rtt = rtt; CLK.at = Date.now(); }
+}
+const serverNow = () => (Date.now() + CLK.off) / 1000;
+// seconds into the song (null = unknown). Paused: it stays put. "hold": a new song whose sound hasn't started yet.
+function songPos(np) {
+  if (!np) return null;
+  if (np.paused_pos != null) return +np.paused_pos;
+  if (!np.started_at) return null;
+  const el = serverNow() - np.started_at;
+  if (np.hold && el < 20) return 0;
+  return Math.max(0, el);
+}
+const blending = (np, pos) => !!(np && np.fade_at && pos != null && pos >= np.fade_at);   // the next song is coming in
+
 // ---------------- lyrics (cover turns into lyrics; nothing else moves)
 let lyKey = null, lyData = null, lyWanted = false, lyNow = -1;
 async function loadLyrics(np) {
@@ -1742,10 +1766,11 @@ function paintLyrics() {
 }
 function syncLyrics(jump) {
   const np = state?.now_playing;
-  if (!lyData || !lyData.synced || !np || !np.started_at || $("lyrics").classList.contains("hidden")) return;
-  const t = Date.now() / 1000 - np.started_at;
+  const t = songPos(np);
+  if (!lyData || !lyData.synced || t == null || $("lyrics").classList.contains("hidden")) return;
+  $("lyrics").classList.toggle("blend", blending(np, t));
   let i = -1;
-  for (let k = 0; k < lyData.synced.length && lyData.synced[k][0] <= t; k++) i = k;
+  if (!np.hold || t > 0) for (let k = 0; k < lyData.synced.length && lyData.synced[k][0] <= t; k++) i = k;
   if (i === lyNow && !jump) return;
   $("lyrics").querySelector("p.now")?.classList.remove("now");
   lyNow = i;
@@ -1757,7 +1782,7 @@ function syncLyrics(jump) {
 }
 $("lyBtn").onclick = () => { lyWanted = !lyWanted; paintLyrics(); };
 $("cover").onclick = () => { if (lyData) { lyWanted = true; paintLyrics(); } };
-setInterval(() => syncLyrics(false), 250);
+setInterval(() => syncLyrics(false), 100);
 
 // ---------------- up next sheet
 $("nextBtn").onclick = () => { renderQueue(); open("queueBack"); };
@@ -1859,8 +1884,9 @@ function paintActions() {
 }
 function paintTime() {
   const np = state?.now_playing;
-  if (!np || !np.duration || !np.started_at) { $("prog").style.width = "0"; $("tNow").textContent = ""; $("tLeft").textContent = ""; return; }
-  const el = Math.min(np.duration, Date.now() / 1000 - np.started_at);
+  const at = songPos(np);
+  if (!np || !np.duration || at == null) { $("prog").style.width = "0"; $("tNow").textContent = ""; $("tLeft").textContent = ""; return; }
+  const el = Math.min(np.duration, at);
   $("prog").style.width = `${(el / np.duration) * 100}%`;
   $("tNow").textContent = fmt(el); $("tLeft").textContent = `-${fmt(np.duration - el)}`;
 }
@@ -1925,7 +1951,8 @@ async function refresh() {
   if (!guest) return;
   const g = guest;
   try {
-    const s = await rpc("get_state", { p_guest: guest.id });
+    const t0 = Date.now(), s = await rpc("get_state", { p_guest: guest.id });
+    clockFrom(s && s.now_playing && s.now_playing.clock, t0, Date.now());
     if (guest !== g) return;                                  // update 51: you left while this was on its way
     if (s.status === "waiting" && screenNow === "mine") return;
     if (s.status === "waiting") { $("waitHi").textContent = t("wait.hi", { name: guest.name }); show("wait"); return; }

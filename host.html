@@ -797,12 +797,12 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="vid.text">Made on this computer only when someone taps Share video, one at a time.</p>
           <div style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><b data-i18n="vid.mode">Video speed</b>
             <button type="button" id="vidInfoBtn" class="vinfo" aria-expanded="false" data-i18n-aria="vid.info.aria" aria-label="About the video speed options">i</button></div>
-          <div class="seg" role="group" id="vidM"><button type="button" data-v="a" aria-pressed="true" data-i18n="vid.m.a">A · Faster</button><button type="button" data-v="b" aria-pressed="false" data-i18n="vid.m.b">B · Fastest</button><button type="button" data-v="c" aria-pressed="false" disabled data-i18n="vid.m.c">C · Later</button></div>
+          <div class="seg" role="group" id="vidM"><button type="button" data-v="a" aria-pressed="true" data-i18n="vid.m.a">A · Faster</button><button type="button" data-v="b" aria-pressed="false" data-i18n="vid.m.b">B · Fastest</button><button type="button" data-v="c" aria-pressed="false" data-i18n="vid.m.c">C · New</button></div>
           <p class="muted" style="font-size:12px;margin:4px 0 0" id="vidMNote"></p>
           <div class="vinfobox hidden" id="vidInfo">
             <p><b data-i18n="vid.i.a.t">A · Faster</b> <span data-i18n="vid.i.a">Makes the video in 6 parts at the same time, one per core. About 2 minutes, same look. It uses all of the HP's power for that time, so music, parties and other services may slow down a little while a video is being made.</span></p>
             <p><b data-i18n="vid.i.b.t">B · Fastest</b> <span data-i18n="vid.i.b">A plus the HP's graphics chip helping Chrome draw. Maybe about twice as fast again. It needs the graphics chip connected to the video maker (one extra setup step); until then it stays greyed out.</span></p>
-            <p style="margin:0"><b data-i18n="vid.i.c.t">C · Coming later</b> <span data-i18n="vid.i.c">The video is drawn directly instead of photographed, in 10 to 30 seconds. The downside: every future change to the wrap's design has to be made twice.</span></p>
+            <p style="margin:0"><b data-i18n="vid.i.c.t">C · New</b> <span data-i18n="vid.i.c">Same look as A, almost twice as fast.</span></p>
           </div>
           <div style="height:12px"></div>
           <b style="display:block;margin:0 0 6px" data-i18n="vid.size">Size</b>
@@ -918,7 +918,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=51"></script>
+<script src="i18n.js?v=52"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1495,9 +1495,9 @@ const paintVid = (v) => {
   if (!v) return;
   [["vidW", String(v.w)], ["vidP", v.preset], ["vidPh", v.photo], ["vidM", v.mode || "a"]].forEach(([id, val]) =>
     $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === val))));
-  // update 42: B needs the graphics chip; C is coming later
+  // update 42: B needs the graphics chip (update 52: C works with or without it)
   const b = $("vidM").querySelector('[data-v="b"]'); b.disabled = !v.gpu && v.mode !== "b";
-  $("vidMNote").textContent = v.mode === "b" && !v.gpu ? t("vid.m.nogpu") : !v.gpu ? t("vid.m.needgpu") : "";
+  $("vidMNote").textContent = v.mode === "b" && !v.gpu ? t("vid.m.nogpu") : !v.gpu && v.mode !== "c" ? t("vid.m.needgpu") : "";
   $("vidMNote").classList.toggle("hidden", !$("vidMNote").textContent);
   $("vidState").textContent = !v.on ? t("vid.off") : v.making ? t("vid.making", { n: v.queued }) : t("vid.idle");
 };
@@ -1771,7 +1771,7 @@ async function spkStart() {
       playerId: SPK.info.id, baseUrl: SPK.info.url, clientName: name, codecs: ["opus", "flac", "pcm"],
       audioElement: /iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? el : undefined,
       correctionMode: "quality-local",
-      onStateChange: (st) => { const was = SPK.playing; SPK.playing = !!st.isPlaying; if (was !== SPK.playing) paintSpk(); },
+      onStateChange: (st) => { SPK.meta = st.serverState && st.serverState.metadata; const was = SPK.playing; SPK.playing = !!st.isPlaying; if (was !== SPK.playing) paintSpk(); },
     });
     SPK.p = p;
     spkWakeAudio();                                    // create + start its audio now, inside the tap (iPhone rule)
@@ -1795,6 +1795,42 @@ function spkStop() {
   if (SPK.lock) { SPK.lock.release().catch(() => {}); SPK.lock = null; }
   paintSpk();
 }
+// ---------------- update 52: this device plays the music, so it tells the party where the song really is.
+// Guests' lyrics and progress bars follow it. It checks every second and only sends when something changed,
+// or every 5 seconds so the server knows it's still here (after 10 quiet seconds the server PC takes over).
+const POS = { off: 0, rtt: Infinity, last: null, busy: false };
+function spkSpot() {                                    // {title, pos, playing} right now, or null
+  const p = SPK.p, m = SPK.meta;
+  let tp = null; try { tp = p && p.trackProgress; } catch {}
+  if (!tp || !m || !m.title) return null;
+  const ctx = p.audioProcessor && p.audioProcessor.audioContext;
+  const playing = tp.playbackSpeed > 0 && SPK.playing && (!ctx || ctx.state === "running");
+  let late = 0; try { late = (p.syncInfo && p.syncInfo.syncErrorMs) || 0; } catch {}      // sound behind (+) or ahead (-) of the plan
+  if (!isFinite(late) || Math.abs(late) > 5000) late = 0;
+  // the web speaker always plays 0.2 seconds behind the plan (a small buffer), and already makes up for the delay the browser reports
+  return { title: m.title, pos: Math.max(0, (tp.positionMs - late - (playing ? 200 : 0)) / 1000), playing };
+}
+async function spkReport() {
+  if (POS.busy || !SPK.p || !SPK.info || SPK.info.mode !== "device") return;
+  const s = spkSpot(), l = POS.last, now = Date.now();
+  if (!s) return;
+  const start = now / 1000 - s.pos;
+  if (l && l.ok && l.title === s.title && l.playing === s.playing && now - l.at < 5000
+      && Math.abs(s.playing ? start - l.start : s.pos - l.pos) < 0.35) return;
+  if (!l && !s.playing) return;                         // nothing has played here yet
+  POS.busy = true;
+  try {
+    const r = await rpc("host_position", { p_pin: pw, p_title: s.title, p_pos: s.pos, p_playing: s.playing,
+                                           p_at: POS.rtt < Infinity ? (now + POS.off) / 1000 : null });
+    const t1 = Date.now(), rtt = t1 - now;
+    if (r && r.clock && (rtt <= POS.rtt * 1.1 || Math.abs(r.clock * 1000 - (now + t1) / 2 - POS.off) > rtt / 2 + POS.rtt / 2 + 250)) {
+      POS.off = r.clock * 1000 - (now + t1) / 2; POS.rtt = rtt; }
+    // the very first one had no server time yet: send it again right away, now exact
+    POS.last = { title: s.title, playing: s.playing, pos: s.pos, start, at: now, ok: !!(r && r.ok) && !!l };
+  } catch (e) { if (!POS.warned) { POS.warned = true; console.warn("position", e); } POS.last = { ...s, start, at: now, ok: true }; }
+  POS.busy = false;
+}
+setInterval(spkReport, 1000);
 async function spkMode(mode) {
   try { SPK.info = await rpc("host_speaker", { p_pin: pw, p_action: mode, p_value: mode === "device" ? spkKind() : null }); }
   catch (e) { toast(friendly(e), true); return; }
