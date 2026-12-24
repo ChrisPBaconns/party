@@ -296,6 +296,12 @@ const I18N = {
     "h.guestvol": "Guests can change the volume",
     "h.skipvotes": "Guests can vote to skip",
     "h.wrap": "Party wrap: everyone gets a short video of the party when it ends",
+    "vid.mode": "Video speed", "vid.info.aria": "About the video speed options", "vid.m.a": "A · Faster", "vid.m.b": "B · Fastest", "vid.m.c": "C · Later",
+    "vid.m.needgpu": "B needs the graphics chip connected to the video maker first.", "vid.m.nogpu": "B is picked, but the graphics chip isn't connected, so videos are made with A.",
+    "vid.i.a.t": "A · Faster", "vid.i.a": "Makes the video in 6 parts at the same time, one per core. About 2 minutes, same look. It uses all of the HP's power for that time, so music, parties and other services may slow down a little while a video is being made.",
+    "vid.i.b.t": "B · Fastest", "vid.i.b": "A plus the HP's graphics chip helping Chrome draw. Maybe about twice as fast again. It needs the graphics chip connected to the video maker (one extra setup step); until then it stays greyed out.",
+    "vid.i.c.t": "C · Coming later", "vid.i.c": "The video is drawn directly instead of photographed, in 10 to 30 seconds. The downside: every future change to the wrap's design has to be made twice.",
+    "bye.download": "Download video", "film.title": "Producing your video…", "film.sub": "Your night is in the studio 🎙️", "film.cancel": "Cancel", "film.wait": "Finishing another video first…",
     "vid.title": "Share videos", "vid.text": "Made on this computer only when someone taps Share video, one at a time.", "vid.size": "Size", "vid.size.text": "1440 is sharper on big screens but takes about twice as long.", "vid.comp": "Compression", "vid.fast": "Fast", "vid.best": "Best", "vid.comp.text": "Best makes slightly smaller files and takes longer.", "vid.photo": "Photo detail", "vid.std": "Standard", "vid.sharp": "Extra sharp", "vid.photo.text": "Extra sharp keeps photos and small text crisper but takes about twice as long.", "vid.off": "Video maker is off", "vid.idle": "Ready", "vid.making": "Making one · {n} waiting",
     "srv.webwrap": "Party wrap for web browser guests", "srv.webwrap.text": "Guests without the app get the end-of-party video in their browser. Guests with the app always get it.",
     "setup.wrap": "Party wrap", "setup.wrap.text": "When the party ends, everyone gets a short video of it.",
@@ -892,6 +898,12 @@ const I18N = {
     "h.guestvol": "Los invitados pueden cambiar el volumen",
     "h.skipvotes": "Los invitados pueden votar para saltar",
     "h.wrap": "Resumen de la fiesta: al terminar, todos reciben un video corto de la fiesta",
+    "vid.mode": "Velocidad del video", "vid.info.aria": "Sobre las opciones de velocidad del video", "vid.m.a": "A · Más rápida", "vid.m.b": "B · La más rápida", "vid.m.c": "C · Después",
+    "vid.m.needgpu": "B necesita primero el chip de gráficos conectado al creador de videos.", "vid.m.nogpu": "B está elegida, pero el chip de gráficos no está conectado, así que los videos se hacen con A.",
+    "vid.i.a.t": "A · Más rápida", "vid.i.a": "Hace el video en 6 partes al mismo tiempo, una por núcleo. Unos 2 minutos, se ve igual. Usa toda la potencia de la HP durante ese tiempo, así que la música, las fiestas y otros servicios pueden ir un poco más lentos mientras se crea un video.",
+    "vid.i.b.t": "B · La más rápida", "vid.i.b": "A más el chip de gráficos de la HP ayudando a Chrome a dibujar. Quizá como el doble de rápido otra vez. Necesita el chip de gráficos conectado al creador de videos (un paso extra de configuración); mientras tanto aparece en gris.",
+    "vid.i.c.t": "C · Próximamente", "vid.i.c": "El video se dibuja directamente en lugar de fotografiarse, en 10 a 30 segundos. La desventaja: cada cambio futuro al diseño del resumen se tiene que hacer dos veces.",
+    "bye.download": "Descargar video", "film.title": "Creando tu video…", "film.sub": "Tu noche está en el estudio 🎙️", "film.cancel": "Cancelar", "film.wait": "Terminando otro video primero…",
     "vid.title": "Videos para compartir", "vid.text": "Se crean en esta computadora solo cuando alguien toca Compartir video, uno a la vez.", "vid.size": "Tamaño", "vid.size.text": "1440 se ve más nítido en pantallas grandes, pero tarda como el doble.", "vid.comp": "Compresión", "vid.fast": "Rápida", "vid.best": "Mejor", "vid.comp.text": "Mejor hace archivos un poco más chicos y tarda más.", "vid.photo": "Detalle de fotos", "vid.std": "Normal", "vid.sharp": "Extra nítido", "vid.photo.text": "Extra nítido mantiene las fotos y el texto chico más claros, pero tarda como el doble.", "vid.off": "El creador de videos está apagado", "vid.idle": "Listo", "vid.making": "Creando uno · {n} en espera",
     "srv.webwrap": "Resumen de la fiesta para invitados en el navegador", "srv.webwrap.text": "Los invitados sin la app reciben el video del final de la fiesta en su navegador. Los que tienen la app siempre lo reciben.",
     "setup.wrap": "Resumen de la fiesta", "setup.wrap.text": "Cuando termine la fiesta, todos reciben un video corto.",
@@ -1206,6 +1218,8 @@ const I18N = {
 };
 
 let LANG = (() => {
+  // update 42: the app's host screens have their own language and must not change the app's (party_lang)
+  if (window.__forceLang === "en" || window.__forceLang === "es") return window.__forceLang;
   try { const s = localStorage.getItem("party_lang"); if (s === "en" || s === "es") return s; } catch {}
   return /^es\b/i.test(navigator.language || "") ? "es" : "en";
 })();
@@ -1235,7 +1249,8 @@ function applyI18n(root = document) {
 function setLang(l) {
   if (l !== "en" && l !== "es") return;
   LANG = l;
-  try { localStorage.setItem("party_lang", l); } catch {}
+  if (window.__forceLang) window.__forceLang = l;            // update 42: host screens keep it to themselves
+  else { try { localStorage.setItem("party_lang", l); } catch {} }
   document.documentElement.lang = l;
   applyI18n();
   document.dispatchEvent(new Event("langchange"));

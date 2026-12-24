@@ -461,6 +461,38 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #bye.gate .dots, #bye.gate #byeTap, #bye.gate #byeSong { visibility: hidden; }
 @keyframes gatePulse { 50% { transform: translateX(-50%) scale(1.05); } }
 /* update 38: hold to pause; no phone menu or text selection on a long press */
+/* update 42: Producing your video (the studio) */
+#filmProd { position: absolute; inset: 0; z-index: 1000; overflow: hidden; display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .35s; background: radial-gradient(90% 55% at 8% 6%, var(--c1), transparent 72%), radial-gradient(85% 55% at 96% 30%, var(--c2), transparent 72%), radial-gradient(90% 50% at 15% 100%, var(--c2), transparent 75%), var(--c3, #1c1433); padding: calc(env(safe-area-inset-top) + 56px) 0 calc(env(safe-area-inset-bottom) + 34px); }
+#filmProd.on { opacity: 1; }
+#filmProd .pscrim { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.12) 40%, rgba(0,0,0,.42)); }
+#filmProd > :not(.pscrim) { position: relative; }
+#filmProd .ptitle { font-size: 29px; font-weight: 800; letter-spacing: -.01em; text-align: center; }
+#filmProd .psub { font-size: 16px; color: rgba(255,255,255,.78); margin-top: 6px; text-align: center; }
+#filmProd .pstage { flex: 1; width: 100%; max-width: 430px; min-height: 0; display: flex; align-items: center; }
+#filmProd .pstage svg { width: 100%; max-height: 100%; }
+#filmProd .pbarw { width: calc(100% - 88px); max-width: 340px; }
+#filmProd .pbar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; }
+#filmProd .pbar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--b1), var(--b2)); transition: width .8s ease; box-shadow: 0 0 12px var(--b2); }
+#filmProd .ppct { text-align: center; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.85); margin-top: 10px; }
+#filmProd .pcancel { margin-top: 22px; background: none; border: 0; color: #fff; font: 700 16px inherit; font-family: inherit; padding: 10px 24px; cursor: pointer; }
+#filmProd svg * { transform-box: fill-box; }
+#bye.paused #filmProd, #bye.paused #filmProd * { animation-play-state: running !important; }
+#filmProd .pcam { transform-origin: 50% 100%; animation: psquish .8s ease-in-out infinite; }
+@keyframes psquish { 0% { transform: scale(1,1); } 35% { transform: scale(1.04,.94); } 60% { transform: scale(.985,1.025); } 80%,100% { transform: scale(1,1); } }
+#filmProd .preel { transform-origin: center; animation: pspin 1.1s linear infinite; }
+@keyframes pspin { to { transform: rotate(360deg); } }
+#filmProd .pfilm { animation: pfilmrun .5s linear infinite; } @keyframes pfilmrun { to { stroke-dashoffset: -16; } }
+#filmProd .pdot { animation: pblink 1s steps(1) infinite; } @keyframes pblink { 50% { opacity: .25; } }
+#filmProd .pair { animation: pglow 1.4s ease-in-out infinite alternate; filter: drop-shadow(0 0 8px #ef4444); } @keyframes pglow { from { opacity: .75; } to { opacity: 1; } }
+#filmProd .psing { transform-origin: 50% 100%; animation: psway 1.6s ease-in-out infinite alternate; } @keyframes psway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+#filmProd .phead { transform-origin: 50% 90%; animation: pnod .8s ease-in-out infinite alternate; } @keyframes pnod { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+#filmProd .pmouth { transform-origin: center; animation: psingm .45s ease-in-out infinite alternate; } @keyframes psingm { from { transform: scale(1,.35); } to { transform: scale(1,1); } }
+#filmProd .parm { transform-origin: 10% 90%; animation: parm 1.6s ease-in-out infinite alternate; } @keyframes parm { from { transform: rotate(6deg); } to { transform: rotate(-14deg); } }
+#filmProd .pnote { opacity: 0; animation: pfloat 3.2s ease-in infinite; } @keyframes pfloat { 0% { transform: translate(0,0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx),-140px) scale(1.15) rotate(12deg); opacity: 0; } }
+#filmProd .pcone { transform-origin: center; animation: pthump .4s ease-in-out infinite alternate; } @keyframes pthump { to { transform: scale(1.12); } }
+#filmProd .plv { transform-origin: 50% 100%; animation: plvl .5s ease-in-out infinite alternate; } @keyframes plvl { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { #filmProd svg * { animation: none !important; } }
+#bye .row3 button.dl { flex: .8; }
 #bye { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #bye.paused, #bye.paused * { animation-play-state: paused !important; }
 #bye .row3 button { flex: 1; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.14); color: #fff; border-radius: 16px; font-family: inherit; font-weight: 700; font-size: 13.5px; line-height: 1.15; padding: 11px 2px; cursor: pointer; }
@@ -824,7 +856,7 @@ body.app #party .next .mini { width: 40px; height: 40px; border-radius: 8px; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=40"></script>
+<script src="i18n.js?v=42"></script>
 <script src="auth.js?v=23"></script>
 <script src="common.js?v=18"></script>
 <script>
@@ -2124,6 +2156,124 @@ function playBye(d) {   // update 28: the new film
   box.oncontextmenu = (e) => e.preventDefault();      // a long press shouldn't open the phone's menu
   box.onclick = null;
   const restart = () => { i = -1; go(0); startSong(); };
+  // update 42: "Producing your video…": the studio (the camera squishes, the singer sings) on this wrap's own
+  // background, a bar in the song's colors, and Cancel, which stops the video on the HP too. Web and app.
+  const PROD_SVG = `<svg viewBox="0 0 390 500" aria-hidden="true" style="overflow:visible">
+ <defs>
+  <pattern id="pfoam" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="rgba(25,14,52,.62)"/><path d="M0 0h14v14H0z M14 14h14v14H14z" fill="rgba(12,6,30,.55)"/><path d="M3 7h8M17 21h8M21 3v8M7 17v8" stroke="rgba(255,255,255,.12)" stroke-width="2"/></pattern>
+  <linearGradient id="pch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3b2"/><stop offset=".5" stop-color="#eef1f6"/><stop offset="1" stop-color="#8a93a3"/></linearGradient>
+  <radialGradient id="pspot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2b0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="pbeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0cc" stop-opacity=".45"/><stop offset="1" stop-color="#fff0cc" stop-opacity="0"/></linearGradient>
+  <filter id="prim"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffe2b0" flood-opacity=".55"/></filter>
+ </defs>
+ <rect x="150" y="40" width="200" height="250" rx="10" fill="url(#pfoam)" stroke="rgba(0,0,0,.35)" stroke-width="5"/>
+ <rect x="30" y="56" width="104" height="80" rx="8" fill="rgba(8,10,22,.8)" stroke="rgba(255,255,255,.18)" stroke-width="4"/>
+ <rect x="38" y="104" width="88" height="24" rx="3" fill="rgba(255,255,255,.08)"/>
+ <g fill="#34d399"><rect class="plv" x="44" y="108" width="5" height="16"/><rect class="plv" x="52" y="108" width="5" height="16" style="animation-delay:.15s"/><rect class="plv" x="60" y="108" width="5" height="16" style="animation-delay:.3s"/></g>
+ <g fill="#f59e0b"><rect class="plv" x="68" y="108" width="5" height="16" style="animation-delay:.1s"/><rect class="plv" x="76" y="108" width="5" height="16" style="animation-delay:.25s"/></g>
+ <g fill="rgba(255,255,255,.3)"><rect class="plv" x="90" y="108" width="4" height="14" style="animation-delay:.2s"/><rect class="plv" x="98" y="108" width="4" height="14" style="animation-delay:.05s"/><rect class="plv" x="106" y="108" width="4" height="14" style="animation-delay:.35s"/><rect class="plv" x="114" y="108" width="4" height="14" style="animation-delay:.12s"/></g>
+ <g class="pair"><rect x="200" y="12" width="100" height="24" rx="6" fill="#dc2626"/>
+  <text x="250" y="29" text-anchor="middle" font-size="13" font-weight="900" letter-spacing="2" fill="#fff" font-family="system-ui,sans-serif">ON AIR</text></g>
+ <path d="M236 0 L262 0 L320 350 L196 350Z" fill="url(#pbeam)"/>
+ <ellipse cx="258" cy="230" rx="140" ry="150" fill="url(#pspot)"/>
+ <rect x="-400" y="300" width="1190" height="2000" fill="rgba(42,26,16,.88)"/>
+ <rect x="-400" y="300" width="1190" height="8" fill="rgba(0,0,0,.3)"/>
+ <path d="M-400 340h1190M-400 384h1190M-400 430h1190M-400 480h1190M-400 530h1190M-400 580h1190M60 308v32M170 340v44M290 308v32M110 384v46M240 384v46M350 340v44M30 430v50M200 430v50" stroke="rgba(255,255,255,.07)" stroke-width="2"/>
+ <ellipse cx="258" cy="352" rx="100" ry="22" fill="#ffe2b0" opacity=".16"/>
+ <g transform="translate(330 214)"><rect width="34" height="56" rx="5" fill="#0b0f19" stroke="#2b3245" stroke-width="2"/><circle cx="17" cy="16" r="6" fill="#2b3245"/><circle class="pcone" cx="17" cy="38" r="11" fill="#2b3245"/><circle cx="17" cy="38" r="4" fill="#000"/><rect x="13" y="56" width="8" height="40" fill="#1f2433"/><rect x="4" y="94" width="26" height="6" rx="3" fill="#1f2433"/></g>
+ <path d="M200 350 Q170 380 120 372 Q80 366 60 392" stroke="#0b0f19" stroke-width="3" fill="none"/>
+ <ellipse cx="262" cy="352" rx="36" ry="6" fill="rgba(0,0,0,.4)"/>
+ <rect x="210" y="200" width="4" height="150" rx="2" fill="url(#pch)"/><path d="M196 352 L212 340 L228 352" stroke="#9ca3af" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M212 204 L232 186" stroke="#9ca3af" stroke-width="3"/>
+ <rect x="226" y="160" width="16" height="32" rx="8" fill="url(#pch)" stroke="#6b7280" stroke-width="1.5"/>
+ <ellipse cx="248" cy="172" rx="3" ry="15" fill="rgba(255,255,255,.14)" stroke="#9ca3af" stroke-width="2"/>
+ <g class="psing">
+  <rect x="252" y="292" width="11" height="56" rx="4" fill="#312e81"/><rect x="268" y="292" width="11" height="56" rx="4" fill="#3730a3"/>
+  <path d="M248 348 h18 v6 h-20 Z M266 348 h18 v6 h-20 Z" fill="#fff"/>
+  <path d="M246 222 Q264 212 284 222 L290 298 L242 298 Z" fill="#f472b6"/>
+  <path d="M264 220 L264 298" stroke="#db2777" stroke-width="2"/><path d="M256 222 L264 240 L272 222" fill="#fff"/>
+  <path d="M284 228 Q300 210 288 188" stroke="#f472b6" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="287" cy="184" r="6" fill="#8d5a3b"/>
+  <g class="parm"><path d="M248 230 Q236 240 238 206" stroke="#f472b6" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="238" cy="202" r="6" fill="#8d5a3b"/></g>
+  <rect x="259" y="204" width="11" height="14" rx="4" fill="#7a4a2e"/>
+  <g class="phead">
+   <path d="M242 176 Q240 150 264 148 Q290 150 288 178 Q292 198 280 204 L250 204 Q238 196 242 176Z" fill="#1b0f08"/>
+   <ellipse cx="265" cy="184" rx="17" ry="20" fill="#8d5a3b"/>
+   <path d="M246 172 Q252 152 270 156 Q282 158 284 172 Q276 162 264 166 Q254 166 246 172Z" fill="#1b0f08"/><circle cx="272" cy="150" r="10" fill="#1b0f08"/>
+   <path d="M244 182 Q244 146 265 146 Q288 146 287 182" stroke="#0b0f19" stroke-width="5" fill="none"/>
+   <rect x="238" y="176" width="10" height="18" rx="5" fill="#dc2626"/><rect x="283" y="174" width="10" height="18" rx="5" fill="#dc2626"/>
+   <path d="M256 182 q4 3 8 0 M268 182 q4 3 8 0" stroke="#1b0f08" stroke-width="2" fill="none" stroke-linecap="round"/>
+   <ellipse cx="256" cy="190" rx="3.5" ry="2" fill="#fb7185" opacity=".4"/><ellipse cx="276" cy="190" rx="3.5" ry="2" fill="#fb7185" opacity=".4"/>
+   <ellipse class="pmouth" cx="266" cy="195" rx="4" ry="3.6" fill="#5b1a1a"/>
+  </g>
+ </g>
+ <g font-family="Georgia,serif" font-weight="700">
+  <text class="pnote" x="226" y="140" font-size="42" fill="#f472b6" style="--dx:-14px">♪</text>
+  <text class="pnote" x="290" y="130" font-size="46" fill="#a78bfa" style="--dx:12px;animation-delay:.8s">♫</text>
+  <text class="pnote" x="206" y="120" font-size="38" fill="#fbbf24" style="--dx:-24px;animation-delay:1.6s">♬</text>
+  <text class="pnote" x="318" y="160" font-size="42" fill="#22d3ee" style="--dx:-6px;animation-delay:2.4s">♪</text>
+ </g>
+ <g class="pcam" filter="url(#prim)">
+  <ellipse cx="96" cy="432" rx="64" ry="8" fill="rgba(0,0,0,.4)"/>
+  <g stroke="#1a1d23" stroke-width="2.5" stroke-linejoin="round">
+   <path d="M90 330 L46 428 L54 430 L96 338Z" fill="#4b5563"/><path d="M98 330 L146 428 L138 430 L96 338Z" fill="#374151"/>
+   <path d="M92 330 L92 432 L100 432 L100 330Z" fill="#6b7280"/>
+   <rect x="66" y="386" width="12" height="7" rx="2" fill="#1f2937"/><rect x="113" y="386" width="12" height="7" rx="2" fill="#1f2937"/><rect x="90" y="400" width="12" height="7" rx="2" fill="#1f2937"/>
+   <path d="M84 322 L108 322 L104 334 L88 334Z" fill="#4b5563"/>
+   <path d="M100 326 L130 340" stroke-width="6"/><circle cx="96" cy="326" r="7" fill="#6b7280"/>
+   <path class="pfilm" d="M58 230 Q96 262 134 230" fill="none" stroke="#111827" stroke-width="4" stroke-dasharray="6 2"/>
+   <g class="preel"><circle cx="58" cy="224" r="31" fill="#374151"/><circle cx="58" cy="224" r="25" fill="#4b5563"/>
+   <circle cx="58" cy="208" r="6.5" fill="#1f2937"/><circle cx="72" cy="232" r="6.5" fill="#1f2937"/><circle cx="44" cy="232" r="6.5" fill="#1f2937"/><circle cx="58" cy="224" r="6" fill="#9ca3af"/></g>
+   <g class="preel"><circle cx="134" cy="220" r="33" fill="#374151"/><circle cx="134" cy="220" r="27" fill="#4b5563"/>
+   <circle cx="134" cy="202" r="7" fill="#1f2937"/><circle cx="149" cy="229" r="7" fill="#1f2937"/><circle cx="119" cy="229" r="7" fill="#1f2937"/><circle cx="134" cy="220" r="6" fill="#9ca3af"/></g>
+   <path d="M76 252 L118 252 L122 270 L72 270Z" fill="#4b5563"/>
+   <rect x="52" y="268" width="96" height="56" rx="10" fill="#6b7280"/>
+   <rect x="58" y="274" width="84" height="12" rx="4" fill="#9ca3af" stroke-width="1.5"/>
+   <rect x="80" y="292" width="40" height="22" rx="5" fill="#4b5563"/>
+   <circle cx="92" cy="303" r="7" fill="#1f2937"/><circle cx="110" cy="303" r="5" fill="#1f2937"/>
+   <path d="M52 284 L30 282 L30 298 L52 298Z" fill="#4b5563"/><rect x="24" y="280" width="8" height="20" rx="3" fill="#1f2937"/>
+   <path d="M148 280 L162 278 L162 314 L148 312Z" fill="#4b5563"/>
+   <path d="M162 274 L186 268 L186 324 L162 318Z" fill="#1f2937"/>
+   <ellipse cx="186" cy="296" rx="6" ry="28" fill="#374151"/>
+   <circle class="pdot" cx="134" cy="280" r="5" fill="#ef4444"/>
+   <circle cx="66" cy="312" r="5" fill="#dc2626"/><rect x="128" y="306" width="12" height="8" rx="2" fill="#dc2626"/>
+  </g>
+  <ellipse cx="188" cy="288" rx="2" ry="9" fill="#93c5fd" opacity=".8"/>
+ </g>
+</svg>`;
+  let prodEl = null, prodCancel = null;
+  const prodShow = (onCancel) => {
+    prodCancel = onCancel;
+    if (!prodEl) {
+      prodEl = document.createElement("div");
+      prodEl.id = "filmProd";
+      prodEl.setAttribute("role", "status");
+      prodEl.innerHTML = `<div class="pscrim"></div>
+        <div class="ptitle">${esc(t("film.title"))}</div><div class="psub">${esc(t("film.sub"))}</div>
+        <div class="pstage">${PROD_SVG}</div>
+        <div class="pbarw"><div class="pbar"><i></i></div><div class="ppct">0%</div></div>
+        <button type="button" class="pcancel">${esc(t("film.cancel"))}</button>`;
+      ["--c1", "--c2", "--c3"].forEach((k, n) => prodEl.style.setProperty(k, grad[n]));
+      prodEl.style.setProperty("--b1", grad[0]); prodEl.style.setProperty("--b2", grad[1]);
+      prodEl.querySelector(".pcancel").onclick = (e) => { e.stopPropagation(); const c = prodCancel; prodHide(); if (c) c(); };
+      ["pointerdown", "pointerup", "click"].forEach((ev) => prodEl.addEventListener(ev, (e) => e.stopPropagation()));
+      box.appendChild(prodEl);
+    }
+    pauseSlides();
+    requestAnimationFrame(() => prodEl && prodEl.classList.add("on"));
+  };
+  const prodSet = (p, ahead) => {
+    if (!prodEl) return;
+    const n = Math.max(0, Math.min(100, Math.round(p * 100)));
+    prodEl.querySelector(".pbar i").style.width = n + "%";
+    prodEl.querySelector(".ppct").textContent = ahead ? t("film.wait") : n + "%";
+  };
+  const prodHide = () => {
+    prodCancel = null;
+    if (!prodEl) return;
+    const el = prodEl; prodEl = null;
+    el.classList.remove("on"); setTimeout(() => el.remove(), 400);
+    resumeSlides();
+  };
   const sh = $("byeShare");
   if (sh) sh.onclick = (e) => {
     e.stopPropagation();
@@ -2134,29 +2284,48 @@ function playBye(d) {   // update 28: the new film
   // update 40: in a web browser, Share video asks the server for the video and shows its progress on the button.
   // Browsers only open the share sheet right after a tap, so when the video is ready the button says so and the next
   // tap shares the file (phones) or downloads it (computers). No server: it shares the link like before.
-  let webFile = null, webBusy = false, linkOnly = false;
+  let webFile = null, webBusy = false, linkOnly = false, waitStop = false;
+  const label = (k, x) => { if (sh) sh.textContent = t(k, x); };
+  const download = () => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(webFile); a.download = webFile.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+  const cancelVideo = () => {            // update 42: Cancel stops the video on the HP too
+    waitStop = true;
+    rpc("film_cancel", { p_gid: d.gid, p_guest: d.__guest || null }).catch(() => {});
+    label("bye.sharevid");
+  };
   const webVideo = async () => {
-    const label = (k, x) => { if (sh) sh.textContent = t(k, x); };
     if (linkOnly) { shareLink(); return; }
     if (webFile) {
       const ok = navigator.canShare && navigator.canShare({ files: [webFile] });
       if (ok) { navigator.share({ files: [webFile], title: name, text: t("bye.sharetext", { p: name }) }).catch(() => {}); return; }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(webFile); a.download = webFile.name;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      download();
       return;
     }
     if (webBusy) return;
-    webBusy = true;
+    webBusy = true; waitStop = false;
+    prodShow(cancelVideo);
     try {
-      const url = await waitVideo((p) => label("bye.making", { n: Math.round(p * 100) }));
-      if (!url) { linkOnly = true; label("bye.share"); return; }   // the next tap shares the link
-      label("bye.making", { n: 100 });
+      const url = await waitVideo((p, st, ahead) => { prodSet(p, ahead); label("bye.making", { n: Math.round(p * 100) }); });
+      if (waitStop) return;                                         // cancelled
+      if (!url) { prodHide(); linkOnly = true; label("bye.share"); return; }   // the next tap shares the link
+      prodSet(1, 0);
       const blob = await (await fetch(url)).blob();
+      if (waitStop) return;
       webFile = new File([blob], "Queue Up! " + (name || "party").replace(/[\\/:*?"<>|]+/g, "") + ".mp4", { type: "video/mp4" });
       const files = navigator.canShare && navigator.canShare({ files: [webFile] });
+      prodHide();
       label(files ? "bye.vidshare" : "bye.viddown");
       sh.classList.add("ready");
-    } catch { linkOnly = true; label("bye.share"); }
+      // update 42: where sharing files works, a separate Download button too
+      if (files && !$("byeDown")) {
+        const dl = document.createElement("button");
+        dl.type = "button"; dl.id = "byeDown"; dl.className = "dl"; dl.textContent = t("bye.download");
+        dl.onclick = (e) => { e.stopPropagation(); download(); };
+        sh.after(dl);
+      }
+    } catch { if (!waitStop) { prodHide(); linkOnly = true; label("bye.share"); } }
     finally { webBusy = false; }
   };
   // update 33: Share photo: the last slide as a picture (no buttons, no flashes, just "Queue Up!")
@@ -2170,6 +2339,7 @@ function playBye(d) {   // update 28: the new film
     if (!d.gid || !(await askServer())) return null;
     let lastP = -1, moved = Date.now(), errs = 0;
     while (byeShown) {
+      if (waitStop) return null;                       // update 42: cancelled
       let r = null; try { r = await rpc("film_video", { p_gid: d.gid, p_guest: d.__guest || null }); errs = 0; } catch { if (++errs > 20) return null; }
       if (r && r.state === "done" && r.url) return r.url;
       if (r && (!r.state || r.state === "failed" || r.state === "gone" || !r.server)) return null;
@@ -2185,9 +2355,12 @@ function playBye(d) {   // update 28: the new film
   let waiting = false;
   const shareVideo = async () => {
     if (waiting) return;
-    waiting = true;
+    waiting = true; waitStop = false;
+    prodShow(cancelVideo);                 // update 42: the studio screen, in the app too
     try {
-      const url = await waitVideo((p, state, ahead) => toApp({ type: "byeWait", p, state, ahead }));
+      const url = await waitVideo((p, state, ahead) => prodSet(p, ahead));
+      if (waitStop) return;
+      prodHide();
       if (url) toApp({ type: "byeShare", video: url });
       else if (byeShown) toApp({ type: "byeShare" });
     } finally { waiting = false; }

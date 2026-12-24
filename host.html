@@ -155,6 +155,10 @@
   .shareinv { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; }
   .qrbig svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto 10px; }
   .spk h2 { margin: 0 0 4px; }
+  /* update 42: the video speed info */
+  .vinfo { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; font: italic 700 13px Georgia, serif; line-height: 22px; text-align: center; }
+  .vinfobox { margin-top: 10px; border-radius: 14px; padding: 12px; background: var(--accent-soft); font-size: 13px; line-height: 1.4; }
+  .vinfobox p { margin: 0 0 8px; }
   .spk .spsub { color: var(--dim); font-size: 14px; margin: 0 0 12px; }
   .spk .spbig { width: 100%; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 800; }
   .spk .splive { display: flex; align-items: center; gap: 12px; background: var(--accent-soft); border-radius: 14px; padding: 12px; }
@@ -659,6 +663,16 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
         <!-- update 40: share video settings -->
         <div class="card" style="margin:14px 0" id="vidCard"><div class="pchead"><h2 data-i18n="vid.title">Share videos</h2><span class="muted" id="vidState"></span></div>
           <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="vid.text">Made on this computer only when someone taps Share video, one at a time.</p>
+          <div style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><b data-i18n="vid.mode">Video speed</b>
+            <button type="button" id="vidInfoBtn" class="vinfo" aria-expanded="false" data-i18n-aria="vid.info.aria" aria-label="About the video speed options">i</button></div>
+          <div class="seg" role="group" id="vidM"><button type="button" data-v="a" aria-pressed="true" data-i18n="vid.m.a">A · Faster</button><button type="button" data-v="b" aria-pressed="false" data-i18n="vid.m.b">B · Fastest</button><button type="button" data-v="c" aria-pressed="false" disabled data-i18n="vid.m.c">C · Later</button></div>
+          <p class="muted" style="font-size:12px;margin:4px 0 0" id="vidMNote"></p>
+          <div class="vinfobox hidden" id="vidInfo">
+            <p><b data-i18n="vid.i.a.t">A · Faster</b> <span data-i18n="vid.i.a">Makes the video in 6 parts at the same time, one per core. About 2 minutes, same look. It uses all of the HP's power for that time, so music, parties and other services may slow down a little while a video is being made.</span></p>
+            <p><b data-i18n="vid.i.b.t">B · Fastest</b> <span data-i18n="vid.i.b">A plus the HP's graphics chip helping Chrome draw. Maybe about twice as fast again. It needs the graphics chip connected to the video maker (one extra setup step); until then it stays greyed out.</span></p>
+            <p style="margin:0"><b data-i18n="vid.i.c.t">C · Coming later</b> <span data-i18n="vid.i.c">The video is drawn directly instead of photographed, in 10 to 30 seconds. The downside: every future change to the wrap's design has to be made twice.</span></p>
+          </div>
+          <div style="height:12px"></div>
           <b style="display:block;margin:0 0 6px" data-i18n="vid.size">Size</b>
           <div class="seg" role="group" id="vidW"><button type="button" data-v="1080" aria-pressed="true">1080</button><button type="button" data-v="1440" aria-pressed="false">1440</button></div>
           <p class="muted" style="font-size:12px;margin:4px 0 12px" data-i18n="vid.size.text">1440 is sharper on big screens but takes about twice as long.</p>
@@ -771,7 +785,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 </div>
 <script src="config.js"></script>
 <script src="auth.js?v=23"></script>
-<script src="i18n.js?v=40"></script>
+<script src="i18n.js?v=42"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1110,9 +1124,9 @@ function renderSpeakers(s) {
 // The TV shows its words in the same language as this page.
 let sentLang = null;
 function sendLang() {
-  if (!pw || sentLang === LANG) return;
+  if ((!pw && !acct) || sentLang === LANG) return;    // update 42: hosts signed in with their account too
   sentLang = LANG;
-  rpc("host_action", { p_pin: pw, p_action: "set_display_lang", p_value: LANG }).catch(() => (sentLang = null));
+  rpc("host_action", { p_pin: pw || "", p_action: "set_display_lang", p_value: LANG }).catch(() => (sentLang = null));
 }
 
 async function refresh() {
@@ -1308,16 +1322,24 @@ function enterAcct() {
 // update 40: share video settings
 const paintVid = (v) => {
   if (!v) return;
-  [["vidW", String(v.w)], ["vidP", v.preset], ["vidPh", v.photo]].forEach(([id, val]) =>
+  [["vidW", String(v.w)], ["vidP", v.preset], ["vidPh", v.photo], ["vidM", v.mode || "a"]].forEach(([id, val]) =>
     $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === val))));
+  // update 42: B needs the graphics chip; C is coming later
+  const b = $("vidM").querySelector('[data-v="b"]'); b.disabled = !v.gpu && v.mode !== "b";
+  $("vidMNote").textContent = v.mode === "b" && !v.gpu ? t("vid.m.nogpu") : !v.gpu ? t("vid.m.needgpu") : "";
+  $("vidMNote").classList.toggle("hidden", !$("vidMNote").textContent);
   $("vidState").textContent = !v.on ? t("vid.off") : v.making ? t("vid.making", { n: v.queued }) : t("vid.idle");
 };
 async function readVid(change) {
   try { paintVid(await rpc("server_film", { p_pin: pw || "", ...(change || {}) })); if (change) toast(t("h.saved")); }
   catch (e) { if (change) toast(friendly(e), true); }
 }
-[["vidW", "p_w", Number], ["vidP", "p_preset", String], ["vidPh", "p_photo", String]].forEach(([id, key, cast]) =>
-  $(id).querySelectorAll("button").forEach((b) => (b.onclick = () => readVid({ [key]: cast(b.dataset.v) }))));
+[["vidW", "p_w", Number], ["vidP", "p_preset", String], ["vidPh", "p_photo", String], ["vidM", "p_mode", String]].forEach(([id, key, cast]) =>
+  $(id).querySelectorAll("button").forEach((b) => (b.onclick = () => { if (!b.disabled) readVid({ [key]: cast(b.dataset.v) }); })));
+$("vidInfoBtn").onclick = () => {
+  const open = $("vidInfo").classList.toggle("hidden") === false;
+  $("vidInfoBtn").setAttribute("aria-expanded", String(open));
+};
 let webWrapRead = false;
 async function readWebWrap() { if (webWrapRead) return; webWrapRead = true; try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "" })) !== false; } catch { webWrapRead = false; } }
 $("webWrap").onchange = async () => { try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "", p_on: $("webWrap").checked })) !== false; toast(t("h.saved")); } catch (e) { toast(friendly(e), true); } };
