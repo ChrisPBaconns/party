@@ -235,8 +235,9 @@ body.idle-mouse { cursor: none; }
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=52"></script>
+<script src="i18n.js?v=53"></script>
 <script src="common.js?v=9"></script>
+<script src="songclock.js?v=53"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 // If the browser still has an older translations file, show the page's built-in English
@@ -373,49 +374,51 @@ function render() {
   for (const row of [...box.querySelectorAll(".nx")].reverse()) { if (row.getBoundingClientRect().bottom > bottom) row.remove(); }
 }
 
-// ---------------- update 52: where the song really is
-// Each answer from the server carries its time ("clock"). CLK.off is how far this device's clock is from it, taken
-// from the quickest recent answer. The song's start time comes from whatever is playing the sound.
-const CLK = { off: 0, rtt: Infinity, at: 0 };
-function clockFrom(clock, t0, t1) {
-  if (!clock) return;
-  const rtt = t1 - t0, off = clock * 1000 - (t0 + t1) / 2;
-  const jumped = Math.abs(off - CLK.off) > rtt / 2 + CLK.rtt / 2 + 250;    // this device's clock was changed (or it slept)
-  if (rtt <= CLK.rtt * 1.1 || Date.now() - CLK.at > 300000 || jumped) { CLK.off = off; CLK.rtt = rtt; CLK.at = Date.now(); }
-}
-const serverNow = () => (Date.now() + CLK.off) / 1000;
-// seconds into the song (null = unknown). Paused: it stays put. "hold": a new song whose sound hasn't started yet.
-function songPos(np) {
-  if (!np) return null;
-  if (np.paused_pos != null) return +np.paused_pos;
-  if (!np.started_at) return null;
-  const el = serverNow() - np.started_at;
-  if (np.hold && el < 20) return 0;
-  return Math.max(0, el);
-}
-const blending = (np, pos) => !!(np && np.fade_at && pos != null && pos >= np.fade_at);   // the next song is coming in
-
+// where the song is right now: songclock.js (update 53), the same file the phones use
 // Five lines: two before, the one being sung, two after.
-let lastLine = -2;
+let lastLine = -2, linesHtml = "";
 function tickLyrics(force) {
   const np = state && state.now_playing;
   if ($("lyr").classList.contains("hidden") || !np || !lyData || !lyData.synced) return;
   const now = songPos(np);
   if (now == null) return;
   $("lines").classList.toggle("blend", blending(np, now));
-  let i = -1;
-  if (!np.hold || now > 0) for (let k = 0; k < lyData.synced.length && lyData.synced[k][0] <= now; k++) i = k;
+  const i = lineAt(lyData.synced, np, now);
   if (i === lastLine && !force) return;
+  const step = lastLine >= -1 ? i - lastLine : 0, before = step ? measure() : null;
   lastLine = i;
   let html = "";
   for (let k = i - 2; k <= i + 2; k++) {
     const line = k >= 0 && k < lyData.synced.length ? lyData.synced[k][1] : null;
-    if (k < 0 && i < 0 && k === i) { html += `<p class="now">♪</p>`; continue; }
-    if (line === null) { html += "<p>&nbsp;</p>"; continue; }
+    if (k < 0 && i < 0 && k === i) { html += `<p class="now" data-k="${k}">♪</p>`; continue; }
+    if (line === null) { html += `<p data-k="${k}">&nbsp;</p>`; continue; }
     const cls = k === i ? "now" : Math.abs(k - i) === 2 ? "far" : "";
-    html += `<p class="${cls}">${line ? esc(line) : "♪"}</p>`;
+    html += `<p class="${cls}" data-k="${k}">${line ? esc(line) : "♪"}</p>`;
   }
+  if (html === linesHtml && $("lines").children.length) return;     // the same lines: leave them (they may still be gliding)
+  linesHtml = html;
   $("lines").innerHTML = html;
+  if (step === 1 && before) glide(before);
+}
+// update 53: the lines glide up and light up in 0.3 seconds, like on the phones
+function measure() {
+  const m = {}, s = $("stage").getBoundingClientRect().width / 1280 || 1;
+  for (const p of $("lines").children) m[p.dataset.k] = { y: p.getBoundingClientRect().top / s, big: p.classList.contains("now") };
+  return m;
+}
+function glide(before) {
+  const now = measure(), o = { duration: 300, easing: "ease" };
+  for (const p of $("lines").children) {
+    const a = before[p.dataset.k], b = now[p.dataset.k];
+    if (!p.animate) return;
+    p.style.transformOrigin = "0 50%";
+    if (!a) { p.animate([{ opacity: 0 }, { opacity: 1 }], o); continue; }
+    const size = a.big === b.big ? 1 : b.big ? 32 / 44 : 44 / 32;
+    const color = b.big && !a.big ? "#ffffff80" : a.big && !b.big ? "#fff" : null;
+    const from = { transform: `translateY(${a.y - b.y}px) scale(${size})` }, to = { transform: "none" };
+    if (color) { from.color = color; to.color = getComputedStyle(p).color; }
+    p.animate([from, to], o);
+  }
 }
 setInterval(() => tickLyrics(false), 100);
 
@@ -433,12 +436,12 @@ async function loadLyrics(np) {
 const APPSTORE = "empty";      // the App Store link goes here when the app is out. For now the QR code just says "empty".
 const CAST = /CrKey/.test(navigator.userAgent);   // on a Chromecast nobody can type: it comes back by itself when music plays
 let asking = "", session = null;
-function ask(why) {                                          // why: "end", "bad" or "new"
+function ask(why) {                                          // why: "end", "bad", "new", or "off" (update 53: the host turned the party screen off)
   if (asking !== why) $("askErr").textContent = "";
   const first = !asking; asking = why;
   $("askBadge").classList.toggle("hidden", why !== "end");
-  $("askT").textContent = t(why === "end" ? "tv.end" : why === "bad" ? "tv.badcode" : "tv.ask");
-  $("askS").textContent = t(why === "end" ? "tv.end.sub" : "tv.ask.sub");
+  $("askT").textContent = t(why === "end" ? "tv.end" : why === "off" ? "tv.off" : why === "bad" ? "tv.badcode" : "tv.ask");
+  $("askS").textContent = t(why === "end" ? "tv.end.sub" : why === "off" ? "tv.off.sub" : "tv.ask.sub");
   $("askF").classList.toggle("hidden", CAST);
   if (!$("appQr").innerHTML && window.qrcode) {
     const q = qrcode(0, "H"); q.addData(APPSTORE); q.make(); $("appQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0 });
@@ -458,6 +461,7 @@ $("askF").onsubmit = async (e) => {
   try {
     const s = await rpc("display_state", { p_display: c });
     if (s.ended) { $("askErr").textContent = t("tv.err.ended"); return; }
+    if (s.off) { $("askErr").textContent = t("tv.err.off"); return; }
     display = c; history.replaceState(null, "", `${location.pathname}?d=${encodeURIComponent(c)}`);
     lyKey = null; lyData = null; lastLine = -2; $("askC").blur();
     accept(s); render(); loadLyrics(state.now_playing);
@@ -473,14 +477,16 @@ async function refresh() {
     if (asked !== display) return;                           // a new code was typed meanwhile
     failures = 0;
     if (s.lang && s.lang !== LANG) setLang(s.lang);
+    if (s.off) { ask("off"); newVersion(); return; }          // on again: this screen comes back by itself
     // over: the host ended it, or a different party started on this code. "Continue the same party" brings this screen back.
     const other = session != null && s.session != null && s.session !== session;
     if (s.ended || (other && !(CAST && s.now_playing))) {
       if (!asking) paintBadge(s.icon, (state && state.name) || s.name);
-      ask("end"); return;
+      ask("end"); newVersion(); return;
     }
     accept(s);
     const np = state.now_playing;
+    if ((np && np.key) !== lastKey) { lastKey = np && np.key; newVersion(); }
     if (!np || np.key !== lyKey) { lyData = null; lyKey = null; lastLine = -2; }
     render();
     loadLyrics(state.now_playing);
@@ -491,6 +497,21 @@ async function refresh() {
   }
 }
 
+// ---------------- update 53: a TV can stay open for weeks. When the website has a newer version of this page, it loads it
+// by itself, between two songs (or while nothing plays), never in the middle of one.
+const VER = 53;
+let newest = VER, lastKey = null;
+async function checkVersion() {
+  try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) newest = +(await r.json()).v || VER; } catch {}
+  if (asking || !(state && state.now_playing)) newVersion();
+}
+function newVersion() {
+  if (newest <= VER || $("askC").value || new URLSearchParams(location.search).get("v") === String(newest)) return;    // already tried: don't go around in circles
+  const q = new URLSearchParams(); if (display) q.set("d", display); q.set("v", newest);
+  location.replace(`${location.pathname}?${q}`);
+}
+checkVersion(); setInterval(checkVersion, 300000);
+
 // Keep the screen on, and hide the mouse when it isn't moving.
 async function stayAwake() { try { if (navigator.wakeLock && document.visibilityState === "visible") await navigator.wakeLock.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", stayAwake); stayAwake();
@@ -500,6 +521,7 @@ document.body.classList.add("idle-mouse");
 
 applyI18n();
 document.addEventListener("langchange", () => { qrFor = null; paintBadge.k = null; if (asking) ask(asking); render(); });
+clockStart();
 refresh();
 setInterval(refresh, 3000);
 </script>

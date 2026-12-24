@@ -151,6 +151,14 @@ input[type=range]::-moz-range-thumb { width: 1px; height: 14px; border: 0; backg
 <style>
 /* update 22: the iPhone app shows this page inside the app ("app mode") */
 .pname, .appleave, .appgrab { display: none; }
+/* update 53: full-screen lyrics (only in the app). Only the bar on top stays. */
+body.app #party .info, body.app #party .actions, body.app #party .bottom, body.app #lyBtn { transition: opacity .45s ease; }
+body.app.lyfull #party .info, body.app.lyfull #party .actions, body.app.lyfull #party .bottom, body.app.lyfull #lyBtn { opacity: 0; pointer-events: none; }
+body.app.lyfull #lyrics { position: fixed; inset: auto; left: var(--lx); top: var(--ly); width: var(--lw); height: var(--lh); z-index: 3; padding: 6px 28px calc(40px + env(safe-area-inset-bottom)) 0; gap: 22px; box-sizing: border-box;
+  -webkit-mask-image: linear-gradient(#0000 0, #000 7%, #000 84%, #0000); mask-image: linear-gradient(#0000 0, #000 7%, #000 84%, #0000); }
+body.app.lyfull #lyrics p { font-size: 31px; line-height: 1.22; letter-spacing: -.01em; }
+.lyghost { pointer-events: none; }
+body.app #lyrics { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body.app #party .brand, body.app #meChip { display: none; }
 body.app #party .pname { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; margin-right: 10px; }
 /* update 38: the website player shows the party's name next to its icon too */
@@ -1094,10 +1102,11 @@ html.appauth .outbar { display: none; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=52"></script>
+<script src="i18n.js?v=53"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
 <script src="common.js?v=18"></script>
+<script src="songclock.js?v=53"></script>
 <script>
 let code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();   // update 48: let, so Rejoin can switch parties
 const HOSTINV = (new URLSearchParams(location.search).get("host") || "").trim().toUpperCase();   // update 21: host invite link
@@ -1713,47 +1722,34 @@ $("shareBtn").onclick = () => {
 $("shInvite").onclick = () => { const l = joinLink(); if (l) shareOrCopy({ title: "Party Queue", text: t("invite.text"), url: l }, "Invite"); };
 $("shSong").onclick = shareSong;
 
-// ---------------- update 52: where the song really is
-// Each answer from the server carries its time ("clock"). CLK.off is how far this device's clock is from it, taken
-// from the quickest recent answer. The song's start time comes from whatever is playing the sound.
-const CLK = { off: 0, rtt: Infinity, at: 0 };
-function clockFrom(clock, t0, t1) {
-  if (!clock) return;
-  const rtt = t1 - t0, off = clock * 1000 - (t0 + t1) / 2;
-  const jumped = Math.abs(off - CLK.off) > rtt / 2 + CLK.rtt / 2 + 250;    // this device's clock was changed (or it slept)
-  if (rtt <= CLK.rtt * 1.1 || Date.now() - CLK.at > 300000 || jumped) { CLK.off = off; CLK.rtt = rtt; CLK.at = Date.now(); }
-}
-const serverNow = () => (Date.now() + CLK.off) / 1000;
-// seconds into the song (null = unknown). Paused: it stays put. "hold": a new song whose sound hasn't started yet.
-function songPos(np) {
-  if (!np) return null;
-  if (np.paused_pos != null) return +np.paused_pos;
-  if (!np.started_at) return null;
-  const el = serverNow() - np.started_at;
-  if (np.hold && el < 20) return 0;
-  return Math.max(0, el);
-}
-const blending = (np, pos) => !!(np && np.fade_at && pos != null && pos >= np.fade_at);   // the next song is coming in
-
 // ---------------- lyrics (cover turns into lyrics; nothing else moves)
 let lyKey = null, lyData = null, lyWanted = false, lyNow = -1;
 async function loadLyrics(np) {
   const key = np && np.lyrics && state.lyrics_on !== false ? np.key : null;
   if (key === lyKey) return;
-  lyKey = key; lyData = null; lyNow = -1;
+  lyKey = key; lyData = null; lyNow = -1; lyHold = false;
   if (key) {
     try { const d = await rpc("get_lyrics", { p_guest: guest.id }); if (lyKey === key && d && d.key === key) lyData = d; } catch {}
+  }
+  if (key !== lyKey) return;
+  // full screen: the lyrics of a new song can take a few seconds to be found. Wait with a ♪; no timed lyrics: back to the cover.
+  if (lyFull && !(lyData && lyData.synced)) {
+    if (!lyData && np && lyWaitFor !== np.key) { lyWaitFor = np.key; clearTimeout(lyWaitT); lyWaitT = setTimeout(() => { if (lyFull && !lyData) { setLyFull(false, true); paintLyrics(); } }, 10000); }
+    else if (lyData || !np) setLyFull(false, true);
   }
   paintLyrics();
 }
 function paintLyrics() {
   const has = !!lyData;
   $("lyBtn").classList.toggle("hidden", !has);
-  const on = has && lyWanted;
+  const waiting = !has && lyFull && lyWanted;            // update 53
+  const on = (has && lyWanted) || waiting;
   $("stage").classList.toggle("ly", on);
   $("lyrics").classList.toggle("hidden", !on);
   $("lyBtn").setAttribute("aria-pressed", on); $("lyBtn").setAttribute("aria-label", t(on ? "lyrics.hide" : "lyrics.show"));
-  if (!has) { $("lyrics").innerHTML = ""; return; }
+  lyReport();
+  if (waiting) $("lyrics").classList.remove("blend");
+  if (!has) { $("lyrics").innerHTML = waiting ? '<div class="pad"></div><p class="now">♪</p>' : ""; $("lyrics").dataset.key = ""; return; }
   if ($("lyrics").dataset.key !== lyKey) {
     $("lyrics").dataset.key = lyKey;
     const src = `<div class="src">${t("lyrics.src")}</div>`;
@@ -1769,19 +1765,90 @@ function syncLyrics(jump) {
   const t = songPos(np);
   if (!lyData || !lyData.synced || t == null || $("lyrics").classList.contains("hidden")) return;
   $("lyrics").classList.toggle("blend", blending(np, t));
-  let i = -1;
-  if (!np.hold || t > 0) for (let k = 0; k < lyData.synced.length && lyData.synced[k][0] <= t; k++) i = k;
+  const i = lineAt(lyData.synced, np, t);
   if (i === lyNow && !jump) return;
   $("lyrics").querySelector("p.now")?.classList.remove("now");
   lyNow = i;
   const p = $("lyrics").querySelector(`p[data-i="${Math.max(0, i)}"]`);
   if (!p) return;
   if (i >= 0) p.classList.add("now");
+  if (lyHold) return;                                   // update 53 (app): you're reading or holding: nothing moves
   const box = $("lyrics");
-  box.scrollTo({ top: p.offsetTop - box.clientHeight * 0.35, behavior: jump || REDUCE.matches ? "auto" : "smooth" });
+  box.scrollTo({ top: p.offsetTop - box.clientHeight * 0.35, behavior: jump === true || REDUCE.matches ? "auto" : "smooth" });
 }
-$("lyBtn").onclick = () => { lyWanted = !lyWanted; paintLyrics(); };
-$("cover").onclick = () => { if (lyData) { lyWanted = true; paintLyrics(); } };
+$("lyBtn").onclick = () => { lyWanted = !lyWanted; lyTouch(); paintLyrics(); };
+$("cover").onclick = () => { if (lyData) { lyWanted = true; lyTouch(); paintLyrics(); } };
+
+// ---------------- update 53: full-screen lyrics, only in the iPhone app
+// After 5 seconds without touching anything the lyrics grow to fill the screen; a tap brings the player back.
+// While you scroll or hold the lyrics nothing moves; 2 seconds after you let go they glide back to the line being sung.
+let lyFull = false, lyHold = false, lyFinger = false, lyMoved = 0, lyQuiet = Date.now(), appOpen = true, lyTold = "", lyWaitFor = null, lyWaitT = null;
+function lyTouch() { lyQuiet = Date.now(); }
+function lyBox() {                                       // everything under the top bar
+  const p = $("party"), cs = getComputedStyle(p), r = p.getBoundingClientRect(), top = p.querySelector(".top").getBoundingClientRect().bottom + 10;
+  const x = r.left + parseFloat(cs.paddingLeft), st = document.body.style;
+  st.setProperty("--lx", x + "px"); st.setProperty("--ly", top + "px");
+  st.setProperty("--lw", r.right - parseFloat(cs.paddingRight) - x + "px"); st.setProperty("--lh", innerHeight - top + "px");
+}
+// tells the app where the lyrics are (pulling there scrolls them and never closes the player) and to keep the screen on
+function lyReport() {
+  if (!APP) return;
+  const on = !$("lyrics").classList.contains("hidden"), r = on ? $("lyrics").getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+  const m = { type: "lyrics", on, full: lyFull, x: r.left, y: r.top, w: r.width, h: r.height }, k = JSON.stringify(m);
+  if (k !== lyTold) { lyTold = k; toApp(m); }
+}
+function setLyFull(on, plain) {
+  if (on === lyFull) return;
+  const box = $("lyrics"), line = () => box.querySelector("p.now") || box.querySelector('p[data-i="0"]');
+  const a = line() && line().getBoundingClientRect(), move = !plain && !REDUCE.matches && a && box.animate;
+  let ghost = null;
+  if (move) {                                             // a copy of how it looked: it grows (or shrinks) and fades while the new one comes in
+    const r = box.getBoundingClientRect();
+    ghost = box.cloneNode(true); ghost.removeAttribute("id"); ghost.classList.add("lyghost");
+    const cs = getComputedStyle(box);
+    Object.assign(ghost.style, { position: "fixed", inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", padding: cs.padding, gap: cs.gap, boxSizing: "border-box", zIndex: 3, margin: 0 });
+    const p0 = getComputedStyle(line());
+    ghost.querySelectorAll("p").forEach((p) => Object.assign(p.style, { fontSize: p0.fontSize, lineHeight: p0.lineHeight, letterSpacing: p0.letterSpacing }));
+    ghost.dataset.top = box.scrollTop;
+  }
+  lyFull = on; lyHold = false; lyFinger = false;
+  if (on) lyBox();
+  document.body.classList.toggle("lyfull", on);
+  if (!on && !lyData) paintLyrics();
+  if (!box.classList.contains("hidden")) syncLyrics(true);
+  lyReport();
+  if (move) {
+    $("party").appendChild(ghost); ghost.scrollTop = +ghost.dataset.top;
+    const b = line().getBoundingClientRect(), k = on ? 31 / 20 : 20 / 31, o = { duration: 550, easing: "cubic-bezier(.3,.7,.2,1)" };
+    const R0 = ghost.getBoundingClientRect(), R1 = box.getBoundingClientRect(), at = (r, q) => `${q.left - r.left}px ${q.top - r.top}px`;
+    ghost.style.transformOrigin = at(R0, a); box.style.transformOrigin = at(R1, b);
+    const dx = b.left - a.left, dy = b.top - a.top;
+    ghost.animate([{ transform: "none", opacity: 1 }, { opacity: 0, offset: .55 }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0 }], o).onfinish = () => ghost.remove();
+    setTimeout(() => ghost.remove(), 700);
+    box.animate([{ transform: `translate(${-dx}px, ${-dy}px) scale(${1 / k})`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: "none", opacity: 1 }], o);
+  }
+  lyTouch();
+}
+if (APP) {
+  const box = $("lyrics");
+  const down = (e) => { lyTouch(); if (!box.contains(e.target)) return; lyFinger = true; if (!lyHold) { lyHold = true; box.scrollTo({ top: box.scrollTop, behavior: "auto" }); } lyMoved = Date.now(); };
+  const up = (e) => { lyTouch(); if (e.touches && e.touches.length) return; if (lyFinger) { lyFinger = false; lyMoved = Date.now(); } };
+  document.addEventListener("touchstart", down, { passive: true, capture: true });
+  document.addEventListener("touchmove", lyTouch, { passive: true, capture: true });
+  for (const ev of ["touchend", "touchcancel"]) document.addEventListener(ev, up, { passive: true, capture: true });
+  box.addEventListener("scroll", () => { if (lyHold) { lyMoved = Date.now(); lyTouch(); } }, { passive: true });
+  // a tap anywhere but the top bar brings the player back (and does nothing else)
+  $("party").addEventListener("click", (e) => { if (lyFull && !e.target.closest(".top, .appgrab")) { e.preventDefault(); e.stopPropagation(); setLyFull(false); } }, true);
+  addEventListener("resize", () => { if (lyFull) { lyBox(); syncLyrics(true); } requestAnimationFrame(lyReport); });
+  setInterval(() => {
+    const now = Date.now(), np = state && state.now_playing;
+    if (lyHold && !lyFinger && now - lyMoved > 2000) { lyHold = false; syncLyrics("glide"); }
+    if (lyFull || now - lyQuiet < 5000 || lyHold || !appOpen) return;
+    if (!lyData || !lyData.synced || !np || np.paused_pos != null || box.classList.contains("hidden") || $("party").classList.contains("hidden")) return;
+    if (document.querySelector(".back:not(.hidden)") || $("searchBtn").classList.contains("away")) { lyTouch(); return; }
+    setLyFull(true);
+  }, 200);
+}
 setInterval(() => syncLyrics(false), 100);
 
 // ---------------- up next sheet
@@ -1953,6 +2020,7 @@ async function refresh() {
   try {
     const t0 = Date.now(), s = await rpc("get_state", { p_guest: guest.id });
     clockFrom(s && s.now_playing && s.now_playing.clock, t0, Date.now());
+    clockStart();
     if (guest !== g) return;                                  // update 51: you left while this was on its way
     if (s.status === "waiting" && screenNow === "mine") return;
     if (s.status === "waiting") { $("waitHi").textContent = t("wait.hi", { name: guest.name }); show("wait"); return; }
@@ -2775,6 +2843,8 @@ function appHost(on) {
 if (APP && APPQ.get("host") === "1") appHost(true);
 window.appCmd = async (c, arg) => {
   if (c === "host") return appHost(arg);
+  if (c === "opened") { appOpen = true; lyTouch(); return; }                          // update 53
+  if (c === "closed") { appOpen = false; setLyFull(false, true); return; }            // back at the original size for next time
   if (c === "byeRecord") { if (byeRecord) byeRecord(arg !== false); return; }   // update 28: recording the film as a video
   if (c === "searchClosed") { $("searchBtn").classList.remove("away"); return; }
   if (!guest) return;

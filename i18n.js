@@ -525,7 +525,7 @@ const I18N = {
     "hs.code.note": "Next you'll sign in, so the party is saved to your account.",
     "hs.code.ok": "Code accepted. Welcome, host! 🎉",
     "hs.code.signin": "Now sign in, and your code will be used.",
-    "spk.title": "🔊 Party speaker",
+    "spk.title": "Party speaker",
     "spk.text": "Play the party's music on this phone or laptop. Connect it to a Bluetooth speaker or the TV for big sound.",
     "spk.where": "Where should the music play?",
     "spk.home": "Home speakers",
@@ -1183,7 +1183,7 @@ const I18N = {
     "hs.code.note": "Después inicias sesión para que la fiesta quede en tu cuenta.",
     "hs.code.ok": "Código aceptado. ¡Bienvenido, anfitrión! 🎉",
     "hs.code.signin": "Ahora inicia sesión y se usará tu código.",
-    "spk.title": "🔊 Bocina de la fiesta",
+    "spk.title": "Bocina de la fiesta",
     "spk.text": "Pon la música de la fiesta en este teléfono o laptop. Conéctalo a una bocina Bluetooth o a la TV para que suene fuerte.",
     "spk.where": "¿Dónde debe sonar la música?",
     "spk.home": "Bocinas de casa",
@@ -1425,6 +1425,7 @@ document.addEventListener("click", (e) => {
 
 // Messages written by the music worker come in English; translate the known ones.
 function tMsg(msg) {
+  if (msg === "no_match") return t("w.nomatch");          // update 53
   if (!msg || LANG === "en") return msg;
   let m = /^Added (\d+) songs?(?: \((\d+) in line now, (\d+) more join as yours play\))?$/.exec(msg);
   if (m) return t("w.added", { n: +m[1], now: m[2], later: m[3] ? +m[3] : 0 });
@@ -1529,4 +1530,67 @@ Object.assign(I18N.es, {
   "ph.leave.t": "Puedes volver desde Inicio mientras la fiesta siga en vivo.",
   "ph.stay": "Quedarme",
   "ph.add": "Agregar una canción"
+});
+// update 53: party screen switch, Spotify access, speaker without sound
+Object.assign(I18N.en, {
+  "tv.off": "Queue Up!",
+  "tv.off.sub": "To show a party here, type its display code.",
+  "tv.err.off": "The party screen is turned off.",
+  "h.tv.on": "Enable party screen",
+  "h.tv.offnote": "The party screen is off. TVs show the code page and the QR to download the app. The music keeps playing.",
+  "spk.nosound": "This device can't play the sound",
+  "spk.nosound.sub": "Update its software, or play the party from another device.",
+  "sf.title": "Spotify access",
+  "sf.text": "Spotify only lets 5 people use a new app. Choose who they are. You don't use up a spot. Everyone else sees Spotify as \"Coming soon\".",
+  "sf.open": "Open Spotify to everyone",
+  "sf.open.sub": "Only turn this on after Spotify approves your business account. Before that, it won't work for other people.",
+  "sf.count": "{n} of 5",
+  "sf.everyone": "Everyone",
+  "sf.empty": "Nobody added yet.",
+  "sf.connected": "Connected",
+  "sf.not": "Not connected yet",
+  "sf.isoff": "Off · sees \"Coming soon\"",
+  "sf.add": "Add a person",
+  "sf.add.ph": "Name or email",
+  "sf.add.note": "They need to have signed in to Queue Up! once.",
+  "sf.none": "Nobody found with that name or email.",
+  "sf.remove": "Remove {x}",
+  "sf.remove.q": "Remove {x}? Their Spotify gets disconnected from Queue Up!.",
+  "sf.client": "Spotify Client ID",
+  "sf.client.note": "From your app's page in the Spotify dashboard. It isn't a secret. Never paste the Client secret here.",
+  "sf.dash": "Also add the same people in the Spotify dashboard, under User Management, with the email they use for Spotify. If not, Spotify rejects them.",
+  "err.spotify_full": "You already have 5 people. Turn one off first.",
+  "err.bad_client_id": "That doesn't look like a Client ID. It's 32 letters and numbers.",
+  "w.nomatch": "That song isn't on Apple Music.",
+});
+Object.assign(I18N.es, {
+  "tv.off": "Queue Up!",
+  "tv.off.sub": "Para mostrar una fiesta aquí, escribe su código de pantalla.",
+  "tv.err.off": "La pantalla de la fiesta está apagada.",
+  "h.tv.on": "Activar pantalla de la fiesta",
+  "h.tv.offnote": "La pantalla de la fiesta está apagada. Las TV muestran la página del código y el QR para descargar la app. La música sigue sonando.",
+  "spk.nosound": "Este dispositivo no puede reproducir el sonido",
+  "spk.nosound.sub": "Actualiza su software o pon la fiesta en otro dispositivo.",
+  "sf.title": "Acceso a Spotify",
+  "sf.text": "Spotify solo deja que 5 personas usen una app nueva. Elige quiénes son. Tú no ocupas un lugar. Los demás ven Spotify como \"Próximamente\".",
+  "sf.open": "Abrir Spotify para todos",
+  "sf.open.sub": "Actívalo solo cuando Spotify apruebe tu cuenta de negocio. Antes de eso no funcionará para otras personas.",
+  "sf.count": "{n} de 5",
+  "sf.everyone": "Todos",
+  "sf.empty": "Todavía no has agregado a nadie.",
+  "sf.connected": "Conectado",
+  "sf.not": "Sin conectar todavía",
+  "sf.isoff": "Apagado · ve \"Próximamente\"",
+  "sf.add": "Agregar a una persona",
+  "sf.add.ph": "Nombre o correo",
+  "sf.add.note": "Tiene que haber iniciado sesión en Queue Up! una vez.",
+  "sf.none": "No hay nadie con ese nombre o correo.",
+  "sf.remove": "Quitar a {x}",
+  "sf.remove.q": "¿Quitar a {x}? Su Spotify se desconecta de Queue Up!.",
+  "sf.client": "Client ID de Spotify",
+  "sf.client.note": "Está en la página de tu app en el panel de Spotify. No es secreto. Nunca pegues aquí el Client secret.",
+  "sf.dash": "Agrega también a las mismas personas en el panel de Spotify, en User Management, con el correo que usan en Spotify. Si no, Spotify las rechaza.",
+  "err.spotify_full": "Ya tienes 5 personas. Apaga a una primero.",
+  "err.bad_client_id": "Eso no parece un Client ID. Son 32 letras y números.",
+  "w.nomatch": "Esa canción no está en Apple Music.",
 });

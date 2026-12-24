@@ -226,6 +226,9 @@
   .rcic img { width: 100%; height: 100%; object-fit: cover; } .rcic.plus { background: rgba(255,255,255,.16); font-size: 26px; font-weight: 300; }
   #setupIcon #iconCard { background: transparent; border: 0; padding: 0; box-shadow: none; margin: 0; }
   .smallbtn { height: 36px; min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; flex: none; }
+  .sfrow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .sfrow > div { flex: 1; min-width: 0; } .sfrow b, .sfrow small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sfrow small { color: var(--dim); font-size: 13px; }
+  .sfrow .sfx { width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--dim); flex: none; font-size: 20px; line-height: 1; }
   .smallbtn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   .page[data-page="server"] { max-width: 1060px !important; }
   .stats4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
@@ -654,7 +657,15 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <!-- Party Screen (was TV display) -->
       <section class="page" data-page="tv">
         <h2 class="ptitle" data-i18n="h.tv">Party Screen</h2>
+    <!-- update 53: the whole screen on or off. Off: the TVs show the code page, and only this card stays here -->
     <div class="card">
+      <label class="sw"><b style="flex:1" data-i18n="h.tv.on">Enable party screen</b><input type="checkbox" class="tog" id="tvOn" checked></label>
+      <div id="tvOffBox" class="hidden">
+        <p class="muted" style="margin:10px 0 0" data-i18n="h.tv.offnote">The party screen is off. TVs show the code page and the QR to download the app. The music keeps playing.</p>
+        <button class="ghost hidden" type="button" id="castStop2" style="width:100%;margin-top:12px" data-i18n="h.cast.stop">Stop casting</button>
+      </div>
+    </div>
+    <div class="card" id="tvAll" style="margin-top:14px">
       <p class="muted" style="margin-top:0" data-i18n="h.tv.text">Open this link on a TV, laptop or tablet. It only shows the music: nobody can add or control anything from it.</p>
       <label class="muted" data-i18n="h.tv.link">Display link</label>
       <p id="tvLink" style="word-break:break-all;margin:6px 0 10px;font-family:ui-monospace,Menlo,monospace;font-size:14px"></p>
@@ -783,6 +794,24 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="logo.text">The logo on the website, the iPhone app's icon and its loading screen.</p>
           <div class="cpick lpick" id="logoPick" role="radiogroup" data-i18n-aria="logo.title" aria-label="App logo"></div>
           <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="logo.note">iPhones change their icon the next time the app opens. iOS shows a small message when that happens.</p>
+        </div>
+        <!-- update 53: who can connect Spotify -->
+        <div class="card" id="sfCard" style="margin:0 0 14px">
+          <div class="pchead"><h2 data-i18n="sf.title">Spotify access</h2><span class="muted" id="sfCount"></span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="sf.text">Spotify only lets 5 people use a new app. Choose who they are. You don't use up a spot. Everyone else sees Spotify as "Coming soon".</p>
+          <label class="sw"><span class="grow"><b data-i18n="sf.open">Open Spotify to everyone</b><span class="muted" style="display:block;font-size:13px" data-i18n="sf.open.sub">Only turn this on after Spotify approves your business account. Before that, it won't work for other people.</span></span>
+            <input type="checkbox" class="tog" id="sfOpen"></label>
+          <div id="sfPeople" style="margin-top:10px"></div>
+          <div id="sfAddBox" style="margin-top:12px">
+            <label class="muted" for="sfFind" data-i18n="sf.add">Add a person</label>
+            <input id="sfFind" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Name or email" data-i18n-ph="sf.add.ph" style="width:100%;margin:6px 0 0;box-sizing:border-box">
+            <div id="sfFound" role="status"></div>
+            <p class="muted" style="font-size:12px;margin:6px 0 0" data-i18n="sf.add.note">They need to have signed in to Queue Up! once.</p>
+          </div>
+          <label class="muted" for="sfClient" style="display:block;margin-top:14px" data-i18n="sf.client">Spotify Client ID</label>
+          <div class="row" style="margin:6px 0 0"><input id="sfClient" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:14px"><button type="button" class="small" id="sfSave" data-i18n="save">Save</button></div>
+          <p class="muted" style="font-size:12px;margin:6px 0 0" data-i18n="sf.client.note">From your app's page in the Spotify dashboard. It isn't a secret. Never paste the Client secret here.</p>
+          <p class="muted" style="font-size:12px;margin:8px 0 0" data-i18n="sf.dash">Also add the same people in the Spotify dashboard, under User Management, with the email they use for Spotify. If not, Spotify rejects them.</p>
         </div>
         <!-- update 36: the HP itself -->
         <div class="card" id="pcCard"><div class="pchead"><h2 data-i18n="pc.title">This computer</h2><span class="muted" id="pcAge"></span></div><div id="pcBars"></div>
@@ -918,7 +947,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=45"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=52"></script>
+<script src="i18n.js?v=53"></script>
 <script src="common.js?v=19"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1155,6 +1184,8 @@ function render(s) {
     $("tvCode").textContent = s.display_code;
     $("tvLink").textContent = tvLink(s.display_code);
   }
+  if (!tvOnBusy) paintTvOn(s.tv_on !== false);
+  $("castStop2").classList.toggle("hidden", s.party_id !== 1 || !s.cast_target);
   $("tvLyrics").checked = s.tv_lyrics !== false;
   if (!tvLangBusy) document.querySelectorAll("#tvLang [data-tvlang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tvlang === (s.display_lang || "en")));
   $("tvQr").checked = s.tv_qr !== false;
@@ -1319,6 +1350,17 @@ document.querySelectorAll("#tvLang [data-tvlang]").forEach((b) => (b.onclick = a
   if (await act("set_display_lang", null, l)) toast(t("h.saved"));
   tvLangBusy = false;
 }));
+// update 53: party screen on or off
+let tvOnBusy = false;
+function paintTvOn(on) { $("tvOn").checked = on; $("tvAll").classList.toggle("hidden", !on); $("tvOffBox").classList.toggle("hidden", on); }
+$("tvOn").onchange = async () => {
+  const on = $("tvOn").checked;
+  tvOnBusy = true; paintTvOn(on);
+  try { await rpc("host_tv", { p_pin: pw || "", p_on: on }); }
+  catch (e) { paintTvOn(!on); toast(friendly(e), true); }
+  tvOnBusy = false; refresh();
+};
+$("castStop2").onclick = () => act("cast_stop");
 $("tvLyrics").onchange = () => act($("tvLyrics").checked ? "tv_lyrics_on" : "tv_lyrics_off");
 $("tvQr").onchange = () => act($("tvQr").checked ? "tv_qr_on" : "tv_qr_off");
 let wifiDirty = false;
@@ -1555,6 +1597,49 @@ $("logoPick").onclick = async (e) => {
   catch (er) { toast(friendly(er), true); }
 };
 document.addEventListener("langchange", () => { if (logoRead) paintLogos(); });
+// update 53: Spotify access (5 people the server owner picks, or everyone once Spotify allows it)
+let sfNow = null, sfTimer = null, sfAsk = 0;
+function paintSpotify() {
+  if (!sfNow) return;
+  const on = sfNow.people.filter((x) => x.on).length;
+  $("sfOpen").checked = sfNow.open;
+  $("sfCount").textContent = sfNow.open ? t("sf.everyone") : t("sf.count", { n: on });
+  $("sfPeople").classList.toggle("hidden", sfNow.open); $("sfAddBox").classList.toggle("hidden", sfNow.open);
+  $("sfPeople").innerHTML = sfNow.people.map((x) => `<div class="sfrow"><div><b>${esc(x.name)}</b><small>${esc(x.email)}</small><small>${esc(t(!x.on ? "sf.isoff" : x.connected ? "sf.connected" : "sf.not"))}</small></div>
+      <button type="button" class="sfx" data-rm="${esc(x.id)}" aria-label="${esc(t("sf.remove", { x: x.name }))}">×</button><input type="checkbox" class="tog" data-sw="${esc(x.id)}" aria-label="${esc(x.name)}"${x.on ? " checked" : ""}></div>`).join("")
+    || `<p class="muted" style="font-size:13px;margin:0">${esc(t("sf.empty"))}</p>`;
+  if (document.activeElement !== $("sfClient")) $("sfClient").value = sfNow.client || "";
+}
+async function spotifyDo(action, value) {
+  try { sfNow = await rpc("server_spotify", { p_pin: pw || "", p_action: action, p_value: value ?? null }); if (action !== "get") toast(t("h.saved")); paintSpotify(); return true; }
+  catch (er) { if (action !== "get") toast(friendly(er), true); paintSpotify(); return false; }
+}
+const readSpotify = () => { if (!sfNow) spotifyDo("get"); };
+$("sfOpen").onchange = () => spotifyDo($("sfOpen").checked ? "open" : "close");
+$("sfPeople").onchange = (e) => { const id = e.target.dataset.sw; if (id) spotifyDo(e.target.checked ? "on" : "off", id); };
+$("sfPeople").onclick = (e) => {
+  const b = e.target.closest("[data-rm]"), x = b && sfNow.people.find((p) => p.id === b.dataset.rm);
+  if (x && confirm(t("sf.remove.q", { x: x.name }))) spotifyDo("remove", x.id);
+};
+$("sfSave").onclick = () => spotifyDo("client", $("sfClient").value.trim());
+$("sfFind").oninput = () => {
+  clearTimeout(sfTimer);
+  const v = $("sfFind").value.trim(), n = ++sfAsk;
+  if (v.length < 2) { $("sfFound").innerHTML = ""; return; }
+  sfTimer = setTimeout(async () => {
+    try {
+      const r = await rpc("server_spotify", { p_pin: pw || "", p_action: "find", p_value: v });
+      if (n !== sfAsk) return;
+      $("sfFound").innerHTML = r.map((x) => `<div class="sfrow"><div><b>${esc(x.name)}</b><small>${esc(x.email)}</small></div><button type="button" class="smallbtn" data-add="${esc(x.id)}">${esc(t("add"))}</button></div>`).join("")
+        || `<p class="muted" style="font-size:13px;margin:8px 0 0">${esc(t("sf.none"))}</p>`;
+    } catch (er) { if (n === sfAsk) toast(friendly(er), true); }
+  }, 300);
+};
+$("sfFound").onclick = async (e) => {
+  const b = e.target.closest("[data-add]"); if (!b) return;
+  if (await spotifyDo("add", b.dataset.add)) { $("sfFind").value = ""; $("sfFound").innerHTML = ""; }
+};
+document.addEventListener("langchange", paintSpotify);
 function paintAppleSecret(x) {
   if (!x) return;
   const left = +x.days_left, exp = new Date(x.expires + "T12:00:00");
@@ -1723,7 +1808,8 @@ function aiLimitText(a) {
 }
 // ---------------------------------------------------------------- update 20: party speaker ("This device")
 const SPK = { mod: null, p: null, info: null, busy: false, playing: false, want: sessionStorage.getItem("party_spk") === "1",
-              lock: null, vol: 80, dragging: false, err: false, offSince: 0 };
+              lock: null, vol: 80, dragging: false, err: false, offSince: 0,
+              codecs: ["opus", "flac", "pcm"], mute: false };
 function spkKind() {
   const ua = navigator.userAgent || "";
   if (/iPhone/.test(ua)) return "iPhone";
@@ -1733,7 +1819,7 @@ function spkKind() {
   return t("spk.devname.computer");
 }
 function spkLoad() {                                   // load the web speaker early, so a tap starts sound at once (iPhone)
-  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=20").then((m) => (SPK.M = m)).catch((e) => { SPK.mod = null; throw e; });
+  if (!SPK.mod) SPK.mod = import("./speaker/sendspin.js?v=53").then((m) => (SPK.M = m)).catch((e) => { SPK.mod = null; throw e; });
   return SPK.mod;
 }
 async function spkWake() {
@@ -1766,9 +1852,10 @@ async function spkStart() {
   try {
     const { SendspinPlayer } = SPK.M || await spkLoad();   // already loaded: no wait, so we're still inside the tap
     if (SPK.p) { try { SPK.p.disconnect("user_request"); } catch {} }
+    globalThis.__spkDec = null; SPK.mute = false;
     const name = `${(lastState && lastState.party_name) || "Party"} · ${spkKind()}`.slice(0, 60);
     const p = new SendspinPlayer({
-      playerId: SPK.info.id, baseUrl: SPK.info.url, clientName: name, codecs: ["opus", "flac", "pcm"],
+      playerId: SPK.info.id, baseUrl: SPK.info.url, clientName: name, codecs: SPK.codecs,
       audioElement: /iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? el : undefined,
       correctionMode: "quality-local",
       onStateChange: (st) => { SPK.meta = st.serverState && st.serverState.metadata; const was = SPK.playing; SPK.playing = !!st.isPlaying; if (was !== SPK.playing) paintSpk(); },
@@ -1831,6 +1918,19 @@ async function spkReport() {
   POS.busy = false;
 }
 setInterval(spkReport, 1000);
+// update 53: older iPhones can't open every sound format. If this device can't open the one it gets, ask for the next
+// one; the last one (plain sound, pcm) works everywhere.
+setInterval(() => {
+  const d = globalThis.__spkDec;
+  if (!SPK.p || SPK.busy || !d || !d.codec) return;
+  if (d.ok > 0) { if (SPK.mute) { SPK.mute = false; paintSpk(); } return; }
+  if (d.bad < 12 || SPK.mute) return;
+  const left = SPK.codecs.filter((c) => c !== d.codec);
+  console.warn("speaker: can't open", d.codec, "- next:", left.join(", "));
+  globalThis.__spkDec = null;
+  if (!left.length || d.codec === "pcm") { SPK.mute = true; paintSpk(); return; }
+  SPK.codecs = left; spkStart();
+}, 1000);
 async function spkMode(mode) {
   try { SPK.info = await rpc("host_speaker", { p_pin: pw, p_action: mode, p_value: mode === "device" ? spkKind() : null }); }
   catch (e) { toast(friendly(e), true); return; }
@@ -1871,12 +1971,15 @@ function renderSpk(s) {
   else if (SPK.p && !SPK.offSince) SPK.offSince = Date.now();
   paintSpk();
 }
+// update 53: line icons (they follow the text color)
+const spkIcon = (waves, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M11 5 6 9H2v6h4l5 4V5z"/>${waves ? '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>' : ""}</svg>`;
+const WARN_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17.2h.01"/></svg>';
 function paintSpk() {
   const info = SPK.info, box = $("spkCard");
   if (!info) return;
   const dev = info.mode === "device";
   const kind = esc(spkKind());
-  let h = `<h2>${esc(t("spk.title"))}</h2>`;
+  let h = `<h2 style="display:flex;align-items:center;gap:9px">${spkIcon(true, 21)}${esc(t("spk.title"))}</h2>`;
   if (info.can_home) {
     h += `<p class="spsub">${esc(t("spk.where"))}</p><div class="seg" role="group" aria-label="${esc(t("spk.where"))}" style="margin-bottom:12px">
       <button type="button" data-spmode="home" aria-pressed="${!dev}">${esc(t("spk.home"))}</button>
@@ -1886,11 +1989,12 @@ function paintSpk() {
     h += `<p class="spsub">${esc(t("spk.text"))}</p>`;
   }
   const lost = (SPK.want && !SPK.p && !SPK.busy) || (SPK.p && SPK.offSince && Date.now() - SPK.offSince > 15000);
-  if (lost) h += `<button type="button" class="splost" data-spgo="1">⚠️ <span><b>${esc(t("spk.lost"))}</b><br>${esc(t("spk.losttext"))}</span></button>`;
+  if (lost) h += `<button type="button" class="splost" data-spgo="1">${WARN_ICON}<span><b>${esc(t("spk.lost"))}</b><br>${esc(t("spk.losttext"))}</span></button>`;
+  if (SPK.p && !lost && SPK.mute) h += `<div class="splost" role="alert">${WARN_ICON}<span><b>${esc(t("spk.nosound"))}</b><br>${esc(t("spk.nosound.sub"))}</span></div>`;
   if (SPK.p && !lost) {
     h += `<div class="splive"><div class="eq${SPK.playing ? " on" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div><b>${esc(t(SPK.playing ? "spk.on" : "spk.ready", { device: spkKind() }))}</b><span>${esc(t("spk.onsub"))}</span></div></div>
-      <div class="sprow"><span aria-hidden="true">🔈</span><input type="range" min="0" max="100" value="${SPK.vol}" id="spkVol" aria-label="${esc(t("spk.vol"))}"><span aria-hidden="true">🔊</span></div>
+      <div class="sprow">${spkIcon(false, 20)}<input type="range" min="0" max="100" value="${SPK.vol}" id="spkVol" aria-label="${esc(t("spk.vol"))}">${spkIcon(true, 20)}</div>
       <div class="sprow"><button type="button" class="ghost" style="flex:1" id="spkStop">${esc(t("spk.stop"))}</button></div>`;
   } else if (!lost) {
     if (info.state === "on" && !SPK.p) h += `<div class="splive" style="margin-bottom:12px"><div class="eq on" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><b>${esc(t("spk.other", { device: info.device || "?" }))}</b><span>${esc(t("spk.othersub"))}</span></div></div>`;
@@ -1984,7 +2088,7 @@ async function srvCall(action, target = null, value = null) {
 async function srvRefresh() {
   if (!pw || page !== "server") return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); readSpotify(); } catch (e) { if (e.code !== "not_admin") toast(friendly(e), true); }
 }
 setInterval(srvRefresh, 5000);
 // update 36: the HP's processor, memory, storage, temperature and services, and the restart buttons
