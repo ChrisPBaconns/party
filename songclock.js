@@ -56,13 +56,17 @@ function lineAt(synced, np, pos) {
 // The line being sung lights up word by word; every other song keeps going line by line, like before.
 {
   const st = document.createElement("style");
-  st.textContent = `.now .wd { color: transparent; background: linear-gradient(90deg, #fff 44%, #ffffff66 56%) 100% 0 / 230% 100% no-repeat; -webkit-background-clip: text; background-clip: text; transition: background-position .12s linear; }
-@media (prefers-reduced-motion: reduce) { .now .wd { transition: none; } }`;
+  st.textContent = `.now .wd { color: transparent; background: linear-gradient(90deg, #fff 44%, #ffffff66 56%) 100% 0 / 230% 100% no-repeat; -webkit-background-clip: text; background-clip: text; }
+.now.run .wd { transition: background-position .12s linear; }
+@media (prefers-reduced-motion: reduce) { .now.run .wd { transition: none; } }`;
   document.head.append(st);
 }
 const lineHtml = (line) => !line[1] ? "♪" : line[2] ? line[2].map((w) => `<span class="wd">${esc(w[2])}</span>`).join("") : esc(line[1]);
 function paintWords(p, line, pos) {
   if (!p || !line || !line[2]) return;
+  // update 60: a line starts dark at once. The soft slide begins with its second update: sliding from the start made the
+  // whole line flash for a moment (it slid back from "all lit").
+  p.classList.toggle("run", p._at != null && Math.abs(pos - p._at) < 0.6); p._at = pos;
   const at = pos + 0.06;                                 // the light takes a tenth of a second to get there
   line[2].forEach(([a, b], i) => {
     const el = p.children[i], f = Math.round(100 - Math.max(0, Math.min(1, (at - a) / Math.max(0.05, b - a))) * 100);
