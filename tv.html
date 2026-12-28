@@ -165,7 +165,6 @@ body.idle-mouse { cursor: none; }
 /* update 55: a black video that never stops, behind everything. TVs don't fall asleep while a video plays full screen. */
 #awake { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; pointer-events: none; }
 touch-controls { display: none !important; }
-#timing { position: fixed; right: 14px; bottom: 8px; z-index: 5; font: 600 clamp(13px, 1.4vw, 40px) ui-monospace, Menlo, Consolas, monospace; color: #ffffffa6; }
 #flow::after { background: linear-gradient(180deg, #0000 0%, #00000014 40%, #00000073 100%); }
 /* update 52: lyrics fade out while the next song blends in */
 #lines { transition: opacity .6s; } #lines.blend { opacity: 0; transition: opacity 2.5s; }
@@ -239,9 +238,9 @@ touch-controls { display: none !important; }
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=55"></script>
+<script src="i18n.js?v=59"></script>
 <script src="common.js?v=9"></script>
-<script src="songclock.js?v=55"></script>
+<script src="songclock.js?v=59"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 // If the browser still has an older translations file, show the page's built-in English
@@ -388,20 +387,22 @@ function tickLyrics(force) {
   if (now == null) return;
   $("lines").classList.toggle("blend", blending(np, now));
   const i = lineAt(lyData.synced, np, now);
-  if (i === lastLine && !force) return;
+  const sung = () => paintWords($("lines").querySelector("p.now"), lyData.synced[i], now);      // update 58
+  if (i === lastLine && !force) return sung();
   const step = lastLine >= -1 ? i - lastLine : 0, before = step ? measure() : null;
   lastLine = i;
   let html = "";
   for (let k = i - 2; k <= i + 2; k++) {
-    const line = k >= 0 && k < lyData.synced.length ? lyData.synced[k][1] : null;
+    const line = k >= 0 && k < lyData.synced.length ? lyData.synced[k] : null;
     if (k < 0 && i < 0 && k === i) { html += `<p class="now" data-k="${k}">♪</p>`; continue; }
     if (line === null) { html += `<p data-k="${k}">&nbsp;</p>`; continue; }
     const cls = k === i ? "now" : Math.abs(k - i) === 2 ? "far" : "";
-    html += `<p class="${cls}" data-k="${k}">${line ? esc(line) : "♪"}</p>`;
+    html += `<p class="${cls}" data-k="${k}">${k === i ? lineHtml(line) : line[1] ? esc(line[1]) : "♪"}</p>`;
   }
-  if (html === linesHtml && $("lines").children.length) return;     // the same lines: leave them (they may still be gliding)
+  if (html === linesHtml && $("lines").children.length) return sung();     // the same lines: leave them (they may still be gliding)
   linesHtml = html;
   $("lines").innerHTML = html;
+  sung();
   if (step === 1 && before) glide(before);
 }
 // update 53: the lines glide up and light up in 0.3 seconds, like on the phones
@@ -433,6 +434,7 @@ async function loadLyrics(np) {
   lyKey = np.key; lyTried = Date.now();
   try { lyData = await rpc("display_lyrics", { p_display: display }); } catch { lyData = null; }
   render();
+  wordsLater(lyData, () => rpc("display_lyrics", { p_display: display }), (d) => { if (lyKey === d.key) { lyData = d; linesHtml = ""; render(); } });   // update 58
 }
 
 // ---------------- update 51: when the host ends the party, this screen asks for a display code
@@ -503,7 +505,7 @@ async function refresh() {
 
 // ---------------- update 53: a TV can stay open for weeks. When the website has a newer version of this page, it loads it
 // by itself, between two songs (or while nothing plays), never in the middle of one.
-const VER = 55;
+const VER = 59;
 let newest = VER, lastKey = null;
 async function checkVersion() {
   try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) newest = +(await r.json()).v || VER; } catch {}
@@ -547,15 +549,6 @@ if (CAST) {
     } catch (e) { console.warn("cast", e); }
   };
   document.head.append(js);
-}
-// update 55: for the first 3 minutes, a small line with this page's version and the song's time, to compare with a phone.
-{
-  const box = document.createElement("div"), t0 = performance.now(); box.id = "timing"; document.body.append(box);
-  const tick = setInterval(() => {
-    if (performance.now() - t0 > 180000) { clearInterval(tick); box.remove(); return; }
-    const np = !asking && state && state.now_playing, p = songPos(np || null);
-    box.textContent = `v${VER}` + (p == null ? "" : ` · ${Math.floor(p / 60)}:${String(Math.floor(p % 60)).padStart(2, "0")} · ±${CLK.rtt < Infinity ? Math.round(CLK.rtt / 2) : "?"} ms${np.clock ? "" : " · no clock"}`);
-  }, 100);
 }
 let mouseTimer;
 addEventListener("mousemove", () => { document.body.classList.remove("idle-mouse"); clearTimeout(mouseTimer); mouseTimer = setTimeout(() => document.body.classList.add("idle-mouse"), 2500); });

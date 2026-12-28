@@ -51,3 +51,31 @@ function lineAt(synced, np, pos) {
   if (np && (!np.hold || pos > 0)) for (let k = 0; k < synced.length && synced[k][0] <= pos; k++) i = k;
   return i;
 }
+
+// ---------------- update 58: word-by-word lyrics. Some songs have the time of every word: [start, "text", [[from, to, "word "], ...]].
+// The line being sung lights up word by word; every other song keeps going line by line, like before.
+{
+  const st = document.createElement("style");
+  st.textContent = `.now .wd { color: transparent; background: linear-gradient(90deg, #fff 44%, #ffffff66 56%) 100% 0 / 230% 100% no-repeat; -webkit-background-clip: text; background-clip: text; transition: background-position .12s linear; }
+@media (prefers-reduced-motion: reduce) { .now .wd { transition: none; } }`;
+  document.head.append(st);
+}
+const lineHtml = (line) => !line[1] ? "♪" : line[2] ? line[2].map((w) => `<span class="wd">${esc(w[2])}</span>`).join("") : esc(line[1]);
+function paintWords(p, line, pos) {
+  if (!p || !line || !line[2]) return;
+  const at = pos + 0.06;                                 // the light takes a tenth of a second to get there
+  line[2].forEach(([a, b], i) => {
+    const el = p.children[i], f = Math.round(100 - Math.max(0, Math.min(1, (at - a) / Math.max(0.05, b - a))) * 100);
+    if (el && el._f !== f) { el._f = f; el.style.backgroundPositionX = f + "%"; }
+  });
+}
+// The time of every word can take a few seconds longer to be found than the lyrics: ask again twice.
+let wordsT = [];
+function wordsLater(data, get, got) {
+  wordsT.forEach(clearTimeout); wordsT = [];
+  if (!data || !data.synced || data.words) return;
+  wordsT = [7000, 20000].map((ms) => setTimeout(async () => {
+    let d = null; try { d = await get(); } catch {}
+    if (d && d.words && d.key === data.key) { wordsT.forEach(clearTimeout); got(d); }
+  }, ms));
+}

@@ -78,7 +78,8 @@
       if (user && sess) save({ ...sess, user });
       return user;
     },
-    signOut: async () => { if (APPAUTH) return; const t = sess && sess.access_token; save(null); if (t) { try { await api("logout", { method: "POST", headers: { Authorization: "Bearer " + t } }); } catch {} } },
+    // update 58: frees the account for your other devices, and signs out only this browser (before, it signed out the app too)
+    signOut: async () => { if (APPAUTH) return; if (window.oneDevice) await window.oneDevice.out(); const t = sess && sess.access_token; save(null); if (t) { try { await api("logout?scope=local", { method: "POST", headers: { Authorization: "Bearer " + t } }); } catch {} } },
   };
   // back from Google / Apple / the email link: the session is in the address after "#"
   const h = new URLSearchParams(location.hash.slice(1));

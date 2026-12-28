@@ -159,6 +159,28 @@ body.app.lyfull #lyrics { position: fixed; inset: auto; left: var(--lx); top: va
 body.app.lyfull #lyrics p { font-size: 31px; line-height: 1.22; letter-spacing: -.01em; }
 .lyghost { pointer-events: none; }
 body.app #lyrics { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* update 58: the player on an iPad held upright uses the whole screen (sideways, and on phones, nothing changes) */
+@media (min-width: 700px) and (orientation: portrait) {
+ body.app #party { max-width: none; padding-left: 8.5vw; padding-right: 8.5vw; gap: 22px; }
+ body.app #party .top { min-height: 56px; }
+ body.app #party .picon { transform: scale(1.22); transform-origin: left center; margin-right: 14px; }
+ body.app #party .pname { font-size: 21px; }
+ body.app #party .iconbtn { width: 50px; height: 50px; } #party .iconbtn svg, #party #shareBtn svg { width: 28px !important; height: 28px !important; }
+ body.app #party .appleave { min-height: 50px; font-size: 17px; padding: 6px 20px 6px 16px; }
+ body.app #party .stage { width: min(100%, 46dvh); }
+ body.app #party .cover { border-radius: 24px; }
+ body.app #party .title { font-size: 34px; } body.app #party .artist { font-size: 22px; } body.app #party .pick .lbl { font-size: 16px; } #party .pick .av { width: 38px; height: 38px; font-size: 16px; }
+ body.app #party .actions { justify-content: stretch; } body.app #party .act { flex: 1; font-size: 16px; } body.app #party .act small { font-size: 14px; }
+ body.app #party .act .ring { width: 74px; height: 74px; } body.app #party .act .ring svg { width: 31px; height: 31px; }
+ body.app #party .bar { height: 8px; } body.app #party .times { font-size: 15px; } body.app #party .bottom { gap: 20px; }
+ #party .vol input::-webkit-slider-runnable-track { height: 8px; } #party .vol input::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -10px; } #party .vol svg { width: 24px; height: 24px; } #party .vol output { font-size: 15px; width: 48px; }
+ body.app #party .next { min-height: 74px; border-radius: 20px; padding: 12px 16px; gap: 16px; } #party .next .mini { width: 50px; height: 50px; } #party .next .k { font-size: 13px; } #party .next .s { font-size: 18px; }
+ body.app #party .fab { width: 74px; height: 74px; } #party .fab svg { width: 30px; height: 30px; }
+ #party .lybtn { width: 56px; height: 56px; right: 16px; bottom: 16px; } #party .lybtn svg { width: 26px; height: 26px; }
+ body.app:not(.lyfull) #lyrics { gap: 22px; } body.app:not(.lyfull) #lyrics p { font-size: 32px; }
+ body.app #party .stage.ly { width: 100%; aspect-ratio: auto; height: min(83vw, 46dvh); }
+ body.app.lyfull #lyrics { gap: 34px; } body.app.lyfull #lyrics p { font-size: 48px; }
+}
 body.app #party .brand, body.app #meChip { display: none; }
 body.app #party .pname { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; margin-right: 10px; }
 /* update 38: the website player shows the party's name next to its icon too */
@@ -507,7 +529,7 @@ body.byeonly::before, body.byeonly::after { display: none !important; }
 #filmProd .pcone { transform-origin: center; animation: pthump .4s ease-in-out infinite alternate; } @keyframes pthump { to { transform: scale(1.12); } }
 #filmProd .plv { transform-origin: 50% 100%; animation: plvl .5s ease-in-out infinite alternate; } @keyframes plvl { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { #filmProd svg * { animation: none !important; } }
-#bye .row3 button.dl { flex: .8; }
+#bye .row3 button.ready { background: #fff; color: #17131f; border-color: #fff; }
 #bye { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #bye.paused, #bye.paused * { animation-play-state: paused !important; }
 #bye .row3 button { flex: 1; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.14); color: #fff; border-radius: 16px; font-family: inherit; font-weight: 700; font-size: 13.5px; line-height: 1.15; padding: 11px 2px; cursor: pointer; }
@@ -1105,11 +1127,13 @@ html.appauth .outbar { display: none; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=55"></script>
-<script src="auth.js?v=45"></script>
+<script src="i18n.js?v=59"></script>
+<script src="auth.js?v=59"></script>
 <script src="acctnav.js?v=45"></script>
 <script src="common.js?v=18"></script>
-<script src="songclock.js?v=55"></script>
+<script src="onedevice.js?v=59"></script>
+<script src="songclock.js?v=59"></script>
+<script src="volume.js?v=59"></script>
 <script>
 let code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();   // update 48: let, so Rejoin can switch parties
 const HOSTINV = (new URLSearchParams(location.search).get("host") || "").trim().toUpperCase();   // update 21: host invite link
@@ -1133,7 +1157,7 @@ function deviceId() {
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 const PALETTE = ["#22d3ee", "#fde047", "#f0abfc", "#86efac", "#fdba74", "#a5b4fc", "#fca5a5", "#5eead4"];
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";  // empty picture
-let guest = null, state = null, volDragging = false, lastNoticeAt = null, lastReq = {};
+let guest = null, state = null, stateAt = 0, lastNoticeAt = null, lastReq = {};
 const $ = (id) => document.getElementById(id);
 
 let screenNow = null;
@@ -1741,6 +1765,7 @@ async function loadLyrics(np) {
     else if (lyData || !np) setLyFull(false, true);
   }
   paintLyrics();
+  wordsLater(lyData, () => rpc("get_lyrics", { p_guest: guest.id }), (d) => { if (lyKey === d.key) { lyData = d; $("lyrics").dataset.key = ""; paintLyrics(); } });   // update 58
 }
 function paintLyrics() {
   const has = !!lyData;
@@ -1757,7 +1782,7 @@ function paintLyrics() {
     $("lyrics").dataset.key = lyKey;
     const src = `<div class="src">${t("lyrics.src")}</div>`;
     $("lyrics").innerHTML = lyData.synced
-      ? '<div class="pad"></div>' + lyData.synced.map(([t, w], i) => `<p data-i="${i}" class="${w ? "" : "gap"}">${w ? esc(w) : "♪"}</p>`).join("") + src + '<div class="pad"></div>'
+      ? '<div class="pad"></div>' + lyData.synced.map((l, i) => `<p data-i="${i}" class="${l[1] ? "" : "gap"}">${lineHtml(l)}</p>`).join("") + src + '<div class="pad"></div>'
       : `<div class="plain">${esc(lyData.plain)}</div>${src}`;
     lyNow = -1;
   }
@@ -1769,6 +1794,7 @@ function syncLyrics(jump) {
   if (!lyData || !lyData.synced || t == null || $("lyrics").classList.contains("hidden")) return;
   $("lyrics").classList.toggle("blend", blending(np, t));
   const i = lineAt(lyData.synced, np, t);
+  if (i >= 0) paintWords($("lyrics").querySelector(`p[data-i="${i}"]`), lyData.synced[i], t);   // update 58
   if (i === lyNow && !jump) return;
   $("lyrics").querySelector("p.now")?.classList.remove("now");
   lyNow = i;
@@ -1936,11 +1962,29 @@ function renderQueue() {
 
 // ---------------- volume
 function volFill() { const v = $("vol"); v.style.setProperty("--fill", `${(v.value - v.min) / ((v.max - v.min) || 1) * 100}%`); }
-$("vol").addEventListener("input", () => { volDragging = true; $("volVal").textContent = `${$("vol").value}%`; volFill(); });
-$("vol").addEventListener("change", async () => {
-  try { $("volVal").textContent = `${await rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: +$("vol").value })}%`; }
-  catch (e) { handleErr(e); } finally { setTimeout(() => (volDragging = false), 800); }
+const VOL = PartyVolume({
+  send: (v) => rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: v }),
+  paint: (v) => { if (state) { state.volume = v; pushApp(); } paintVol(); },
+  fail: (e) => handleErr(e),
 });
+function paintVol() {
+  const s = state; if (!s || !s.guest_volume) return;
+  $("vol").max = s.max_volume; $("vol").value = Math.min(s.volume ?? 0, s.max_volume); volFill();
+  $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`;
+}
+for (const ev of ["input", "change"]) $("vol").addEventListener(ev, () => { if (ev === "input" || +$("vol").value !== VOL.value) VOL.move($("vol").value); });
+// update 59: while the slider is on screen, it follows the others about once a second
+let volOff = false, volAsking = false;
+setInterval(async () => {
+  if (volOff || volAsking || document.hidden || !guest || !state || !state.guest_volume || screenNow !== "party" || (APP && !appOpen) || VOL.held()) return;
+  volAsking = true;
+  const g = guest, at = Date.now();
+  try {
+    const v = await rpc("party_volume", { p_guest: g.id });
+    if (v != null && guest === g && state) { const was = state.volume; state.volume = VOL.seen(v, at); if (state.volume !== was) { paintVol(); pushApp(); } }
+  } catch (e) { if (/find the function/.test(e.message)) volOff = true; }
+  volAsking = false;
+}, 1000);
 
 // ---------------- painting
 function paintActions() {
@@ -1983,10 +2027,8 @@ function render(s) {
   paintActions(); paintTime(); loadLyrics(np);
 
   $("volRow").classList.toggle("hidden", !s.guest_volume);
-  if (s.guest_volume && !volDragging) {
-    $("vol").max = s.max_volume; $("vol").value = Math.min(s.volume ?? 0, s.max_volume); volFill();
-    $("volVal").textContent = s.volume == null ? "–" : `${s.volume}%`;
-  }
+  if (s.volume != null) s.volume = VOL.seen(s.volume, stateAt);
+  paintVol();
 
   paintPartyIcon($("pIcon"), s.icon);
   webPartyName();
@@ -2024,6 +2066,7 @@ async function refresh() {
     const t0 = Date.now(), s = await rpc("get_state", { p_guest: guest.id });
     clockFrom(s && s.now_playing && s.now_playing.clock, t0, Date.now());
     clockStart();
+    stateAt = t0;
     if (guest !== g) return;                                  // update 51: you left while this was on its way
     if (s.status === "waiting" && screenNow === "mine") return;
     if (s.status === "waiting") { $("waitHi").textContent = t("wait.hi", { name: guest.name }); show("wait"); return; }
@@ -2659,17 +2702,30 @@ function playBye(d) {   // update 28: the new film
   if (sh) sh.onclick = (e) => {
     e.stopPropagation();
     if (APP) { shareVideo(); return; }   // the app shares the film as a video
+    $("toast").style.zIndex = 210;       // update 59: messages show above the film (web only)
     webVideo();                          // update 40: a web browser shares (or downloads) the video file itself
   };
   const shareLink = () => { if (navigator.share) navigator.share({ title: name, text: t("bye.sharetext", { p: name }), url: location.origin + location.pathname }).catch(() => {}); };
   // update 40: in a web browser, Share video asks the server for the video and shows its progress on the button.
   // Browsers only open the share sheet right after a tap, so when the video is ready the button says so and the next
   // tap shares the file (phones) or downloads it (computers). No server: it shares the link like before.
-  let webFile = null, webBusy = false, linkOnly = false, waitStop = false;
+  let webFile = null, webUrl = null, webBusy = false, linkOnly = false, waitStop = false;
   const label = (k, x) => { if (sh) sh.textContent = t(k, x); };
+  const fileName = "Queue Up! " + (name || "party").replace(/[\\/:*?"<>|]+/g, "") + ".mp4";
   const download = () => {
-    const a = document.createElement("a"); a.href = URL.createObjectURL(webFile); a.download = webFile.name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const a = document.createElement("a"), own = webFile ? URL.createObjectURL(webFile) : "";
+    // update 59: if this browser couldn't read the video itself, the server sends it as a download
+    a.href = own || webUrl + (webUrl.includes("?") ? "&" : "?") + "download=" + encodeURIComponent(fileName); a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove(); if (own) setTimeout(() => URL.revokeObjectURL(own), 60000);
+  };
+  // update 59: once the video is made, Share and Download are always both there
+  const twoButtons = () => {
+    label("bye.share"); sh.classList.add("ready");
+    if ($("byeDown")) return;
+    const dl = document.createElement("button");
+    dl.type = "button"; dl.id = "byeDown"; dl.className = "ready"; dl.textContent = t("bye.down");
+    dl.onclick = (e) => { e.stopPropagation(); download(); };
+    sh.after(dl);
   };
   const cancelVideo = () => {            // update 42: Cancel stops the video on the HP too
     waitStop = true;
@@ -2678,10 +2734,11 @@ function playBye(d) {   // update 28: the new film
   };
   const webVideo = async () => {
     if (linkOnly) { shareLink(); return; }
-    if (webFile) {
-      const ok = navigator.canShare && navigator.canShare({ files: [webFile] });
-      if (ok) { navigator.share({ files: [webFile], title: name, text: t("bye.sharetext", { p: name }) }).catch(() => {}); return; }
-      download();
+    if (webUrl) {
+      const ok = webFile && navigator.canShare && navigator.canShare({ files: [webFile] });
+      if (ok) navigator.share({ files: [webFile], title: name, text: t("bye.sharetext", { p: name }) }).catch(() => {});
+      else if (navigator.share) navigator.share({ title: name, text: t("bye.sharetext", { p: name }), url: webUrl }).catch(() => {});
+      else navigator.clipboard.writeText(webUrl).then(() => toast(t("bye.linkcopied")), () => download());
       return;
     }
     if (webBusy) return;
@@ -2690,23 +2747,17 @@ function playBye(d) {   // update 28: the new film
     try {
       const url = await waitVideo((p, st, ahead) => { prodSet(p, ahead); label("bye.making", { n: Math.round(p * 100) }); });
       if (waitStop) return;                                         // cancelled
-      if (!url) { prodHide(); linkOnly = true; label("bye.share"); return; }   // the next tap shares the link
+      if (!url) { prodHide(); linkOnly = true; label("bye.share"); if (byeShown) toast(t("bye.novideo"), true); return; }   // the next tap shares the link
       prodSet(1, 0);
-      const blob = await (await fetch(url)).blob();
-      if (waitStop) return;
-      webFile = new File([blob], "Queue Up! " + (name || "party").replace(/[\\/:*?"<>|]+/g, "") + ".mp4", { type: "video/mp4" });
-      const files = navigator.canShare && navigator.canShare({ files: [webFile] });
+      try {
+        const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+        webFile = new File([await r.blob()], fileName, { type: "video/mp4" });
+      } catch (e) { console.warn("video", e); }
+      if (waitStop) { webFile = null; return; }
+      webUrl = url;
       prodHide();
-      label(files ? "bye.vidshare" : "bye.viddown");
-      sh.classList.add("ready");
-      // update 42: where sharing files works, a separate Download button too
-      if (files && !$("byeDown")) {
-        const dl = document.createElement("button");
-        dl.type = "button"; dl.id = "byeDown"; dl.className = "dl"; dl.textContent = t("bye.download");
-        dl.onclick = (e) => { e.stopPropagation(); download(); };
-        sh.after(dl);
-      }
-    } catch { if (!waitStop) { prodHide(); linkOnly = true; label("bye.share"); } }
+      twoButtons();
+    } catch { if (!waitStop) { prodHide(); linkOnly = true; label("bye.share"); toast(t("bye.novideo"), true); } }
     finally { webBusy = false; }
   };
   // update 33: Share photo: the last slide as a picture (no buttons, no flashes, just "Queue Up!")
@@ -2857,9 +2908,7 @@ window.appCmd = async (c, arg) => {
   if (c === "refresh") return refresh();
   if (c === "searchClosed") { $("searchBtn").classList.remove("away"); return; }
   if (c === "vol" && state && state.guest_volume) {
-    const v = Math.max(0, Math.min(state.max_volume ?? 100, (state.volume ?? 0) + Number(arg || 0)));
-    state.volume = v; $("vol").value = v; volFill(); $("volVal").textContent = `${v}%`; pushApp();
-    try { const got = await rpc("set_volume", { p_code: code, p_guest: guest.id, p_level: v }); state.volume = got; $("volVal").textContent = `${got}%`; pushApp(); } catch (e) { handleErr(e); }
+    VOL.move(Math.max(0, Math.min(state.max_volume ?? 100, (state.volume ?? 0) + Number(arg || 0))));
   }
 };
 // update 22: a way out while waiting for the host (or after not being let in)
