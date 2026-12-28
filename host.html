@@ -381,6 +381,12 @@ html.glass .hflow { display: block; position: fixed; inset: 0; z-index: -1; over
 @keyframes hflowA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(22%, 14%) scale(1.15); } 100% { transform: translate(6%, 30%) scale(.92); } }
 @keyframes hflowB { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-26%, 12%) scale(.88); } 100% { transform: translate(-8%, -20%) scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .hflow b { animation: none; } }
+#apWhat { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 16px; } #apWhat.hidden { display: none; }
+.stopt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 14px; min-height: 60px; border-radius: 16px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); border: 1px solid transparent; font-weight: 400; }
+.stopt.hidden { display: none; } .stopt b, .stopt small { display: block; overflow-wrap: anywhere; } .stopt small { font-size: 13px; opacity: .75; }
+.stopt .grow { flex: 1; min-width: 0; } .stopt .ck { visibility: hidden; font-weight: 800; }
+.stopt[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 16%, transparent); border-color: color-mix(in srgb, var(--text) 28%, transparent); } .stopt[aria-pressed="true"] .ck { visibility: visible; }
+.stopt .art { width: 44px; height: 44px; flex: none; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg,#8b5cf6,#ec4899); } .stopt .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 html.glass #nav { background: rgba(15,10,22,.42); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-right-color: rgba(255,255,255,.08); }
 html.glass .nav[aria-current="page"] { background: rgba(255,255,255,.16); color: #fff; }
 html.glass .nav.end, html.glass .nav.end svg { color: #ffa6a6; }
@@ -766,6 +772,13 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       <label class="muted" for="votesR" data-i18n="h.votes">Upvotes needed to jump one round</label>
       <div class="row" style="margin:6px 0 12px"><input id="votesR" type="number" min="1" max="50"><button class="small" id="saveVotes" data-i18n="save">Save</button></div>
       <label class="check sw"><span data-i18n="h.autoplay">Autoplay similar songs when the line is empty</span><input type="checkbox" class="tog" id="autoplay"></label>
+      <div id="apWhat" class="hidden">
+        <div class="muted" data-i18n="st.what">What it plays</div>
+        <button type="button" class="stopt" id="stSimilar"><span class="grow"><b data-i18n="st.similar">Similar songs</b><small data-i18n="st.similar.text">Based on the last songs</small></span><span class="ck">✓</span></button>
+        <button type="button" class="stopt hidden" id="stStation"><span class="art"><img alt="" id="stImg"></span><span class="grow"><b id="stName"></b><small id="stSub"></small></span><span class="ck">✓</span></button>
+        <button type="button" class="ghostb" id="stPick" style="width:100%"></button>
+        <p class="muted" id="stHow" style="margin:0;font-size:13px" data-i18n="st.how">To play one of your Apple Music stations, choose it in the iPhone app: Library, Playlists.</p>
+      </div>
       <label class="check sw"><span data-i18n="h.lyrics">Show live lyrics on guests' phones (when a song has them)</span><input type="checkbox" class="tog" id="lyricsOn"></label>
       <label class="check sw"><span data-i18n="h.guestvol">Guests can change the volume</span><input type="checkbox" class="tog" id="guestVol"></label>
       <label class="check sw"><span data-i18n="h.skipvotes">Guests can vote to skip</span><input type="checkbox" class="tog" id="skipVotes"></label>
@@ -996,7 +1009,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=59"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=59"></script>
+<script src="i18n.js?v=61"></script>
 <script src="common.js?v=19"></script>
 <script src="onedevice.js?v=59"></script>
 <script src="volume.js?v=59"></script>
@@ -1193,7 +1206,7 @@ function render(s) {
     <div class="row big">${cover(np.image).replace('class="cover', 'class="cover big')}
       <div class="grow"><div class="title">${esc(np.title)}</div>
         <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
-        <div class="sub">${np.autoplay ? t("h.like", { x: esc(np.like || t("last.songs")) }) : t("h.addedby", { x: esc(np.added_by || "?") })}</div></div></div>
+        <div class="sub">${np.autoplay ? t(np.station ? "h.station" : "h.like", { x: esc(np.like || t("last.songs")) }) : t("h.addedby", { x: esc(np.added_by || "?") })}</div></div></div>
     <div class="bar"><div style="width:${progress(np)}%"></div></div>` : `<p class="muted" style="margin:0">${t("h.nothing")}</p>`;
 
   renderMini(s);
@@ -1229,6 +1242,7 @@ function render(s) {
     ? t("h.stats", { hype: s.hype, skips: s.skips, need: s.skip_needed, on: s.skip_votes, here: s.here })
     : t("h.here", { n: s.here });
   $("autoplay").checked = !!s.autoplay;
+  paintStation();
   $("lyricsOn").checked = s.lyrics_on !== false;
   if (s.display_code) {
     $("tvCode").textContent = s.display_code;
@@ -1433,6 +1447,38 @@ $("saveSkipMin").onclick = () => act("set_skip_min", null, $("skipMin").value).t
 $("saveFavPct").onclick = () => act("set_fav_pct", null, $("favPct").value).then((ok) => ok && toast(t("h.saved")));
 $("saveFavMin").onclick = () => act("set_fav_min", null, $("favMin").value).then((ok) => ok && toast(t("h.saved")));
 $("guestVol").onchange = () => act($("guestVol").checked ? "guest_volume_on" : "guest_volume_off");
+// update 61: Autoplay can play an Apple Music station. The iPhone app picks it and brings its songs; here you see it and switch.
+let station = null, stationOff = false, stationAt = 0, stationBusy = false;
+function paintStation() {
+  $("apWhat").classList.toggle("hidden", stationOff || !$("autoplay").checked);
+  const on = !!(station && station.on);
+  $("stSimilar").setAttribute("aria-pressed", !on);
+  $("stStation").setAttribute("aria-pressed", on);
+  $("stStation").classList.toggle("hidden", !station);
+  if (station) {
+    $("stName").textContent = station.name;
+    $("stSub").textContent = t(on && !station.left ? "st.empty" : "st.station");
+    $("stImg").style.display = station.image ? "" : "none";
+    if (station.image && $("stImg").src !== station.image) $("stImg").src = station.image;
+  }
+  const app = APPH && window.__stations;                       // an app that can show your stations
+  $("stPick").classList.toggle("hidden", !app);
+  $("stPick").textContent = t(station ? "st.another" : "st.pick");
+  $("stHow").classList.toggle("hidden", !!app);
+}
+async function stationNow(set) {
+  if (stationOff || !hostOn() || (stationBusy && !set)) return;
+  stationBusy = true; stationAt = Date.now();
+  try { station = await rpc("host_station", { p_pin: pw, p_set: set || null }) || null; }
+  catch (e) { if (/find the function/.test(e.message)) stationOff = true; else if (set) toast(friendly(e), true); }
+  stationBusy = false;
+  paintStation();
+}
+$("stImg").onerror = () => { $("stImg").style.display = "none"; };
+$("stSimilar").onclick = () => { if (station && station.on) { station.on = false; paintStation(); stationNow({ on: false }); } };
+$("stStation").onclick = () => { if (station && !station.on) { station.on = true; paintStation(); stationNow({ on: true }); } };
+$("stPick").onclick = () => toApp({ type: "station" });
+setInterval(() => { if (!document.hidden && $("autoplay").offsetParent && Date.now() - stationAt > 8000) stationNow(); }, 1000);
 $("autoplay").onchange = () => act($("autoplay").checked ? "autoplay_on" : "autoplay_off");
 $("lyricsOn").onchange = () => act($("lyricsOn").checked ? "lyrics_on" : "lyrics_off");
 // update 44: only the Party Screen changes; this page and the app keep their own language

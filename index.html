@@ -1127,7 +1127,7 @@ html.appauth .outbar { display: none; }
 </script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js?v=59"></script>
+<script src="i18n.js?v=61"></script>
 <script src="auth.js?v=59"></script>
 <script src="acctnav.js?v=45"></script>
 <script src="common.js?v=18"></script>
@@ -2022,7 +2022,7 @@ function render(s) {
   setText($("title"), np ? np.title || t("unknown.song") : t("nothing.yet"));
   setText($("artist"), np ? np.artist || "" : t("nothing.hint"));
   $("pick").innerHTML = !np ? "" : np.autoplay
-    ? `<span class="av" style="background:#fff">♪</span><span class="lbl">${t("pick.auto", { like: esc(np.like || t("last.songs")) })}</span>`
+    ? `<span class="av" style="background:#fff">♪</span><span class="lbl">${t(np.station ? "pick.station" : "pick.auto", { like: esc(np.like || t("last.songs")) })}</span>`
     : `${avHtml(np.added_by, np.added_photo)}<span class="lbl">${t("pick.by", { name: esc(np.added_by || "?") })}</span>`;
   paintActions(); paintTime(); loadLyrics(np);
 

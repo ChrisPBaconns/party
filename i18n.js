@@ -1706,3 +1706,16 @@ Object.assign(I18N.es, {
   "err.bad_client_id": "Eso no parece un Client ID. Son 32 letras y números.",
   "w.nomatch": "Esa canción no está en Apple Music.",
 });
+// update 61: an Apple Music station for Autoplay
+Object.assign(I18N.en, {
+  "tv.auto.station": "Autoplay · <b>{x}</b> station", "h.station": "Autoplay · <b style=\"color:var(--text)\">{x}</b> station", "pick.station": (v) => `Autoplay<br>${v.like}`,
+  "st.what": "What it plays", "st.similar": "Similar songs", "st.similar.text": "Based on the last songs", "st.station": "Apple Music station",
+  "st.empty": "Out of songs. Open the iPhone app to load more. Similar songs play until then.", "st.pick": "Choose an Apple Music station", "st.another": "Choose another station",
+  "st.how": "To play one of your Apple Music stations, choose it in the iPhone app: Library, Playlists."
+});
+Object.assign(I18N.es, {
+  "tv.auto.station": "Autoplay · estación <b>{x}</b>", "h.station": "Autoplay · estación <b style=\"color:var(--text)\">{x}</b>", "pick.station": (v) => `Autoplay<br>${v.like}`,
+  "st.what": "Qué pone", "st.similar": "Canciones parecidas", "st.similar.text": "Según las últimas canciones", "st.station": "Estación de Apple Music",
+  "st.empty": "Sin canciones. Abre la app del iPhone para cargar más. Mientras, suenan canciones parecidas.", "st.pick": "Elegir una estación de Apple Music", "st.another": "Elegir otra estación",
+  "st.how": "Para poner una de tus estaciones de Apple Music, elígela en la app del iPhone: Biblioteca, Playlists."
+});
