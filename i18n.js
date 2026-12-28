@@ -1719,3 +1719,6 @@ Object.assign(I18N.es, {
   "st.empty": "Sin canciones. Abre la app del iPhone para cargar más. Mientras, suenan canciones parecidas.", "st.pick": "Elegir una estación de Apple Music", "st.another": "Elegir otra estación",
   "st.how": "Para poner una de tus estaciones de Apple Music, elígela en la app del iPhone: Biblioteca, Playlists."
 });
+// update 62: Keep adding
+Object.assign(I18N.en, { "h.keep": "Guests can use Keep adding", "h.keep.text": "Off: only you, the host, can", "keep.stop": "Stop", "keep.on": "Keep adding is on: {x}" });
+Object.assign(I18N.es, { "h.keep": "Los invitados pueden usar Seguir agregando", "h.keep.text": "Apagado: solo tú, que haces la fiesta, puedes", "keep.stop": "Parar", "keep.on": "Seguir agregando está activo: {x}" });
