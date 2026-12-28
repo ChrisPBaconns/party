@@ -168,6 +168,10 @@ touch-controls { display: none !important; }
 #flow::after { background: linear-gradient(180deg, #0000 0%, #00000014 40%, #00000073 100%); }
 /* update 52: lyrics fade out while the next song blends in */
 #lines { transition: opacity .6s; } #lines.blend { opacity: 0; transition: opacity 2.5s; }
+  /* update 65: the private screen between parties */
+  #ask.wait .dl { display: none; }
+  #ask.wait .lt { text-align: center; }
+  #ask.wait .bigmsg, #ask.wait .submsg { max-width: none; }
 </style>
 </head>
 <body>
@@ -238,7 +242,7 @@ touch-controls { display: none !important; }
 </div>
 
 <script src="config.js"></script>
-<script src="i18n.js?v=64"></script>
+<script src="i18n.js?v=65"></script>
 <script src="common.js?v=9"></script>
 <script src="songclock.js?v=60"></script>
 <script>
@@ -442,13 +446,22 @@ async function loadLyrics(np) {
 const APPSTORE = "empty";      // the App Store link goes here when the app is out. For now the QR code just says "empty".
 const CAST = /CrKey/.test(navigator.userAgent);   // on a Chromecast nobody can type: it comes back by itself when music plays
 let asking = "", session = null;
-function ask(why) {                                          // why: "end", "bad", "new", or "off" (update 53: the host turned the party screen off)
+// update 65: the private screen's code never changes, and nobody types on that screen: between parties it waits, and comes back by itself
+let priv = false, lastAsk = 0;
+try { priv = !!display && localStorage.getItem("party_private") === display; } catch {}
+function setPriv(on) {
+  priv = on;
+  try { if (on) localStorage.setItem("party_private", display); else if (localStorage.getItem("party_private") === display) localStorage.removeItem("party_private"); } catch {}
+}
+function ask(why) {                                          // why: "end", "bad", "new", "off" (update 53: the host turned the party screen off), or "wait" (update 65: the private screen)
   if (asking !== why) $("askErr").textContent = "";
   const first = !asking; asking = why;
+  const wait = why === "wait";
+  $("ask").classList.toggle("wait", wait);
   $("askBadge").classList.toggle("hidden", why !== "end");
-  $("askT").textContent = t(why === "end" ? "tv.end" : why === "off" ? "tv.off" : why === "bad" ? "tv.badcode" : "tv.ask");
-  $("askS").textContent = t(why === "end" ? "tv.end.sub" : why === "off" ? "tv.off.sub" : "tv.ask.sub");
-  $("askF").classList.toggle("hidden", CAST);
+  $("askT").textContent = t(wait ? "tv.wait" : why === "end" ? "tv.end" : why === "off" ? "tv.off" : why === "bad" ? "tv.badcode" : "tv.ask");
+  $("askS").textContent = t(wait ? "tv.wait.sub" : why === "end" ? "tv.end.sub" : why === "off" ? "tv.off.sub" : "tv.ask.sub");
+  $("askF").classList.toggle("hidden", CAST || wait);
   if (!$("appQr").innerHTML && window.qrcode) {
     const q = qrcode(0, "H"); q.addData(APPSTORE); q.make(); $("appQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0 });
     $("appQrEmpty").classList.toggle("hidden", APPSTORE !== "empty");
@@ -456,7 +469,7 @@ function ask(why) {                                          // why: "end", "bad
   const css = getComputedStyle(document.documentElement), fl = $("flow");
   ["--g1", "--g2", "--ink"].forEach((v, i) => fl.style.setProperty(`--c${i + 1}`, css.getPropertyValue(v).trim() || ["#7c3aed", "#e0679b", "#12142e"][i]));
   show("ask");
-  if (first && !CAST) { $("askC").value = ""; $("askC").focus(); }
+  if (first && !CAST && !wait) { $("askC").value = ""; $("askC").focus(); }
 }
 function accept(s) { session = s.session ?? null; asking = ""; state = s; }
 $("askF").onsubmit = async (e) => {
@@ -470,22 +483,27 @@ $("askF").onsubmit = async (e) => {
     if (s.off) { $("askErr").textContent = t("tv.err.off"); return; }
     display = c; history.replaceState(null, "", `${location.pathname}?d=${encodeURIComponent(c)}`);
     lyKey = null; lyData = null; lastLine = -2; $("askC").blur();
+    setPriv(!!s.private);
+    if (priv && !s.active) { refresh(); return; }
     accept(s); render(); loadLyrics(state.now_playing);
   } catch (er) { $("askErr").textContent = t(er.code === "bad_display" ? "tv.err" : "tv.err.net"); $("askC").select(); }
   finally { $("askB").disabled = false; }
 };
 async function refresh() {
   if (!display) { ask("new"); return; }
-  const asked = display;
+  if (asking === "wait" && Date.now() - lastAsk < 9000) return;      // nothing is on: asking every 10 seconds is enough
+  const asked = display; lastAsk = Date.now();
   try {
     const t0 = Date.now(), s = await rpc("display_state", { p_display: display });
     clockFrom(s && s.now_playing && s.now_playing.clock, t0, Date.now());
     if (asked !== display) return;                           // a new code was typed meanwhile
     failures = 0;
     if (s.lang && s.lang !== LANG) setLang(s.lang);
+    if (!!s.private !== priv) setPriv(!!s.private);
+    if (priv && (s.off || !s.active)) { state = null; session = null; lyKey = null; lyData = null; ask("wait"); newVersion(); return; }
     if (s.off) { ask("off"); newVersion(); return; }          // on again: this screen comes back by itself
     // over: the host ended it, or a different party started on this code. "Continue the same party" brings this screen back.
-    const other = session != null && s.session != null && s.session !== session;
+    const other = !priv && session != null && s.session != null && s.session !== session;
     if (s.ended || (other && !(CAST && s.now_playing))) {
       if (!asking) paintBadge(s.icon, (state && state.name) || s.name);
       ask("end"); newVersion(); return;
@@ -498,14 +516,14 @@ async function refresh() {
     loadLyrics(state.now_playing);
   } catch (e) {
     if (asked !== display) return;
-    if (e.code === "bad_display") { state = null; session = null; ask("bad"); }
-    else if (++failures > 5 && !state && !asking) ask("bad");   // keep showing the last song through short network hiccups
+    if (e.code === "bad_display") { setPriv(false); state = null; session = null; ask("bad"); }
+    else if (++failures > 5 && !state && !asking) ask(priv ? "wait" : "bad");   // keep showing the last song through short network hiccups
   }
 }
 
 // ---------------- update 53: a TV can stay open for weeks. When the website has a newer version of this page, it loads it
 // by itself, between two songs (or while nothing plays), never in the middle of one.
-const VER = 64;
+const VER = 65;
 let newest = VER, lastKey = null;
 async function checkVersion() {
   try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) newest = +(await r.json()).v || VER; } catch {}

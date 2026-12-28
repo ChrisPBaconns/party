@@ -365,6 +365,7 @@ html.musiconly .grid3 { grid-template-columns: 1fr 1fr; }
 html.musiconly [data-cmd="resume"], html.musiconly.mpaused [data-cmd="pause"] { display: none; }
 html.musiconly.mpaused [data-cmd="resume"] { display: block; }
 .wbtn { white-space: nowrap; font-size: 13px; }
+button.skipping, .miniplayer button.skipping, #mini button.skipping { background: #ffd23f !important; color: #3a2a00 !important; border-color: transparent !important; }
 /* update 46: in a web browser the host page uses the same dark glass look as the rest of the site */
 html.glass { color-scheme: dark;
   --bg: #0e0a18; --card: rgba(255,255,255,.09); --card-border: rgba(255,255,255,.13); --line: rgba(255,255,255,.15); --soft: rgba(255,255,255,.1);
@@ -752,6 +753,33 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
       </div>
     </div>
 
+    <!-- update 65: a second screen just for the server owner. Its code never changes and its settings are its own -->
+    <div class="card hidden" id="pvCard" style="margin-top:14px">
+      <label class="sw"><b style="flex:1" data-i18n="h.pv">Private screen</b><input type="checkbox" class="tog" id="pvOn"></label>
+      <p class="muted" style="margin:10px 0 0" data-i18n="h.pv.text">For a screen of your own. Its code never changes, and it always shows your party when one is running. These settings only change this screen.</p>
+      <div id="pvBody">
+        <div style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:12px 0">
+          <span id="pvDot" style="width:10px;height:10px;border-radius:99px;background:var(--dim);flex:none"></span>
+          <span id="pvStatus" style="font-size:14px"></span>
+        </div>
+        <div class="muted" data-i18n="h.pv.code">Private screen code</div>
+        <div class="code" id="pvCode" style="font-size:24px;letter-spacing:.08em;word-break:break-all"></div>
+        <button id="pvCopyCode" type="button" style="width:100%;margin-top:10px" data-i18n="h.pv.copycode">Copy code</button>
+        <div class="grid2" style="margin:10px 0 14px">
+          <button class="ghost" id="pvCopy" type="button" data-i18n="h.tv.copy">Copy link</button>
+          <button class="ghost" id="pvOpen" type="button" data-i18n="h.tv.open">Open</button>
+        </div>
+        <div class="muted" style="margin:4px 0 6px" data-i18n="h.pv.lang">Private screen language</div>
+        <div class="seg" id="pvLang" role="group" data-i18n-aria="h.pv.lang" aria-label="Private screen language" style="margin-bottom:12px">
+          <button type="button" data-pvlang="en" aria-pressed="false">English</button><button type="button" data-pvlang="es" aria-pressed="false">Español</button></div>
+        <label class="check sw"><span data-i18n="h.pv.lyrics">Show lyrics (when a song has them)</span><input type="checkbox" class="tog" id="pvLyrics"></label>
+        <label class="check sw"><span data-i18n="h.pv.qr">Show “Scan to add songs” QR code</span><input type="checkbox" class="tog" id="pvQr"></label>
+        <label class="check sw"><span data-i18n="h.pv.wifi">Show Wi-Fi QR code</span><input type="checkbox" class="tog" id="pvWifi"></label>
+        <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.pv.wifinote">Careful: while this is on, anyone who has this code can read your Wi-Fi password.</p>
+      </div>
+      <p class="muted hidden" id="pvOff" style="margin:10px 0 0" data-i18n="h.pv.off">This screen is off: it waits, even while a party is running. The code stays the same.</p>
+    </div>
+
       </section>
 
       <!-- Settings -->
@@ -1012,11 +1040,11 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
   </div>
 </div>
 <script src="config.js"></script>
-<script src="auth.js?v=59"></script>
+<script src="auth.js?v=65"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=64"></script>
+<script src="i18n.js?v=65"></script>
 <script src="common.js?v=19"></script>
-<script src="onedevice.js?v=59"></script>
+<script src="onedevice.js?v=65"></script>
 <script src="volume.js?v=59"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1103,6 +1131,7 @@ function go(p, push = true) {
   setNav(false);
   if (lastState) renderMini(lastState);
   if (p === "server") srvRefresh();
+  if (p === "tv" && lastState && lastState.is_admin) loadPv();
   window.scrollTo(0, 0);
 }
 addEventListener("popstate", () => go([...PAGES, "end"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home", false));
@@ -1188,7 +1217,17 @@ $("miniPlay").onclick = async () => {
   const cmd = lastPlayCmd === "pause" ? "resume" : "pause";
   if (await act(cmd)) { lastPlayCmd = cmd; $("mini").classList.toggle("paused", cmd === "pause"); document.documentElement.classList.toggle("mpaused", cmd === "pause"); toast(t(cmd === "pause" ? "h.pausing" : "h.resuming")); }
 };
-$("miniSkip").onclick = async () => { if (await act("skip")) toast(t("h.skipping")); };
+// update 65: yellow from your tap until the song changes, like Skip in the music player (at most 15 seconds)
+let skipOf = null, skipT = null;
+function skipping(on) {
+  clearTimeout(skipT); skipOf = on ? (lastState && lastState.now_playing && lastState.now_playing.key) || null : null;
+  document.querySelectorAll('[data-cmd="skip"], #miniSkip').forEach((b) => b.classList.toggle("skipping", !!on));
+  document.querySelectorAll('[data-cmd="skip"]').forEach((b) => (b.textContent = t(on ? "h.skipping" : "h.skip")));
+  if (on) skipT = setTimeout(() => skipping(false), 15000);
+}
+async function skipNow() { if (skipT && skipOf) return; skipping(true); if (!(await act("skip"))) skipping(false); }
+document.addEventListener("langchange", () => { if (skipOf) skipping(true); });
+$("miniSkip").onclick = skipNow;
 $("askFirst").onchange = () => act($("askFirst").checked ? "ask_first_on" : "ask_first_off");
 
 function render(s) {
@@ -1207,6 +1246,7 @@ function render(s) {
   }
   renderJoin(s);
   const np = s.now_playing;
+  if (skipOf && (!np || np.key !== skipOf)) skipping(false);
   $("now").innerHTML = np ? `
     <div class="row big">${cover(np.image).replace('class="cover', 'class="cover big')}
       <div class="grow"><div class="title">${esc(np.title)}</div>
@@ -1255,6 +1295,7 @@ function render(s) {
   }
   if (!tvOnBusy) paintTvOn(s.tv_on !== false);
   $("castStop2").classList.toggle("hidden", s.party_id !== 1 || !s.cast_target);
+  if (s.is_admin) loadPv(); else if (pv) { pv = null; pvAt = 0; paintPv(); }
   $("tvLyrics").checked = s.tv_lyrics !== false;
   if (!tvLangBusy) document.querySelectorAll("#tvLang [data-tvlang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tvlang === (s.display_lang || "en")));
   $("tvQr").checked = s.tv_qr !== false;
@@ -1516,6 +1557,39 @@ $("tvOn").onchange = async () => {
   tvOnBusy = false; refresh();
 };
 $("castStop2").onclick = () => act("cast_stop");
+// update 65: the private screen (only the server owner sees it). It has its own settings, saved apart from the party screen's
+let pv = null, pvAt = 0, pvBusy = 0;
+const PVT = { pvOn: ["screen", "on"], pvLyrics: ["lyrics", "lyrics"], pvQr: ["qr", "qr"], pvWifi: ["wifi", "wifi"] };
+function paintPv() {
+  $("pvCard").classList.toggle("hidden", !(pv && lastState && lastState.is_admin));
+  if (!pv) return;
+  for (const id in PVT) $(id).checked = !!pv[PVT[id][1]];
+  $("pvBody").classList.toggle("hidden", !pv.on); $("pvOff").classList.toggle("hidden", pv.on);
+  $("pvCode").textContent = pv.code;
+  document.querySelectorAll("[data-pvlang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.pvlang === pv.lang));
+  $("pvDot").style.background = pv.connected ? "#22c55e" : "var(--dim)";
+  $("pvStatus").textContent = `${t(pv.connected ? "h.pv.conn" : "h.pv.noconn")} · ${t(pv.active ? "h.pv.active" : "h.pv.idle")}`;
+}
+async function loadPv() {
+  if (page !== "tv" || pvBusy || Date.now() - pvAt < 9000) return;
+  pvAt = Date.now();
+  try { const r = await rpc("host_private", { p_pin: pw || "" }); if (!pvBusy) { pv = r; paintPv(); } } catch {}      // before update 65's SQL: no card
+}
+async function setPv(action, value, key, now) {
+  const old = pv; pv = { ...pv, [key]: now }; pvBusy++; paintPv();
+  try { const r = await rpc("host_private", { p_pin: pw || "", p_action: action, p_value: value }); if (pvBusy === 1) pv = r; toast(t("h.saved")); }
+  catch (e) { pv = { ...pv, [key]: old[key] }; toast(friendly(e), true); }
+  pvBusy--; paintPv();
+}
+for (const id in PVT) $(id).onchange = () => setPv(PVT[id][0], $(id).checked ? "on" : "off", PVT[id][1], $(id).checked);
+document.querySelectorAll("[data-pvlang]").forEach((b) => (b.onclick = () => setPv("lang", b.dataset.pvlang, "lang", b.dataset.pvlang)));
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const a = document.createElement("textarea"); a.value = text; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+}
+$("pvCopyCode").onclick = async () => { await copyText(pv.code); toast(t("h.pv.copied")); };
+$("pvCopy").onclick = async () => { await copyText(tvLink(pv.code)); toast(t("h.tv.copied")); };
+$("pvOpen").onclick = () => window.open(tvLink(pv.code), "_blank", "noopener");
 $("tvLyrics").onchange = () => act($("tvLyrics").checked ? "tv_lyrics_on" : "tv_lyrics_off");
 $("tvQr").onchange = () => act($("tvQr").checked ? "tv_qr_on" : "tv_qr_off");
 let wifiDirty = false;
@@ -1581,8 +1655,9 @@ $("pwCode").addEventListener("keydown", (e) => { if (e.key === "Enter") sendCode
 $("pwCode").addEventListener("input", () => { if (/^\d{6}$/.test($("pwCode").value.trim())) sendCode(); });
 $("pwBackup").onclick = () => { codeKind($("pwCode").inputMode === "numeric"); $("pwCode").value = ""; $("pwCode").focus(); };
 document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => {
-  if (b.dataset.cmd !== "skip") { lastPlayCmd = b.dataset.cmd; $("mini").classList.toggle("paused", b.dataset.cmd === "pause"); document.documentElement.classList.toggle("mpaused", b.dataset.cmd === "pause"); }
-  if (await act(b.dataset.cmd)) toast(t({ skip: "h.skipping", pause: "h.pausing", resume: "h.resuming" }[b.dataset.cmd]));
+  if (b.dataset.cmd === "skip") return skipNow();
+  lastPlayCmd = b.dataset.cmd; $("mini").classList.toggle("paused", b.dataset.cmd === "pause"); document.documentElement.classList.toggle("mpaused", b.dataset.cmd === "pause");
+  if (await act(b.dataset.cmd)) toast(t({ pause: "h.pausing", resume: "h.resuming" }[b.dataset.cmd]));
 });
 $("newCode").onclick = $("newCode2").onclick = async () => {
   if (confirm(t("h.newcode2.confirm"))) act("new_code").then((ok) => ok && toast(t("h.newcode2.done")));
@@ -2005,6 +2080,11 @@ async function checkAcct() {
     if (meNow.status === "approved") { clearInterval(mePoll); enterAcct(); return; }
     paintHostStatus(meNow);
   } catch (e) { toast(friendly(e), true); }
+}
+// update 65: in the app, a fresh sign-in or coming back to this page checks again if you're the host
+if (APPH) {
+  document.addEventListener("authchange", () => { if (!hostOn()) checkAcct(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) (hostOn() ? refresh() : checkAcct()); });
 }
 document.querySelectorAll("[data-hsign]").forEach((b) => b.onclick = () => window.partyAuth.signIn(b.dataset.hsign));
 $("hsEmailBtn").onclick = () => { $("hsEmail").classList.toggle("hidden"); $("hsEmailIn").focus(); };

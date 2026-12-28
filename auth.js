@@ -11,7 +11,8 @@
   const toApp = (m) => { try { window.webkit.messageHandlers.app.postMessage(m); } catch {} };
   if (APPAUTH) { sess = APPAUTH; document.documentElement.classList.add("appauth"); }
   else { try { sess = JSON.parse(localStorage.getItem(KEY)); } catch {} }
-  window.__appSetToken = (s) => { if (APPAUTH && s && s.access_token) { sess = s; document.dispatchEvent(new Event("authchange")); } };
+  let tokenCame = [];                                        // update 65: who is waiting for the app's fresh sign-in
+  window.__appSetToken = (s) => { if (APPAUTH && s && s.access_token) { sess = s; tokenCame.splice(0).forEach((f) => f()); document.dispatchEvent(new Event("authchange")); } };
   const save = (s) => { if (APPAUTH) return; sess = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch {} document.dispatchEvent(new Event("authchange")); };
   const here = () => location.href.replace(/#.*$/, "");
   async function api(path, opts = {}) {
@@ -22,7 +23,19 @@
   }
   async function loadUser(token) { return api("user", { headers: { Authorization: "Bearer " + token } }); }
   async function refresh() {
-    if (APPAUTH) { toApp({ type: "needToken" }); return sess && sess.access_token; }   // the app sends a fresh one
+    if (APPAUTH) {
+      // The app sends a fresh one. Update 65: wait for it. The page used to go on with the old one, so after the phone
+      // had been asleep for a while the server didn't recognize you, and the host pages asked you to become a host.
+      const left = () => sess.expires_at - Date.now() / 1000;
+      for (let i = 0; i < 3; i++) {
+        const came = new Promise((r) => { tokenCame.push(r); setTimeout(r, 3000); });
+        toApp({ type: "needToken" });
+        await came;
+        if (left() > 5) return sess.access_token;
+      }
+      if (/host(\.html)?$/.test(location.pathname)) throw new Error("no_connection");   // never ask as a stranger here
+      return sess.access_token;
+    }
     if (!sess || !sess.refresh_token) return null;
     try {
       const d = await api("token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: sess.refresh_token }) });
@@ -96,7 +109,7 @@
       window.partyAuthError = h.get("error_description") || h.get("error");
       history.replaceState(null, "", here());
     } else if (sess) {
-      await window.partyAuthToken();
+      try { await window.partyAuthToken(); } catch {}          // no connection: the next call asks again
     }
   })();
 })();

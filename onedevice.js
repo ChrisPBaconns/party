@@ -14,6 +14,8 @@
   const on = () => !off && !leaving && partyAuth.signedIn() && !pwPage();
   // is this page playing the party's music? null: this page can't know (only the host page plays)
   const sound = () => { if (!HOSTPAGE) return null; try { return !!SPK.p; } catch { return false; } };
+  // update 65: this tab was picked as the speaker only (the time it was picked). It plays from the host page.
+  const only = () => (HOSTPAGE ? +get(sessionStorage, "qu_speaker") || 0 : 0);
   const ask = (mode) => rpc("device_here", { p_device: id, p_kind: "web", p_mode: mode, p_sound: sound() });
   const T = (k, kind) => t(kind === "web" && hasT(k + ".web") ? k + ".web" : k, { x: t("od.the." + (kind || "web")), y: kind === "ipad" ? "iPad" : "iPhone" });
 
@@ -28,12 +30,31 @@
 #odBox button.w { background: #fff; color: #1b1236; margin-top: 26px; } #odBox button.g { background: #ffffff24; color: #fff; }
 #odBox button.s { background: none; color: #ffffffb3; font-size: 15px; font-weight: 600; min-height: 44px; margin-top: 8px; }
 #odBox button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; } #odBox button:disabled { opacity: .55; }
+#odBox button small { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: inherit; opacity: .75; }
+#odBox .np { display: flex; gap: 12px; align-items: center; text-align: left; background: #ffffff1c; border-radius: 20px; padding: 12px; margin: 22px 0 14px; }
+#odBox .np img, #odBox .np i { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: #ffffff24; }
+#odBox .np div { min-width: 0; } #odBox .np span { display: block; font-size: 14px; color: #ffffffbf; }
+#odBox .np b { display: block; font-size: 17px; } #odBox .np b, #odBox .np span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #odBox small { display: block; margin-top: 14px; color: #ffffff99; font-size: 14px; } #odBox .err { margin-top: 14px; color: #ffd0d0; font-size: 15px; font-weight: 600; min-height: 0; }`;
 
   // what: on (already open somewhere else) | moved (it was open here until now) | speaker (only plays the music) | sound (move the music too?)
-  function window_(what, kind) {
-    if (view && view.what === what && view.kind === kind) return;
-    view = { what, kind }; paint();
+  function window_(what, kind, r) {
+    const hosting = !!(r && r.hosting), song = (r && r.song) || null, live = what === "speaker" && !!sound();
+    if (view && view.what === what && view.kind === kind && view.hosting === hosting && view.live === live) {
+      if (what === "speaker" && JSON.stringify(view.song) !== JSON.stringify(song)) { view.song = song; const n = box.querySelector(".np"); if (n) n.outerHTML = songHtml(song); else paint(); }
+      return;
+    }
+    view = { what, kind, hosting, song, live }; paint();
+  }
+  const songHtml = (s) => !s ? "" : `<div class="np">${s.image ? `<img src="${esc(s.image)}" alt="">` : "<i></i>"}<div><span>${esc(t("od.spk.now"))}</span><b>${esc(s.title)}</b><span>${esc(s.artist || "")}</span></div></div>`;
+  // The host page under the window needs a moment to be ready, and the device that was playing needs to stop first.
+  let readyT = null;
+  function startButton() {
+    clearTimeout(readyT);
+    const x = box && box.querySelector('[data-od="start"]'); if (!x) return;
+    let ok = false; try { ok = !!SPK.info && !SPK.busy && Date.now() - only() > 6500; } catch {}
+    x.disabled = !ok; x.textContent = t(ok ? "od.spk.start" : "od.spk.wait");
+    if (!ok) readyT = setTimeout(startButton, 300);
   }
   function paint() {
     if (!view) return;
@@ -43,17 +64,21 @@
       box = document.createElement("div"); box.id = "odBox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "odT");
       document.body.append(box); document.documentElement.style.overflow = "hidden";
     }
-    const b = (id_, cls, text) => `<button type="button" class="${cls}" data-od="${id_}">${esc(text)}</button>`;
+    const b = (id_, cls, text, more) => `<button type="button" class="${cls}" data-od="${id_}">${esc(text)}${more ? `<small>${esc(more)}</small>` : ""}</button>`;
+    // update 65: only while you host
+    const spk = view.hosting ? b("speaker", "g", t("od.spk.only"), T("od.spk.only.text", kind)) : "";
     const app = kind !== "web";
     const h = {
-      on: [T("od.on", kind), t("od.on.text"), b("take", "w", t("od.here")) + b("close", "g", T("od.keep", kind)) + `<small>${esc(T("od.note", kind))}</small>` + b("out", "s", t("od.out"))],
-      moved: [t(app ? "od.moved.app" : "od.moved.web"), T("od.moved.text", kind), b("close", "w", t("od.close")) + b("take", "g", t("od.here")) + b("out", "s", t("od.out"))],
-      speaker: [t("od.spk"), T("od.spk.text", kind), b("take", "w", t("od.here")) + b("stop", "g", t("od.spk.stop"))],
+      on: [T("od.on", kind), t("od.on.text"), b("take", "w", t("od.here")) + spk + b("close", "g", T("od.keep", kind)) + `<small>${esc(T("od.note", kind))}</small>` + b("out", "s", t("od.out"))],
+      moved: [t(app ? "od.moved.app" : "od.moved.web"), T("od.moved.text", kind), b("close", "w", t("od.close")) + b("take", "g", t("od.here")) + spk + b("out", "s", t("od.out"))],
+      speaker: [t("od.spk"), "", songHtml(view.song) + `<p style="font-size:14px">${esc(t("od.spk.open"))}</p>`
+        + (view.live ? "" : b("start", "w", t("od.spk.wait"))) + b("take", view.live ? "w" : "g", t("od.here")) + b("stop", view.live ? "g" : "s", t(view.live ? "od.spk.stop" : "od.spk.cancel"))],
       sound: [t("od.sound"), T("od.sound.text", kind), b("move", "w", t("od.sound.move")) + b("keep", "g", t("od.sound.keep"))],
     }[what];
-    box.innerHTML = `<div class="in"><img src="icon-192.png" alt=""><h1 id="odT">${esc(h[0])}</h1><p>${esc(h[1])}</p>${h[2]}<div class="err" role="alert"></div></div>`;
+    box.innerHTML = `<div class="in"><img src="icon-192.png" alt=""><h1 id="odT">${esc(h[0])}</h1><p>${what === "speaker" ? t("od.host", { x: `<b style="color:#fff">${esc(partyAuth.firstName())}</b>` }) : esc(h[1])}</p>${h[2]}<div class="err" role="alert"></div></div>`;
     box.querySelectorAll("[data-od]").forEach((x) => (x.onclick = () => DO[x.dataset.od]()));
-    box.querySelector("button").focus({ preventScroll: true });
+    startButton();
+    (box.querySelector("button:not(:disabled)") || box).focus({ preventScroll: true });
   }
   const say = (m) => { const e = box && box.querySelector(".err"); if (e) e.textContent = m; };
   const lock = (v) => { busy = v; if (box) box.querySelectorAll("button").forEach((x) => (x.disabled = v)); };
@@ -72,7 +97,7 @@
       let r = null; try { r = await ask("take"); } catch { lock(false); return say(t("od.fail")); }
       if (r.guest) put(localStorage, "party_guest", JSON.stringify({ id: r.guest.id, name: r.guest.name, code: r.guest.code }));
       put(localStorage, "qu_spot_seen", String(Date.now() / 1000));
-      mine = true; after = r.guest || null; lock(false);
+      mine = true; after = r.guest || null; put(sessionStorage, "qu_speaker", null); lock(false);
       if (r.from) put(sessionStorage, "qu_od_hi", "1");
       if (r.sound) return window_("sound", view.kind);
       // it was playing the music all along: just take the window away, so the sound doesn't stop
@@ -86,9 +111,30 @@
       reload("host.html#home");
     },
     keep: () => done(),
+    // update 65: "Use this browser as the speaker only": the host page opens under this window and plays
+    async speaker() {
+      if (busy) return; lock(true); say("");
+      let r = null; try { r = await ask("speaker"); } catch { lock(false); return say(t("od.fail")); }
+      if (r.mine) return reload();                           // the other device signed out meanwhile
+      letGo(); put(sessionStorage, "qu_moved", null); put(sessionStorage, "qu_speaker", String(Date.now()));
+      reload("host.html#home");
+    },
+    async start() {
+      if (busy) return; say("");
+      const x = box.querySelector('[data-od="start"]'); x.disabled = true; x.textContent = t("od.spk.wait");
+      try { await spkStart(); } catch {}                     // right in the tap: browsers only let sound start from one
+      if (!view) return;
+      if (!sound()) { startButton(); return say(t("od.fail")); }
+      window_("speaker", view.kind, view); check("check");
+    },
     close() { window.close(); setTimeout(() => { if (box) { const p = box.querySelector("p"); if (p) p.textContent = t("od.closed"); const c = box.querySelector('[data-od="close"]'); if (c) c.remove(); } }, 300); },
     async out() { if (busy) return; lock(true); leaving = true; await partyAuth.signOut(); location.replace("index.html"); },
-    async stop() { try { spkStop(); } catch {} await check("check"); },
+    async stop() {
+      const was = only(); put(sessionStorage, "qu_speaker", null);
+      try { spkStop(); } catch {}
+      if (was) { try { await ask("speaker_off"); } catch {} }
+      await check("check");
+    },
   };
   function done() {
     if (HOSTPAGE) return reload();
@@ -104,20 +150,23 @@
     if (view && view.what === "sound") return;               // it's yours, only the question is open
     asking = (async () => {
       let r;
-      try { r = await ask(mode); } catch (e) { if (/^Could not find the function/.test(e.code || "")) off = true; return; }   // the SQL of update 58 isn't there yet
+      // the speaker's page was opened again: it's still the speaker
+      try { r = await ask(mode === "open" && only() ? "speaker" : mode); } catch (e) { if (/^Could not find the function/.test(e.code || "")) off = true; return; }   // the SQL of update 58 isn't there yet
       if (!r || busy || leaving || !partyAuth.signedIn()) return;
       if (r.mine) {
-        mine = true; put(sessionStorage, "qu_moved", null);
+        mine = true; put(sessionStorage, "qu_moved", null); put(sessionStorage, "qu_speaker", null);
+        if (r.quiet && sound()) { spkStop(); toast(t("od.spk.there", { x: t("od.the." + (r.speaker_kind || "web")) })); }   // update 65: another device is the speaker now
         if (view) return reload();                           // free again (the other device signed out): open the page normally
         if (r.from && mode === "open" && r.guest && !get(localStorage, "party_guest")) { put(localStorage, "party_guest", JSON.stringify({ id: r.guest.id, name: r.guest.name, code: r.guest.code })); put(localStorage, "qu_spot_seen", String(Date.now() / 1000)); }
         return;
       }
-      if (r.speaker && sound()) { mine = false; return window_("speaker", r.kind); }
+      if (r.speaker && (sound() || only())) { mine = false; return window_("speaker", r.kind, r); }
+      put(sessionStorage, "qu_speaker", null);
       if (mine || (view && view.what === "speaker")) {       // it was open here a moment ago: close everything and say where it went
         letGo(); put(sessionStorage, "qu_moved", "1"); return reload();
       }
       letGo();
-      window_(get(sessionStorage, "qu_moved") ? "moved" : "on", r.kind);
+      window_(get(sessionStorage, "qu_moved") ? "moved" : "on", r.kind, r);
     })().finally(() => (asking = null));
     return asking;
   }
@@ -128,7 +177,8 @@
     if (!on()) return;
     let late = false;
     await Promise.race([check("open"), new Promise((r) => setTimeout(() => { late = true; r(); }, 4000))]);
-    if (!late && view) await new Promise(() => {});           // the window is up: the page under it stays closed
+    // the window is up: the page under it stays closed (not when it's the speaker: that page plays the music)
+    if (!late && view && view.what !== "speaker") await new Promise(() => {});
     if (get(sessionStorage, "qu_od_hi")) { put(sessionStorage, "qu_od_hi", null); setTimeout(() => toast(t("od.welcome")), 400); }
   });
   ready.then(() => { setInterval(() => check("check"), 5000); });
