@@ -356,7 +356,11 @@ html.musiconly .homegrid { display: block; }
 html.musiconly .np .label { display: none; }
 html.musiconly .np .row.big { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
 html.musiconly .np .cover.big { width: min(60vw, 230px); height: min(60vw, 230px); border-radius: 16px; }
+html.musiconly .np .row.big .grow { width: 100%; min-width: 0; }   /* update 64: long names stay inside the card */
 html.musiconly .np .title { font-size: 22px; }
+.np .title, .np .sub { overflow-wrap: anywhere; white-space: normal; }
+#upcoming .badge.apple, #upcoming .badge.spotify { display: table; margin: 3px 0 0; }
+.np .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 html.musiconly .grid3 { grid-template-columns: 1fr 1fr; }
 html.musiconly [data-cmd="resume"], html.musiconly.mpaused [data-cmd="pause"] { display: none; }
 html.musiconly.mpaused [data-cmd="resume"] { display: block; }
@@ -1010,7 +1014,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <script src="config.js"></script>
 <script src="auth.js?v=59"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=62"></script>
+<script src="i18n.js?v=64"></script>
 <script src="common.js?v=19"></script>
 <script src="onedevice.js?v=59"></script>
 <script src="volume.js?v=59"></script>
@@ -1217,7 +1221,7 @@ function render(s) {
       <div class="pos">${i + 1}</div>
       <div class="grow">
         <div class="title">${esc(u.title)}${u.bumped ? `<span class="badge kind">${t("h.top")}</span>` : ""}</div>
-        <div class="sub">${esc(u.artist || "")} · <b style="color:var(--text)">${esc(u.added_by)}</b> · ▲${u.votes}</div>
+        <div class="sub">${esc(u.artist || "")} · <b style="color:var(--text)">${esc(u.added_by)}</b> · ▲${u.votes}</div>${providerBadge(u.provider)}
       </div>
       <button class="ghost small wbtn" data-act="${u.bumped ? "unbump" : "bump"}" data-id="${u.id}" aria-label="${t(u.bumped ? "h.undo" : "h.movetop")}">${t(u.bumped ? "h.undo.b" : "h.movetop")}</button>
       <button class="ghost small wbtn" data-act="remove" data-id="${u.id}" aria-label="${t("h.remove")}">${t("h.remove.b")}</button>
