@@ -11,14 +11,14 @@
 #esBox p { margin: 0 0 16px; font-size: 16px; color: #ffffffcc; overflow-wrap: anywhere; } #esBox p b { color: #fff; }
 #esBox input { display: block; width: 100%; height: 52px; box-sizing: border-box; margin: 0 0 10px; padding: 0 16px; border-radius: 16px; border: 1.5px solid #ffffff40; background: #ffffff1c; color: #fff; font: 500 17px Inter, system-ui, -apple-system, sans-serif; text-align: left; }
 #esBox input::placeholder { color: #ffffff80; } #esBox input:focus { outline: 0; border-color: #fff; }
-#esBox input.code { height: 64px; text-align: center; font-size: 32px; font-weight: 800; letter-spacing: .3em; padding: 0 0 0 .3em; font-variant-numeric: tabular-nums; }
 #esBox button { font: 700 17px Inter, system-ui, -apple-system, sans-serif; cursor: pointer; }
 #esBox .go { display: block; width: 100%; height: 54px; margin-top: 14px; border: 0; border-radius: 999px; background: #fff; color: #1b1236; }
+#esBox .go.two { margin-top: 10px; background: #ffffff24; color: #fff; }
 #esBox .lk { display: block; width: 100%; height: auto; min-height: 44px; margin-top: 6px; padding: 8px; border: 0; background: none; color: #fff; font-size: 15px; }
 #esBox .x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 99px; background: #ffffff24; color: #fff; font-size: 16px; }
 #esBox button:disabled { opacity: .5; cursor: default; } #esBox button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #esBox .er { min-height: 0; margin: 4px 0 0; font-size: 15px; font-weight: 600; color: #ffc9c9; } #esBox .er:empty { display: none; }`;
-  let box = null, step = "email", email = "", got = null, forgot = false, again = 0, busy = false, tick = null, back = null;
+  let box = null, step = "signin", email = "", got = null, forgot = false, again = 0, busy = false, tick = null, back = null;
   const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const el = (s) => box.querySelector(s);
 
@@ -35,14 +35,14 @@
   const PASS = (n, k, a) => `<input name="${n}" type="password" autocomplete="${a}" required ${a === "new-password" ? 'minlength="8"' : ""} maxlength="72" placeholder="${h(t(k))}" aria-label="${h(t(k))}">`;
   function paint(keep) {
     const S = {
-      email: [t(forgot ? "es.forgot.t" : "es.email.t"), h(t(forgot ? "es.forgot.p" : "es.email.p")), EMAIL(), t("es.send"), forgot ? "" : `<button type="button" class="lk" data-to="signin">${h(t("es.have"))}</button>`],
-      code: [t("es.code.t"), `${h(t("es.code.p"))}<br><b>${h(email)}</b>`, `<input name="code" class="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}" aria-label="${h(t("es.code.t"))}">`, t("es.next"),
+      email: [t(forgot ? "es.forgot.t" : "es.email.t"), h(t(forgot ? "es.forgot.p" : "es.email.p")), EMAIL(), t("es.send"), `<button type="button" class="lk" data-to="signin">${h(t("es.have"))}</button>`],
+      code: [t("es.code.t"), `${h(t("es.code.p"))}<br><b>${h(email)}</b>`, `<input name="code" class="code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}" placeholder="${h(t("es.ph.code"))}" aria-label="${h(t("es.code.t"))}">`, t("es.next"),
         `<button type="button" class="lk" data-again></button><button type="button" class="lk" data-to="email">${h(t("es.other"))}</button>`],
       pass: [t(forgot ? "es.pass.new" : "es.pass.t"), h(t("es.pass.p")), `<input type="hidden" name="username" autocomplete="username" value="${h(email)}">${PASS("p1", "es.ph.pass", "new-password")}${PASS("p2", "es.ph.pass2", "new-password")}`, t(forgot ? "es.save" : "es.make"), ""],
-      signin: [t("es.in.t"), h(t("es.in.p")), EMAIL() + PASS("p1", "es.ph.pass", "current-password"), t("es.in"), `<button type="button" class="lk" data-to="forgot">${h(t("es.forgot"))}</button><button type="button" class="lk" data-to="email">${h(t("es.new"))}</button>`],
+      signin: [t("es.in.t"), "", EMAIL() + PASS("p1", "es.ph.pass", "current-password"), t("es.in"), `<button type="button" class="go two" data-to="email">${h(t("es.new"))}</button><button type="button" class="lk" data-to="forgot">${h(t("es.forgot"))}</button>`],
     }[step];
     const old = keep ? [...box.querySelectorAll("input")].map((i) => i.value) : [];
-    el("form").innerHTML = `<button type="button" class="x" aria-label="${h(t("close"))}">✕</button><h2 id="esT">${h(S[0])}</h2><p>${S[1]}</p>${S[2]}<div class="er" role="alert"></div><button class="go">${h(S[3])}</button>${S[4]}`;
+    el("form").innerHTML = `<button type="button" class="x" aria-label="${h(t("close"))}">✕</button><h2 id="esT">${h(S[0])}</h2>${S[1] ? `<p>${S[1]}</p>` : ""}${S[2]}<div class="er" role="alert"></div><button class="go">${h(S[3])}</button>${S[4]}`;
     if (keep) box.querySelectorAll("input").forEach((i, n) => { if (old[n] != null) i.value = old[n]; });
     el(".x").onclick = close;
     box.querySelectorAll("[data-to]").forEach((b) => (b.onclick = () => {
@@ -101,7 +101,7 @@
   window.emailSign = { open() {
     if (box) return;
     if (!document.getElementById("esCss")) { const s = document.createElement("style"); s.id = "esCss"; s.textContent = CSS; document.head.append(s); }
-    back = document.activeElement; step = "email"; forgot = false; got = null;
+    back = document.activeElement; step = "signin"; forgot = false; got = null;
     box = document.createElement("div"); box.id = "esBox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "esT");
     box.innerHTML = "<form novalidate></form>"; document.body.append(box);
     el("form").onsubmit = (e) => { const bad = [...box.querySelectorAll("input")].find((i) => !i.checkValidity()); if (bad) { e.preventDefault(); say(t(bad.name === "email" ? "es.e.email" : bad.name === "code" ? "es.e.digits" : bad.value ? "es.pass.p" : "es.e.pass")); bad.focus(); return; } submit(e); };

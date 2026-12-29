@@ -442,7 +442,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
     <div id="hsOut">
       <button type="button" class="sbtn w" data-hsign="google"><b style="color:#4285f4">G</b> <span data-i18n="acct.google">Continue with Google</span></button>
       <button type="button" class="sbtn k" data-hsign="apple"><svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM10.9 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg> <span data-i18n="acct.apple">Continue with Apple</span></button>
-      <button type="button" class="sbtn o" id="hsEmailBtn">✉︎ <span data-i18n="acct.email">Continue with email</span></button>
+      <button type="button" class="sbtn o" id="hsEmailBtn">✉︎ <span data-i18n="acct.email">Sign in with email</span></button>
     </div>
     <div id="hsIn" class="hidden">
       <p class="muted" style="margin:0 0 10px"><span data-i18n="acct.as">Signed in as</span> <b id="hsWho"></b> · <a href="#" id="hsSignOut" data-i18n="acct.out">Sign out</a></p>
@@ -958,6 +958,18 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
             <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="srv.codes.note">Each code works once and never expires until it's used.</p></div>
         </div>
         <!-- update 66: people who can host without asking -->
+        <!-- update 66: the accounts that can open the Server tab in the iPhone app -->
+        <div class="card hidden" id="aaCard" style="margin-top:14px">
+          <div class="pchead"><h2 data-i18n="aa.title">App access</h2><span class="muted" id="aaCount"></span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="aa.text">These accounts can control the server and your party from the iPhone app. The app asks for the server password and the 6-digit code once.</p>
+          <p class="hidden" id="aaCode" style="font-size:13px;margin:0 0 12px;font-weight:600" data-i18n="aa.code">Turn on the Sign-in code on this page first. The app asks for it.</p>
+          <div id="aaPeople"></div>
+          <form id="aaForm" style="margin-top:12px" novalidate>
+            <label class="muted" for="aaMail" data-i18n="aa.add">Add an account by its email</label>
+            <div class="row" style="margin:6px 0 0"><input id="aaMail" inputmode="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" data-i18n-ph="es.ph.email"><button class="small" data-i18n="add">Add</button></div>
+            <p class="muted" style="font-size:12px;margin:6px 0 0" data-i18n="aa.note">It has to be an account that signed in to Queue Up! before. Only add your own: it can control everything.</p>
+          </form>
+        </div>
         <div class="card" id="thCard" style="margin-top:14px">
           <div class="pchead"><h2 data-i18n="th.title">Pre-approved hosts</h2><span class="muted" id="thCount"></span></div>
           <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="th.text">These people can host a party any time without waiting for you to approve them.</p>
@@ -991,6 +1003,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
 <div id="pcAsk" class="pcback hidden" role="dialog" aria-modal="true" aria-labelledby="pcAskT"><div class="pcdlg">
   <h3 id="pcAskT"></h3><p id="pcAskP"></p>
   <div class="row" id="pcAskBtns" style="gap:10px;margin-top:16px"><button type="button" class="ghost" id="pcNo" style="flex:1" data-i18n="cancel">Cancel</button><button type="button" class="danger" id="pcYes" style="flex:1"></button></div>
+  <button type="button" class="ghost hidden" id="pcAlt" style="width:100%;margin-top:10px"></button><p class="hidden" id="pcAltP" style="font-size:13px;margin-top:8px"></p>
 </div></div>
 
 
@@ -1071,7 +1084,8 @@ const FB = {};
 document.querySelectorAll("[data-i18n]").forEach((e) => { if (e.textContent.trim()) FB[e.dataset.i18n] = e.textContent; });
 const tBase = t;
 t = (key, vars) => { const r = tBase(key, vars); return r === key && FB[key] ? FB[key] : r; };
-let pw = sessionStorage.getItem("party_host_pw") || "";
+const SRVAPP = !!window.__srvPass;                              // update 66: opened from the app's Server tab, with its own sign-in
+let pw = window.__srvPass || sessionStorage.getItem("party_host_pw") || "";
 // update 23: inside the iPhone app (Host tab)
 const APPH = !!window.__appAuth;
 const toApp = (m) => { try { window.webkit.messageHandlers.app.postMessage(m); } catch {} };
@@ -1086,9 +1100,9 @@ if (APPH) {
   if (inv && qr) { qr.id = "qrCard"; inv.insertBefore(qr, inv.querySelector(".ptitle").nextSibling); }
   document.documentElement.classList.add("appmoved");
 }
-let acct = sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
+let acct = !SRVAPP && sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
 const hostOn = () => !!(pw || acct);
-const srvPin = () => pw || window.__srvPass || "";                // update 66: the app hands over its pass when the sign-in code is on
+const srvPin = () => pw || "";
 const OUT = ["wrong_password", "not_a_host", "session_over", "code_needed"];   // these mean: sign in again
 let lastCode = null;
 let stateAt = 0;
@@ -1270,7 +1284,8 @@ function render(s) {
       <div class="grow"><div class="title">${esc(np.title)}</div>
         <div class="sub">${esc(np.artist || "")}${providerBadge(np.provider)}</div>
         <div class="sub">${np.autoplay ? t(np.station ? "h.station" : "h.like", { x: esc(np.like || t("last.songs")) }) : t("h.addedby", { x: esc(np.added_by || "?") })}</div></div></div>
-    <div class="bar"><div style="width:${progress(np)}%"></div></div>` : `<p class="muted" style="margin:0">${t("h.nothing")}</p>`;
+    <div class="bar"><div style="width:${progress(np)}%"></div></div>` : `<p class="muted" style="margin:0">${s.resting ? `<b style="color:var(--text)">${t("h.rest.t")}</b><br>${t("h.rest.p")}` : t("h.nothing")}</p>${s.resting ? `<button type="button" class="ghost small" id="restGo" style="margin-top:12px">${t("h.rest.go")}</button>` : ""}`;
+  if ($("restGo")) $("restGo").onclick = () => act("open");
 
   renderMini(s);
 
@@ -1473,6 +1488,7 @@ function hostAcctNav() {
 }
 matchMedia("(min-width: 821px)").addEventListener("change", hostAcctNav);
 function logout() {
+  if (SRVAPP) { toApp({ type: "serverout" }); return; }  // update 66: the app asks for both passwords again
   if (pw) $("login").classList.remove("hidden");        // update 54: this page came in with the password, so ask for it again
   pw = ""; sessionStorage.removeItem("party_host_pw");
   acct = false; sessionStorage.removeItem("party_host_acct");
@@ -1805,13 +1821,20 @@ $("saveVotes").onclick = () => act("set_votes", null, $("votesR").value).then((o
 $("saveMaxVol").onclick = () => act("set_max_volume", null, $("maxVol").value).then((ok) => ok && toast(t("h.saved")));
 function askEnd() {
   setNav(false);
+  // update 66: your own party (the server's): people stay when it ends, and it goes on with the next song. Terminate removes everybody.
+  const s = lastState || {};
+  if (s.main) return s.resting
+    ? pcAsk(t("h.rest.t"), t("h.rest.q"), t("h.term"), async () => endParty("terminate_party"), { t: t("h.rest.go"), p: "", go: () => act("open") })
+    : pcAsk(t("h.end.q"), t("h.end.main"), t("h.nav.end"), async () => endParty(), { t: t("h.term"), p: t("h.term.p"), go: async () => endParty("terminate_party") });
   pcAsk(t("h.end.q"), t("h.end.q.text"), t("h.nav.end"), async () => endParty());
 }
 $("navEnd").onclick = askEnd;
-function endParty() {
+function endParty(how = "end_party") {
+  const stay = how === "end_party" && !!(lastState && lastState.main);
   spkStop();                                   // update 23: this phone stops playing right away (no glitchy leftovers)
-  act("end_party").then((ok) => {
+  act(how).then((ok) => {
     if (!ok) return;
+    if (stay) { toast(t("h.rest.toast")); return; }        // the party is still yours: nobody left
     toApp({ type: "ended" });
     // update 46: on the website (signed in), go to Home: its card offers to continue the party or start a new one
     if (!APPH && acct && window.partyAuth && partyAuth.signedIn()) { sessionStorage.removeItem("party_host_acct"); location.href = "index.html#home"; }
@@ -2024,6 +2047,30 @@ $("thFound").onclick = async (e) => {
   if (await trustedDo("add", b.dataset.add)) { $("thFind").value = ""; $("thFound").innerHTML = ""; srvRefresh(); }
 };
 document.addEventListener("langchange", paintTrusted);
+// update 66: App access. The app itself can't open this part, so a lost phone can't add accounts.
+if (SRVAPP) $("pcReboot").closest(".card").classList.add("hidden");      // the app has its own Restart, with the password
+let aaNow = null;
+function paintAccess() {
+  if (!aaNow) return;
+  $("aaCard").classList.remove("hidden");
+  $("aaCount").textContent = aaNow.length || "";
+  $("aaPeople").innerHTML = aaNow.map((x) => `<div class="sfrow"><div><b>${esc(x.name)}</b><small>${esc(x.email || "")}</small><small>${esc(t(!x.on ? "aa.off" : x.signed ? "aa.signed" : "aa.waiting"))}</small></div>
+    <input type="checkbox" class="tog" data-aaon="${esc(x.id)}" ${x.on ? "checked" : ""} aria-label="${esc(t("aa.title") + ": " + x.name)}"><button type="button" class="smallbtn" data-aarm="${esc(x.id)}">${esc(t("aa.remove"))}</button></div>`).join("")
+    || `<p class="muted" style="font-size:13px;margin:0">${esc(t("aa.empty"))}</p>`;
+}
+async function accessDo(action, value) {
+  try { aaNow = await rpc("server_access", { p_pin: pw, p_action: action, p_value: value ?? null }); if (action !== "get") toast(t("h.saved")); paintAccess(); return true; }
+  catch (er) { if (action !== "get") { toast(friendly(er), true); paintAccess(); } return false; }
+}
+let aaAt = 0;
+const readAccess = () => { $("aaCode").classList.toggle("hidden", !(scNow && !scNow.on)); if (!SRVAPP && pw && Date.now() - aaAt > 14000) { aaAt = Date.now(); accessDo("get"); } };
+$("aaPeople").onchange = (e) => { const b = e.target.closest("[data-aaon]"); if (b) accessDo(b.checked ? "on" : "off", b.dataset.aaon); };
+$("aaPeople").onclick = (e) => {
+  const b = e.target.closest("[data-aarm]"), x = b && aaNow.find((p) => p.id === b.dataset.aarm);
+  if (x && confirm(t("aa.remove.q", { x: x.name }))) accessDo("remove", x.id);
+};
+$("aaForm").onsubmit = async (e) => { e.preventDefault(); const v = $("aaMail").value.trim(); if (!v.includes("@")) { toast(t("es.e.email"), true); $("aaMail").focus(); return; } if (await accessDo("add", v)) $("aaMail").value = ""; };
+document.addEventListener("langchange", paintAccess);
 function paintAppleSecret(x) {
   if (!x) return;
   const left = +x.days_left, exp = new Date(x.expires + "T12:00:00");
@@ -2112,7 +2159,7 @@ function paintHostStatus(me) {
   if (me.status === "pending") mePoll = setInterval(checkAcct, 10000);
 }
 async function checkAcct() {
-  if (hostOn()) return;
+  if (hostOn() || SRVAPP) return;
   await window.partyAuthReady;
   if (window.partyAuthError) { toast(window.partyAuthError, true); window.partyAuthError = null; }
   const inn = window.partyAuth && window.partyAuth.signedIn();
@@ -2471,7 +2518,7 @@ async function srvCall(action, target = null, value = null) {
 async function srvRefresh() {
   if (!hostOn() || !(page === "server" || (lastState && lastState.is_admin))) return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: srvPin() }); paintServer(); if (page !== "server") return; readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); readSpotify(); readTrusted(); readCode(); } catch (e) { if (e.code !== "not_admin" && page === "server") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: srvPin() }); paintServer(); if (page !== "server") return; readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); readSpotify(); readTrusted(); readCode(); readAccess(); } catch (e) { if (e.code !== "not_admin" && page === "server") toast(friendly(e), true); }
 }
 // update 59: who's asking shows by itself: from any page here, and in the browser tab's name. Browsers slow down a page's
 // own timers when you're in another tab or window, so a small worker does the counting.
@@ -2520,7 +2567,9 @@ function livePartiesText() {
   const n = ((srv && srv.parties) || []).filter((p) => p.live).length;
   return n ? t(n === 1 ? "pc.live1" : "pc.live", { n }) + " " : "";
 }
-function pcAsk(title, text, yes, go) {
+function pcAsk(title, text, yes, go, alt) {                 // alt: a second way { t, p, go } (update 66)
+  $("pcAlt").classList.toggle("hidden", !alt); $("pcAltP").classList.toggle("hidden", !alt);
+  if (alt) { $("pcAlt").textContent = alt.t; $("pcAltP").textContent = alt.p; $("pcAlt").onclick = async () => { await alt.go(); $("pcAsk").classList.add("hidden"); }; }
   $("pcAskT").textContent = title; $("pcAskP").textContent = text;
   $("pcYes").textContent = yes; $("pcAskBtns").classList.remove("hidden");
   $("pcAsk").classList.remove("hidden");
