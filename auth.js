@@ -1,4 +1,4 @@
-// Optional sign-in for guests (Google, Apple, or a link by email), using Supabase Auth directly.
+// Optional sign-in for guests (Google, Apple, or an email and a password), using Supabase Auth directly.
 // The session is kept on this phone; every call to the party database sends it along, so the
 // database knows which account is asking (auth.uid()).
 (function () {
@@ -18,7 +18,7 @@
   async function api(path, opts = {}) {
     const res = await fetch(BASE + "/auth/v1/" + path, { ...opts, headers: { apikey: CFGA.SUPABASE_KEY, "Content-Type": "application/json", ...(opts.headers || {}) } });
     const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
-    if (!res.ok) { const e = new Error((data && (data.msg || data.error_description || data.message)) || `HTTP ${res.status}`); e.status = res.status; throw e; }
+    if (!res.ok) { const e = new Error((data && (data.msg || data.error_description || data.message)) || `HTTP ${res.status}`); e.status = res.status; e.why = (data && (data.error_code || data.error)) || ""; throw e; }
     return data;
   }
   async function loadUser(token) { return api("user", { headers: { Authorization: "Bearer " + token } }); }
@@ -66,7 +66,18 @@
     },
     label: () => { const u = sess && sess.user; return u ? (u.email || (u.user_metadata || {}).full_name || "") : ""; },
     signIn: (provider) => { if (APPAUTH) return; location.href = `${BASE}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(here())}`; },
-    emailLink: (email) => api(`otp?redirect_to=${encodeURIComponent(here())}`, { method: "POST", body: JSON.stringify({ email, create_user: true }) }),
+    // update 66: email and password. First a code proves the email is theirs; only then they make the password.
+    // The sign-in is kept only once there is a password, so closing the page halfway leaves nothing behind.
+    emailCode: (email) => api("otp", { method: "POST", body: JSON.stringify({ email, create_user: true }) }),
+    emailVerify: (email, code) => api("verify", { method: "POST", body: JSON.stringify({ type: "email", email, token: code }) }),
+    emailPassword: async (d, password) => {
+      let user = d.user;
+      try { user = await api("user", { method: "PUT", headers: { Authorization: "Bearer " + d.access_token }, body: JSON.stringify({ password, data: { has_password: true } }) }); }
+      catch (e) { if (e.why !== "same_password") throw e; }         // the password they already had is fine
+      return { ...d, user };
+    },
+    emailSignIn: (email, password) => api("token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) }),
+    keep: (d) => { sess = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() / 1000 + (d.expires_in || 3600), user: d.user }; localStorage.setItem(KEY, JSON.stringify(sess)); },   // the page reloads right after
     // update 47: the profile photo (the app saves it as avatar_url; Google sign-in may give one too)
     photo: () => { const m = (sess && sess.user && sess.user.user_metadata) || {}; return m.avatar_url || m.picture || ""; },
     setPhoto: async (blob) => {
@@ -96,6 +107,8 @@
   };
   // back from Google / Apple / the email link: the session is in the address after "#"
   const h = new URLSearchParams(location.hash.slice(1));
+  // update 66: just signed in with an email (emailsign.js opened the page again)
+  try { if (sess && sessionStorage.getItem("qu_just_in")) window.partyAuthJustSignedIn = true; sessionStorage.removeItem("qu_just_in"); } catch {}
   window.partyAuthReady = (async () => {
     if (h.get("access_token")) {
       const tok = h.get("access_token");

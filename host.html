@@ -244,6 +244,7 @@
   .srvgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
   .rq { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
   .rq:first-of-type { border-top: none; }
+  @media (max-width: 600px) { .rq3 { flex-wrap: wrap; } .rq.rq3 > div { flex: 1 0 100%; } .rq3 .smallbtn { flex: 1; white-space: nowrap; } }
   .rq > div { flex: 1; min-width: 0; } .rq b { font-size: 14px; } .rq .muted { font-size: 12px; }
   .codeb { white-space: nowrap; letter-spacing: .1em; font-weight: 800; flex: 1; } .codeb.used { color: var(--faint); text-decoration: line-through; }
   .modal .sheet { gap: 14px; }
@@ -441,8 +442,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
     <div id="hsOut">
       <button type="button" class="sbtn w" data-hsign="google"><b style="color:#4285f4">G</b> <span data-i18n="acct.google">Continue with Google</span></button>
       <button type="button" class="sbtn k" data-hsign="apple"><svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM10.9 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg> <span data-i18n="acct.apple">Continue with Apple</span></button>
-      <button type="button" class="sbtn o" id="hsEmailBtn">✉︎ <span data-i18n="acct.email">Email me a sign-in link</span></button>
-      <form id="hsEmail" class="emailbox hidden"><input type="email" id="hsEmailIn" autocomplete="email" placeholder="you@example.com" required><button type="submit" data-i18n="acct.send">Send</button></form>
+      <button type="button" class="sbtn o" id="hsEmailBtn">✉︎ <span data-i18n="acct.email">Continue with email</span></button>
     </div>
     <div id="hsIn" class="hidden">
       <p class="muted" style="margin:0 0 10px"><span data-i18n="acct.as">Signed in as</span> <b id="hsWho"></b> · <a href="#" id="hsSignOut" data-i18n="acct.out">Sign out</a></p>
@@ -776,6 +776,10 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
         <label class="check sw"><span data-i18n="h.pv.qr">Show “Scan to add songs” QR code</span><input type="checkbox" class="tog" id="pvQr"></label>
         <label class="check sw"><span data-i18n="h.pv.wifi">Show Wi-Fi QR code</span><input type="checkbox" class="tog" id="pvWifi"></label>
         <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.pv.wifinote">Careful: while this is on, anyone who has this code can read your Wi-Fi password.</p>
+        <!-- update 66: what this screen may do -->
+        <label class="check sw"><span data-i18n="h.pv.songs">Let it add songs</span><input type="checkbox" class="tog" id="pvSongs"></label>
+        <label class="check sw"><span data-i18n="h.pv.control">Let it start, pause and end your party</span><input type="checkbox" class="tog" id="pvControl"></label>
+        <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.pv.donote">Anyone who has this code can do what's on here, so keep it to yourself.</p>
       </div>
       <p class="muted hidden" id="pvOff" style="margin:10px 0 0" data-i18n="h.pv.off">This screen is off: it waits, even while a party is running. The code stays the same.</p>
     </div>
@@ -953,7 +957,19 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
             <div id="srvCodes"></div>
             <p class="muted" style="font-size:12px;margin:10px 0 0" data-i18n="srv.codes.note">Each code works once and never expires until it's used.</p></div>
         </div>
-        <div class="card" style="margin-top:14px">
+        <!-- update 66: people who can host without asking -->
+        <div class="card" id="thCard" style="margin-top:14px">
+          <div class="pchead"><h2 data-i18n="th.title">Pre-approved hosts</h2><span class="muted" id="thCount"></span></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="th.text">These people can host a party any time without waiting for you to approve them.</p>
+          <div id="thPeople"></div>
+          <div style="margin-top:12px">
+            <label class="muted" for="thFind" data-i18n="sf.add">Add a person</label>
+            <input id="thFind" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Name or email" data-i18n-ph="sf.add.ph" style="width:100%;margin:6px 0 0;box-sizing:border-box">
+            <div id="thFound" role="status"></div>
+            <p class="muted" style="font-size:12px;margin:6px 0 0" data-i18n="sf.add.note">They need to have signed in to Queue Up! once.</p>
+          </div>
+        </div>
+        <div class="card" id="limCard" style="margin-top:14px">
           <h2 data-i18n="srv.limits">Limits</h2>
           <div class="lim" style="margin-top:8px"><span class="muted" data-i18n="srv.maxlive">At most</span><input type="number" id="maxLive" min="1" max="50"><span class="muted" data-i18n="srv.maxlive2">parties playing at once</span><button type="button" class="smallbtn" id="saveMaxLive" data-i18n="h.save">Save</button></div>
           <p class="muted" style="font-size:12px;margin:8px 0 0" data-i18n="srv.limits.note">Used once other hosts' music players arrive (next update).</p>
@@ -1040,11 +1056,12 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
   </div>
 </div>
 <script src="config.js"></script>
-<script src="auth.js?v=65"></script>
+<script src="auth.js?v=66"></script>
 <script src="acctnav.js?v=45"></script>
-<script src="i18n.js?v=65"></script>
+<script src="i18n.js?v=66"></script>
 <script src="common.js?v=19"></script>
-<script src="onedevice.js?v=65"></script>
+<script src="onedevice.js?v=66"></script>
+<script src="emailsign.js?v=66"></script>
 <script src="volume.js?v=59"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1071,6 +1088,7 @@ if (APPH) {
 }
 let acct = sessionStorage.getItem("party_host_acct") === "1";   // update 19: signed-in host (no password)
 const hostOn = () => !!(pw || acct);
+const srvPin = () => pw || window.__srvPass || "";                // update 66: the app hands over its pass when the sign-in code is on
 const OUT = ["wrong_password", "not_a_host", "session_over", "code_needed"];   // these mean: sign in again
 let lastCode = null;
 let stateAt = 0;
@@ -1559,7 +1577,7 @@ $("tvOn").onchange = async () => {
 $("castStop2").onclick = () => act("cast_stop");
 // update 65: the private screen (only the server owner sees it). It has its own settings, saved apart from the party screen's
 let pv = null, pvAt = 0, pvBusy = 0;
-const PVT = { pvOn: ["screen", "on"], pvLyrics: ["lyrics", "lyrics"], pvQr: ["qr", "qr"], pvWifi: ["wifi", "wifi"] };
+const PVT = { pvOn: ["screen", "on"], pvLyrics: ["lyrics", "lyrics"], pvQr: ["qr", "qr"], pvWifi: ["wifi", "wifi"], pvSongs: ["songs", "songs"], pvControl: ["control", "control"] };
 function paintPv() {
   $("pvCard").classList.toggle("hidden", !(pv && lastState && lastState.is_admin));
   if (!pv) return;
@@ -1573,11 +1591,11 @@ function paintPv() {
 async function loadPv() {
   if (page !== "tv" || pvBusy || Date.now() - pvAt < 9000) return;
   pvAt = Date.now();
-  try { const r = await rpc("host_private", { p_pin: pw || "" }); if (!pvBusy) { pv = r; paintPv(); } } catch {}      // before update 65's SQL: no card
+  try { const r = await rpc("host_private", { p_pin: srvPin() }); if (!pvBusy) { pv = r; paintPv(); } } catch {}      // before update 65's SQL: no card
 }
 async function setPv(action, value, key, now) {
   const old = pv; pv = { ...pv, [key]: now }; pvBusy++; paintPv();
-  try { const r = await rpc("host_private", { p_pin: pw || "", p_action: action, p_value: value }); if (pvBusy === 1) pv = r; toast(t("h.saved")); }
+  try { const r = await rpc("host_private", { p_pin: srvPin(), p_action: action, p_value: value }); if (pvBusy === 1) pv = r; toast(t("h.saved")); }
   catch (e) { pv = { ...pv, [key]: old[key] }; toast(friendly(e), true); }
   pvBusy--; paintPv();
 }
@@ -1827,7 +1845,7 @@ const paintVid = (v) => {
   $("vidState").textContent = !v.on ? t("vid.off") : v.making ? t("vid.making", { n: v.queued }) : t("vid.idle");
 };
 async function readVid(change) {
-  try { paintVid(await rpc("server_film", { p_pin: pw || "", ...(change || {}) })); if (change) toast(t("h.saved")); }
+  try { paintVid(await rpc("server_film", { p_pin: srvPin(), ...(change || {}) })); if (change) toast(t("h.saved")); }
   catch (e) { if (change) toast(friendly(e), true); }
 }
 [["vidW", "p_w", Number], ["vidP", "p_preset", String], ["vidPh", "p_photo", String], ["vidM", "p_mode", String]].forEach(([id, key, cast]) =>
@@ -1859,7 +1877,7 @@ async function readColors() {
 }
 $("colPick").onclick = async (e) => {
   const b = e.target.closest("button.copt"); if (!b || b.dataset.k === colNow) return;
-  try { colNow = await rpc("server_theme", { p_pin: pw || "", p_theme: b.dataset.k }); window.partyTheme && window.partyTheme.apply(colNow); paintColors(); toast(t("h.saved")); }
+  try { colNow = await rpc("server_theme", { p_pin: srvPin(), p_theme: b.dataset.k }); window.partyTheme && window.partyTheme.apply(colNow); paintColors(); toast(t("h.saved")); }
   catch (er) { toast(friendly(er), true); }
 };
 // update 51: App logo (one for everyone)
@@ -1876,7 +1894,7 @@ async function readLogo() {
 }
 $("logoPick").onclick = async (e) => {
   const b = e.target.closest("button.copt"); if (!b || b.dataset.k === logoNow) return;
-  try { logoNow = await rpc("server_logo", { p_pin: pw || "", p_logo: b.dataset.k }); window.partyLogo && window.partyLogo.apply(logoNow); paintLogos(); toast(t("h.saved")); }
+  try { logoNow = await rpc("server_logo", { p_pin: srvPin(), p_logo: b.dataset.k }); window.partyLogo && window.partyLogo.apply(logoNow); paintLogos(); toast(t("h.saved")); }
   catch (er) { toast(friendly(er), true); }
 };
 document.addEventListener("langchange", () => { if (logoRead) paintLogos(); });
@@ -1893,7 +1911,7 @@ function paintCode() {
 }
 async function codeDo(action, code) {
   try {
-    const r = await rpc("server_code", { p_pin: pw, p_action: action, p_code: code || null });
+    const r = await rpc("server_code", { p_pin: srvPin(), p_action: action, p_code: code || null });
     scNow = { on: r.on, left: r.left ?? 0 };
     if (r.error) { toast(t("err." + r.error), true); paintCode(); return null; }
     if (r.token) { pw = r.token; sessionStorage.setItem("party_host_pw", pw); }
@@ -1941,7 +1959,7 @@ function paintSpotify() {
   if (document.activeElement !== $("sfClient")) $("sfClient").value = sfNow.client || "";
 }
 async function spotifyDo(action, value) {
-  try { sfNow = await rpc("server_spotify", { p_pin: pw || "", p_action: action, p_value: value ?? null }); if (action !== "get") toast(t("h.saved")); paintSpotify(); return true; }
+  try { sfNow = await rpc("server_spotify", { p_pin: srvPin(), p_action: action, p_value: value ?? null }); if (action !== "get") toast(t("h.saved")); paintSpotify(); return true; }
   catch (er) { if (action !== "get") toast(friendly(er), true); paintSpotify(); return false; }
 }
 const readSpotify = () => { if (!sfNow) spotifyDo("get"); };
@@ -1958,7 +1976,7 @@ $("sfFind").oninput = () => {
   if (v.length < 2) { $("sfFound").innerHTML = ""; return; }
   sfTimer = setTimeout(async () => {
     try {
-      const r = await rpc("server_spotify", { p_pin: pw || "", p_action: "find", p_value: v });
+      const r = await rpc("server_spotify", { p_pin: srvPin(), p_action: "find", p_value: v });
       if (n !== sfAsk) return;
       $("sfFound").innerHTML = r.map((x) => `<div class="sfrow"><div><b>${esc(x.name)}</b><small>${esc(x.email)}</small></div><button type="button" class="smallbtn" data-add="${esc(x.id)}">${esc(t("add"))}</button></div>`).join("")
         || `<p class="muted" style="font-size:13px;margin:8px 0 0">${esc(t("sf.none"))}</p>`;
@@ -1970,6 +1988,42 @@ $("sfFound").onclick = async (e) => {
   if (await spotifyDo("add", b.dataset.add)) { $("sfFind").value = ""; $("sfFound").innerHTML = ""; }
 };
 document.addEventListener("langchange", paintSpotify);
+// update 66: pre-approved hosts
+let thNow = null, thTimer = null, thAsk = 0;
+function paintTrusted() {
+  if (!thNow) return;
+  $("thCount").textContent = thNow.length || "";
+  $("thPeople").innerHTML = thNow.map((x) => `<div class="sfrow"><div><b>${esc(x.name)}</b><small>${esc(x.email)}</small>${x.hosting ? `<small>${esc(t("th.hosting"))}</small>` : ""}</div>
+      <button type="button" class="sfx" data-rm="${esc(x.id)}" aria-label="${esc(t("sf.remove", { x: x.name }))}">×</button></div>`).join("")
+    || `<p class="muted" style="font-size:13px;margin:0">${esc(t("sf.empty"))}</p>`;
+}
+async function trustedDo(action, value) {
+  try { thNow = await rpc("server_hosts", { p_pin: srvPin(), p_action: action, p_value: value ?? null }); if (action !== "get") toast(t("h.saved")); paintTrusted(); return true; }
+  catch (er) { if (action !== "get") toast(friendly(er), true); return false; }
+}
+const readTrusted = () => { if (!thNow) trustedDo("get"); };
+$("thPeople").onclick = (e) => {
+  const b = e.target.closest("[data-rm]"), x = b && thNow.find((p) => p.id === b.dataset.rm);
+  if (x && confirm(t("th.remove.q", { x: x.name }))) trustedDo("remove", x.id);
+};
+$("thFind").oninput = () => {
+  clearTimeout(thTimer);
+  const v = $("thFind").value.trim(), n = ++thAsk;
+  if (v.length < 2) { $("thFound").innerHTML = ""; return; }
+  thTimer = setTimeout(async () => {
+    try {
+      const r = await rpc("server_hosts", { p_pin: srvPin(), p_action: "find", p_value: v });
+      if (n !== thAsk) return;
+      $("thFound").innerHTML = r.map((x) => `<div class="sfrow"><div><b>${esc(x.name)}</b><small>${esc(x.email)}</small></div><button type="button" class="smallbtn" data-add="${esc(x.id)}">${esc(t("add"))}</button></div>`).join("")
+        || `<p class="muted" style="font-size:13px;margin:8px 0 0">${esc(t("sf.none"))}</p>`;
+    } catch (er) { if (n === thAsk) toast(friendly(er), true); }
+  }, 300);
+};
+$("thFound").onclick = async (e) => {
+  const b = e.target.closest("[data-add]"); if (!b) return;
+  if (await trustedDo("add", b.dataset.add)) { $("thFind").value = ""; $("thFound").innerHTML = ""; srvRefresh(); }
+};
+document.addEventListener("langchange", paintTrusted);
 function paintAppleSecret(x) {
   if (!x) return;
   const left = +x.days_left, exp = new Date(x.expires + "T12:00:00");
@@ -1980,14 +2034,14 @@ function paintAppleSecret(x) {
   $("aSecLeft").textContent = left < 0 ? t("as.expired", { d }) : t("as.left", { n: left, d });
 }
 async function readAppleSecret(reset) {
-  try { paintAppleSecret(await rpc("server_apple_secret", { p_pin: pw || "", p_reset: !!reset })); if (reset) toast(t("h.saved")); }
+  try { paintAppleSecret(await rpc("server_apple_secret", { p_pin: srvPin(), p_reset: !!reset })); if (reset) toast(t("h.saved")); }
   catch (er) { if (reset) toast(friendly(er), true); }
 }
 $("aSecReset").onclick = () => readAppleSecret(true);
 $("aSecHow").onclick = () => $("aSecSteps").classList.toggle("hidden");
 document.addEventListener("langchange", () => { if (colRead) paintColors(); });
-async function readWebWrap() { if (webWrapRead) return; webWrapRead = true; try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "" })) !== false; } catch { webWrapRead = false; } }
-$("webWrap").onchange = async () => { try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: pw || "", p_on: $("webWrap").checked })) !== false; toast(t("h.saved")); } catch (e) { toast(friendly(e), true); } };
+async function readWebWrap() { if (webWrapRead) return; webWrapRead = true; try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: srvPin() })) !== false; } catch { webWrapRead = false; } }
+$("webWrap").onchange = async () => { try { $("webWrap").checked = (await rpc("server_web_wrap", { p_pin: srvPin(), p_on: $("webWrap").checked })) !== false; toast(t("h.saved")); } catch (e) { toast(friendly(e), true); } };
 // update 37: party wrap on or off (when starting the party, and in Settings)
 async function setWrap(on) { try { const v = await rpc("host_wrap", { p_pin: pw || "", p_on: on }); $("wrapOn").checked = v !== false; return true; } catch (e) { toast(friendly(e), true); return false; } }
 let wrapRead = false;
@@ -2053,7 +2107,7 @@ function paintHostStatus(me) {
     catch (e) { toast(friendly(e), true); }
   };
   const ask = $("hsAsk");
-  if (ask) ask.onclick = async () => { try { meNow = await rpc("host_ask", {}); paintHostStatus(meNow); } catch (e) { toast(friendly(e), true); } };
+  if (ask) ask.onclick = async () => { try { meNow = await rpc("host_ask", {}); if (meNow.status === "approved") enterAcct(); else paintHostStatus(meNow); } catch (e) { toast(friendly(e), true); } };
   clearInterval(mePoll);
   if (me.status === "pending") mePoll = setInterval(checkAcct, 10000);
 }
@@ -2087,12 +2141,7 @@ if (APPH) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) (hostOn() ? refresh() : checkAcct()); });
 }
 document.querySelectorAll("[data-hsign]").forEach((b) => b.onclick = () => window.partyAuth.signIn(b.dataset.hsign));
-$("hsEmailBtn").onclick = () => { $("hsEmail").classList.toggle("hidden"); $("hsEmailIn").focus(); };
-$("hsEmail").onsubmit = async (e) => {
-  e.preventDefault();
-  try { await window.partyAuth.emailLink($("hsEmailIn").value.trim()); toast(t("acct.sent", { email: $("hsEmailIn").value.trim() })); $("hsEmail").classList.add("hidden"); }
-  catch (err) { toast(err.message || t("err.other"), true); }
-};
+$("hsEmailBtn").onclick = () => window.emailSign.open();      // update 66: email, code, password
 $("hsSignOut").onclick = async (e) => { e.preventDefault(); clearInterval(mePoll); await window.partyAuth.signOut(); checkAcct(); };
 // update 21: arriving from the start page (one link for everyone)
 (() => {
@@ -2104,7 +2153,7 @@ $("hsSignOut").onclick = async (e) => { e.preventDefault(); clearInterval(mePoll
   if (q.has("hc") || q.has("signin") || q.has("pw")) history.replaceState(null, "", location.pathname);
   if (how && window.partyAuthReady) window.partyAuthReady.then(() => {
     if (window.partyAuth.signedIn()) return;
-    if (how === "email") { $("hsEmail").classList.remove("hidden"); $("hsEmailIn").focus(); }
+    if (how === "email") window.emailSign.open();
     else if (how === "google" || how === "apple") window.partyAuth.signIn(how);
   });
 })();
@@ -2412,7 +2461,7 @@ function renderAi(s) {
 let srv = null, aiMode = null, aiTarget = null;
 async function srvCall(action, target = null, value = null) {
   try {
-    const r = await rpc("server_action", { p_pin: pw, p_action: action, p_target: target, p_value: value });
+    const r = await rpc("server_action", { p_pin: srvPin(), p_action: action, p_target: target, p_value: value });
     if (r && r.parties) { srv = r; paintServer(); }
     if (r && r.code) { toast(t("srv.made", { code: r.code })); srvRefresh(); }
     return r;
@@ -2420,9 +2469,9 @@ async function srvCall(action, target = null, value = null) {
   catch (e) { toast(friendly(e), true); return null; }
 }
 async function srvRefresh() {
-  if (!pw || !(page === "server" || (lastState && lastState.is_admin))) return;
+  if (!hostOn() || !(page === "server" || (lastState && lastState.is_admin))) return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".hname")) return;
-  try { srv = await rpc("server_state", { p_pin: pw }); paintServer(); if (page !== "server") return; readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); readSpotify(); readCode(); } catch (e) { if (e.code !== "not_admin" && page === "server") toast(friendly(e), true); }
+  try { srv = await rpc("server_state", { p_pin: srvPin() }); paintServer(); if (page !== "server") return; readWebWrap(); readVid(); readColors(); readLogo(); readAppleSecret(); readSpotify(); readTrusted(); readCode(); } catch (e) { if (e.code !== "not_admin" && page === "server") toast(friendly(e), true); }
 }
 // update 59: who's asking shows by itself: from any page here, and in the browser tab's name. Browsers slow down a page's
 // own timers when you're in another tab or window, so a small worker does the counting.
@@ -2491,7 +2540,7 @@ $("pcReboot").onclick = () => pcAsk(t("pc.ask.reboot"), livePartiesText() + t("p
   $("pcAskT").textContent = t("pc.rebooting"); $("pcAskP").textContent = t("pc.rebooting.text"); $("pcAskBtns").classList.add("hidden");
   const t0 = Date.now(); let seenOff = false;
   const wait = setInterval(async () => {
-    try { const s = await rpc("server_state", { p_pin: pw }); const age = s.computer ? s.computer.age : 999;
+    try { const s = await rpc("server_state", { p_pin: srvPin() }); const age = s.computer ? s.computer.age : 999;
       if (age > 20) seenOff = true;
       if ((seenOff && age < 10) || Date.now() - t0 > 6 * 60000) { clearInterval(wait); location.reload(); } } catch {}
   }, 5000);
@@ -2526,8 +2575,8 @@ function paintServer() {
       <span class="acts">${p.mine ? "" : `<button type="button" class="smallbtn ghost" data-aiedit="${esc(p.user_id)}">${esc(t("srv.ai.btn"))}</button>${p.live ? `<button type="button" class="smallbtn ghost" data-stop="${p.id}">${esc(t("srv.stop"))}</button>` : ""}<button type="button" class="smallbtn ghost" data-remove="${esc(p.user_id)}">${esc(t("srv.remove"))}</button>`}</span>
     </div>`).join("");
   const R = [];
-  (srv.host_requests || []).forEach((r) => R.push(`<div class="rq"><div><b>${esc(t("srv.wants.host", { name: r.name }))}</b><div class="muted">${esc(r.email || "")} · ${esc(t("h.seen.min", { n: r.min }))}</div></div>
-     <button type="button" class="smallbtn" data-happ="${esc(r.user_id)}">${esc(t("srv.approve"))}</button><button type="button" class="smallbtn ghost" data-hden="${esc(r.user_id)}">${esc(t("srv.deny"))}</button></div>`));
+  (srv.host_requests || []).forEach((r) => R.push(`<div class="rq rq3"><div><b>${esc(t("srv.wants.host", { name: r.name }))}</b><div class="muted">${esc(r.email || "")} · ${esc(t("h.seen.min", { n: r.min }))}</div></div>
+     <button type="button" class="smallbtn" data-happ="${esc(r.user_id)}">${esc(t("srv.approve"))}</button><button type="button" class="smallbtn ghost" data-hall="${esc(r.user_id)}">${esc(t("th.always"))}</button><button type="button" class="smallbtn ghost" data-hden="${esc(r.user_id)}">${esc(t("srv.deny"))}</button></div>`));
   (srv.ai_requests || []).forEach((r) => R.push(`<div class="rq"><div><b>${esc(t("srv.wants.ai", { name: r.name }))}</b><div class="muted">${esc(r.party || "")}${r.live ? " · " + esc(t("srv.livenow")) : ""}</div></div>
      <button type="button" class="smallbtn" data-aiapp="${esc(r.user_id)}">${esc(t("srv.approve"))}</button><button type="button" class="smallbtn ghost" data-aiden="${esc(r.user_id)}">${esc(t("srv.deny"))}</button></div>`));
   $("srvReq").innerHTML = R.join("") || `<p class="muted" style="margin:8px 0 0">${esc(t("srv.noreq"))}</p>`;
@@ -2543,7 +2592,8 @@ function paintServer() {
   document.querySelectorAll("[data-aiapp]").forEach((b) => b.onclick = () => openAi("approve", b.dataset.aiapp, byId(b.dataset.aiapp)));
   document.querySelectorAll("[data-aiedit]").forEach((b) => b.onclick = () => openAi("edit", b.dataset.aiedit, byId(b.dataset.aiedit)));
   document.querySelectorAll("[data-stop]").forEach((b) => b.onclick = () => { if (confirm(t("srv.stop.confirm"))) srvCall("stop_party", b.dataset.stop); });
-  document.querySelectorAll("[data-remove]").forEach((b) => b.onclick = () => { if (confirm(t("srv.remove.confirm"))) srvCall("remove_host", b.dataset.remove); });
+  document.querySelectorAll("[data-remove]").forEach((b) => b.onclick = () => { if (confirm(t("srv.remove.confirm"))) srvCall("remove_host", b.dataset.remove).then((r) => { if (r) trustedDo("get"); }); });
+  document.querySelectorAll("[data-hall]").forEach((b) => b.onclick = async () => { if (await trustedDo("add", b.dataset.hall)) srvRefresh(); });
   document.querySelectorAll("[data-hren]").forEach((b) => b.onclick = () => {
     const cell = b.parentElement;
     if (cell.querySelector(".hname")) return;
