@@ -779,6 +779,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
         <!-- update 66: what this screen may do -->
         <label class="check sw"><span data-i18n="h.pv.songs">Let it add songs</span><input type="checkbox" class="tog" id="pvSongs"></label>
         <label class="check sw"><span data-i18n="h.pv.control">Let it start, pause and end your party</span><input type="checkbox" class="tog" id="pvControl"></label>
+        <p class="hidden" id="pvOld" style="font-size:14px;margin:8px 0;font-weight:600" data-i18n="aa.nosql"></p>
         <p class="muted" style="margin:4px 0 0;font-size:13px" data-i18n="h.pv.donote">Anyone who has this code can do what's on here, so keep it to yourself.</p>
       </div>
       <p class="muted hidden" id="pvOff" style="margin:10px 0 0" data-i18n="h.pv.off">This screen is off: it waits, even while a party is running. The code stays the same.</p>
@@ -963,6 +964,7 @@ html.appsec #content { margin-left: 0 !important; padding-top: 8px !important; }
           <div class="pchead"><h2 data-i18n="aa.title">App access</h2><span class="muted" id="aaCount"></span></div>
           <p class="muted" style="font-size:13px;margin:6px 0 12px" data-i18n="aa.text">These accounts can control the server and your party from the iPhone app. The app asks for the server password and the 6-digit code once.</p>
           <p class="hidden" id="aaCode" style="font-size:13px;margin:0 0 12px;font-weight:600" data-i18n="aa.code">Turn on the Sign-in code on this page first. The app asks for it.</p>
+          <div class="hidden" id="aaWhy"><p id="aaWhyT" style="font-size:14px;margin:0;font-weight:600"></p><a class="hidden" id="aaPw" href="host.html?pw=1#server" style="display:inline-block;margin-top:10px;color:inherit;font-weight:700" data-i18n="aa.pw">Sign in with the server password</a></div>
           <div id="aaPeople"></div>
           <form id="aaForm" style="margin-top:12px" novalidate>
             <label class="muted" for="aaMail" data-i18n="aa.add">Add an account by its email</label>
@@ -1273,7 +1275,7 @@ function render(s) {
   if (APPH) toApp({ type: "hosting", code: s.code, name: s.party_name || "", open: !!s.open, waiting: (s.join_waiting || []).length });
   drawQR(s.code);
   for (const id of ["openClose", "openClose2"]) {
-    $(id).textContent = t(s.open ? "h.closeadd" : "h.openadd");
+    $(id).textContent = t(s.open ? "h.closeadd" : s.resting ? "h.rest.go" : "h.openadd");
     $(id).onclick = () => act(s.open ? "close" : "open");
   }
   renderJoin(s);
@@ -1598,6 +1600,8 @@ function paintPv() {
   $("pvCard").classList.toggle("hidden", !(pv && lastState && lastState.is_admin));
   if (!pv) return;
   for (const id in PVT) $(id).checked = !!pv[PVT[id][1]];
+  const old = pv.songs === undefined;                       // update 66: its part of the database isn't there: say so
+  ["pvSongs", "pvControl"].forEach((id) => $(id).closest("label").classList.toggle("hidden", old)); $("pvOld").classList.toggle("hidden", !old);
   $("pvBody").classList.toggle("hidden", !pv.on); $("pvOff").classList.toggle("hidden", pv.on);
   $("pvCode").textContent = pv.code;
   document.querySelectorAll("[data-pvlang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.pvlang === pv.lang));
@@ -1852,7 +1856,7 @@ function enterAcct() {
   go(page, false); refresh(); hostAcctNav();
   if (end) go("end");                                    // the End party link in the account menu
   // update 41: being approved keeps the party closed until you press Start party in the setup
-  if (meNow && (meNow.needs_setup || meNow.open === false) && !APPH) openSetup();
+  if (meNow && (meNow.needs_setup || meNow.open === false) && !meNow.resting && !APPH) openSetup();   // (update 66: not when it can be resumed)
 }
 // update 36: before a new party starts, pick its name and photo (same as the app)
 // update 38: Server tab: the party wrap for guests in a web browser
@@ -2049,21 +2053,25 @@ $("thFound").onclick = async (e) => {
 document.addEventListener("langchange", paintTrusted);
 // update 66: App access. The app itself can't open this part, so a lost phone can't add accounts.
 if (SRVAPP) $("pcReboot").closest(".card").classList.add("hidden");      // the app has its own Restart, with the password
-let aaNow = null;
+let aaNow = null, aaNo = false;                          // aaNo: update 66 isn't in the database yet
 function paintAccess() {
-  if (!aaNow) return;
-  $("aaCard").classList.remove("hidden");
+  $("aaCard").classList.toggle("hidden", SRVAPP);
+  // it says why, instead of not being there
+  const why = !pw ? "aa.needpw" : aaNo ? "aa.nosql" : "";
+  $("aaWhy").classList.toggle("hidden", !why); $("aaWhyT").textContent = why ? t(why) : ""; $("aaPw").classList.toggle("hidden", !!pw);
+  $("aaForm").classList.toggle("hidden", !!why || !aaNow); $("aaPeople").classList.toggle("hidden", !!why);
+  if (why || !aaNow) return;
   $("aaCount").textContent = aaNow.length || "";
   $("aaPeople").innerHTML = aaNow.map((x) => `<div class="sfrow"><div><b>${esc(x.name)}</b><small>${esc(x.email || "")}</small><small>${esc(t(!x.on ? "aa.off" : x.signed ? "aa.signed" : "aa.waiting"))}</small></div>
     <input type="checkbox" class="tog" data-aaon="${esc(x.id)}" ${x.on ? "checked" : ""} aria-label="${esc(t("aa.title") + ": " + x.name)}"><button type="button" class="smallbtn" data-aarm="${esc(x.id)}">${esc(t("aa.remove"))}</button></div>`).join("")
     || `<p class="muted" style="font-size:13px;margin:0">${esc(t("aa.empty"))}</p>`;
 }
 async function accessDo(action, value) {
-  try { aaNow = await rpc("server_access", { p_pin: pw, p_action: action, p_value: value ?? null }); if (action !== "get") toast(t("h.saved")); paintAccess(); return true; }
-  catch (er) { if (action !== "get") { toast(friendly(er), true); paintAccess(); } return false; }
+  try { aaNow = await rpc("server_access", { p_pin: pw, p_action: action, p_value: value ?? null }); aaNo = false; if (action !== "get") toast(t("h.saved")); paintAccess(); return true; }
+  catch (er) { if (/^Could not find the function/.test(er.code || "")) aaNo = true; if (action === "get") paintAccess(); if (action !== "get") { toast(friendly(er), true); paintAccess(); } return false; }
 }
 let aaAt = 0;
-const readAccess = () => { $("aaCode").classList.toggle("hidden", !(scNow && !scNow.on)); if (!SRVAPP && pw && Date.now() - aaAt > 14000) { aaAt = Date.now(); accessDo("get"); } };
+const readAccess = () => { $("aaCode").classList.toggle("hidden", !(scNow && !scNow.on)); if (SRVAPP) return; if (!pw) paintAccess(); else if (Date.now() - aaAt > 14000) { aaAt = Date.now(); accessDo("get"); } };
 $("aaPeople").onchange = (e) => { const b = e.target.closest("[data-aaon]"); if (b) accessDo(b.checked ? "on" : "off", b.dataset.aaon); };
 $("aaPeople").onclick = (e) => {
   const b = e.target.closest("[data-aarm]"), x = b && aaNow.find((p) => p.id === b.dataset.aarm);

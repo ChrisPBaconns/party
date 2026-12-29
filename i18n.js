@@ -1884,22 +1884,26 @@ Object.assign(I18N.es, {
  "h.pv.control": "Permitir que empiece, pause y termine tu fiesta",
  "h.pv.donote": "Quien tenga este código puede hacer lo que esté activado aquí, así que no lo compartas."
 });
-// update 66: the server owner's party keeps its people when it ends
+// update 66: the server owner's party: End closes the lobby and it can be resumed, Terminate ends it for good
 Object.assign(I18N.en, {
-  "rest.t": "The party ended", "rest.hint": "Add a song and it goes on",
-  "w.resting": "The party just ended. Add the song again to keep it going.",
-  "h.end.main": "The music stops and the songs in line are cleared. Everyone stays, and the party goes on when somebody adds a song.",
-  "h.term": "Terminate party", "h.term.p": "Terminate removes everyone, shows them the highlight video and starts a new party with a new code.",
-  "h.rest.t": "Your party ended", "h.rest.p": "Everyone is still in. It goes on when somebody adds a song.",
-  "h.rest.q": "Everyone is still in, and it goes on when somebody adds a song. Terminate removes everyone, shows them the highlight video and starts a new party with a new code.",
-  "h.rest.go": "Continue party", "h.rest.toast": "Party ended. Everyone is still in.",
+  "party.over": "That party ended, or you were away for a while.",
+  "w.resting": "The party ended.",
+  "h.end.main": "The music stops, everyone goes back to their Home and nobody can join. The party is kept, so you or the private screen can resume it any time.",
+  "h.term": "Terminate party", "h.term.p": "Terminate ends it for good: everyone gets the highlight video, and the next party starts from zero with a new code.",
+  "h.rest.t": "Your party ended", "h.rest.p": "It's kept until you terminate it. It resumes when the private screen starts it or plays a song, or with this button.",
+  "h.rest.q": "You can resume this party, or terminate it. Terminate ends it for good, and the next party starts from zero with a new code.",
+  "h.rest.go": "Resume party", "h.rest.toast": "Party ended. You can resume it any time.", "h.rest.card": "Tap to resume it or terminate it",
+  "aa.needpw": "To add accounts here, open this page with the server password.", "aa.pw": "Sign in with the server password",
+  "aa.nosql": "The database doesn't have update 66 yet. In Supabase > SQL editor, run 25_update_66.sql, and then open this page again.",
 });
 Object.assign(I18N.es, {
-  "rest.t": "La fiesta terminó", "rest.hint": "Agrega una canción y continúa",
-  "w.resting": "La fiesta acaba de terminar. Agrega la canción otra vez para continuarla.",
-  "h.end.main": "La música se detiene y se borran las canciones en fila. Todos se quedan, y la fiesta continúa cuando alguien agregue una canción.",
-  "h.term": "Cerrar fiesta", "h.term.p": "Cerrar saca a todos, les muestra el video de recuerdos y empieza una fiesta nueva con otro código.",
-  "h.rest.t": "Tu fiesta terminó", "h.rest.p": "Todos siguen dentro. Continúa cuando alguien agregue una canción.",
-  "h.rest.q": "Todos siguen dentro, y continúa cuando alguien agregue una canción. Cerrar saca a todos, les muestra el video de recuerdos y empieza una fiesta nueva con otro código.",
-  "h.rest.go": "Continuar fiesta", "h.rest.toast": "La fiesta terminó. Todos siguen dentro.",
+  "party.over": "Esa fiesta terminó, o estuviste fuera un rato.",
+  "w.resting": "La fiesta terminó.",
+  "h.end.main": "La música se detiene, todos vuelven a su Inicio y nadie puede entrar. La fiesta se guarda, y tú o la pantalla privada pueden continuarla cuando quieran.",
+  "h.term": "Cerrar fiesta", "h.term.p": "Cerrar la termina para siempre: todos reciben el video de recuerdos y la próxima fiesta empieza de cero con otro código.",
+  "h.rest.t": "Tu fiesta terminó", "h.rest.p": "Se guarda hasta que la cierres. Continúa cuando la pantalla privada la inicia o pone una canción, o con este botón.",
+  "h.rest.q": "Puedes continuar esta fiesta o cerrarla. Cerrar la termina para siempre, y la próxima empieza de cero con otro código.",
+  "h.rest.go": "Continuar fiesta", "h.rest.toast": "La fiesta terminó. Puedes continuarla cuando quieras.", "h.rest.card": "Toca para continuarla o cerrarla",
+  "aa.needpw": "Para agregar cuentas aquí, abre esta página con la contraseña del servidor.", "aa.pw": "Entrar con la contraseña del servidor",
+  "aa.nosql": "La base de datos todavía no tiene la actualización 66. En Supabase > SQL editor, ejecuta 25_update_66.sql y vuelve a abrir esta página.",
 });

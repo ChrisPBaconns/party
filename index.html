@@ -2033,8 +2033,8 @@ function render(s) {
     $("cover").dataset.img = np?.image || "";
     $("cover").innerHTML = np && np.image ? `<img src="${esc(np.image)}" alt="Album cover" onerror="this.remove()">` : "";
   }
-  setText($("title"), np ? np.title || t("unknown.song") : t(s.resting ? "rest.t" : "nothing.yet"));
-  setText($("artist"), np ? np.artist || "" : t(s.resting ? "rest.hint" : "nothing.hint"));
+  setText($("title"), np ? np.title || t("unknown.song") : t("nothing.yet"));
+  setText($("artist"), np ? np.artist || "" : t("nothing.hint"));
   $("pick").innerHTML = !np ? "" : np.autoplay
     ? `<span class="av" style="background:#fff">♪</span><span class="lbl">${t(np.station ? "pick.station" : "pick.auto", { like: esc(np.like || t("last.songs")) })}</span>`
     : `${avHtml(np.added_by, np.added_photo)}<span class="lbl">${t("pick.by", { name: esc(np.added_by || "?") })}</span>`;
@@ -2070,7 +2070,7 @@ function turnedAway() { forgetGuest(); nopeDefault(); show("nope"); toApp({ type
 function handleErr(e) {
   if (e.code === "not_allowed") return turnedAway();
   if (e.code === "waiting_for_host") return refresh();
-  if (e.code === "unknown_guest") { const gid = guest && guest.id; forgetGuest(); return byeOr(gid, () => { if (APP) appJoin(); else show(code ? "join" : "nocode"); }); }
+  if (e.code === "unknown_guest") { const gid = guest && guest.id; forgetGuest(); return byeOr(gid, partyOver); }
   toast(friendly(e), true);
 }
 async function refresh() {
@@ -2093,7 +2093,7 @@ async function refresh() {
   catch (e) {
     if (guest !== g) return;                                    // update 66: a late answer for a pass that's already gone
     if (e.code === "not_allowed") turnedAway();
-    else if (e.code === "unknown_guest") { const gid = guest && guest.id; forgetGuest(); byeOr(gid, () => { if (APP) appJoin(); else show(code ? "join" : "nocode"); }); }
+    else if (e.code === "unknown_guest") { const gid = guest && guest.id; forgetGuest(); byeOr(gid, partyOver); }
   }
 }
 function start() { show("party"); paintMe(); refresh(); }
@@ -2117,13 +2117,14 @@ $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); })
 paintAcct();
 // update 22: app mode joins by itself with the name from the app, and tells the app what happens
 let appJoining = false;
-async function appJoin() {
+async function appJoin(was) {                             // was (update 66): you were in this party a moment ago
   if (appJoining) return; appJoining = true;
   try {
     guest = { id: await rpc("join_party", { p_code: code, p_name: APPNAME || "Guest", p_device: deviceId(), p_invite: INVITE || null }), name: APPNAME || "Guest" };
     saveGuest(guest); paintMe(); await refresh(); appParty();
   } catch (e) {
     if (e.code === "not_allowed") { nopeDefault(); show("nope"); toApp({ type: "nope" }); }
+    else if (was && e.code === "party_closed_or_wrong_code") toApp({ type: "cancel", over: true });    // update 66: it ended: the app goes Home
     else { toApp({ type: "error", code: e.code || "" }); show("nope"); $("nopeT").textContent = friendly(e); $("nope").querySelector("h1").textContent = t("party.cantjoin"); }   // update 38: the real reason
   } finally { appJoining = false; }
 }
@@ -2140,6 +2141,17 @@ async function webPartyName() {
 async function appParty() {
   if (!APP || !guest) return;
   try { const p = await rpc("guest_party", { p_guest: guest.id }); if (p) { $("appName").textContent = p.name || ""; toApp({ type: "party", info: p }); } } catch {}
+}
+// update 66: the party you were in ended, and there's no film to show: back to your own Home, without an error
+async function partyOver() {
+  if (APP) return appJoin(true);
+  let on = !!code;
+  if (on) { try { on = (await rpc("active_codes", { p_codes: [code] })).length > 0; } catch {} }
+  if (on) return show("join");
+  document.querySelectorAll(".back:not(.hidden)").forEach((b) => b.classList.add("hidden"));
+  state = null;
+  if (ACCT()) { acctNav.set({ inParty: false, party: "" }); acctGo("home"); } else show("nocode");
+  toast(t("party.over"));
 }
 // ---------------- update 25: the goodbye film ("That's a wrap!"), when the party ends
 let byeShown = false;
@@ -3055,10 +3067,11 @@ const partyPic = (ic) => ic && ic.url ? `<span class="pic"><img alt="" src="${es
 function paintHostCard() {
   const m = hostMe || {};
   const live = m.status === "approved" && m.open === true, ended = m.status === "ended" && m.can_reopen;
+  const rest = m.status === "approved" && m.resting === true;       // update 66: your own party ended, and you can resume it
   const pend = m.status === "pending", setup = m.status === "approved" && !live;
-  $("homeHostT").textContent = live ? t("home.live") : ended ? t("hs.ended") : pend ? t("hf.wait") : setup ? t("home.setup") : t("home.host");
+  $("homeHostT").textContent = live ? t("home.live") : ended || rest ? t("hs.ended") : pend ? t("hf.wait") : setup ? t("home.setup") : t("home.host");
   $("homeHostS").textContent = live ? (m.party_name ? `${m.party_name} · ${t("home.live.sub")}` : t("home.live.sub"))
-    : ended ? t("hs.card.sub", { x: m.party_name || t("party") }) : pend ? t("hf.wait.card") : setup ? t("home.setup.sub") : t("home.host.sub");
+    : ended ? t("hs.card.sub", { x: m.party_name || t("party") }) : rest ? t("h.rest.card") : pend ? t("hf.wait.card") : setup ? t("home.setup.sub") : t("home.host.sub");
   $("homeHost").onclick = () => { if (live || ended || setup) location.href = live ? "host.html#home" : "host.html"; else if (pend) hostSheet(true); else openHostFlow(); };
   paintHomeLive(live);
 }
